@@ -20,15 +20,11 @@ node configuratore/_tools/make-dist.mjs
 Lo script crea la cartella `totem-configurator` accanto alla cartella `Totem` (sul Desktop: `Desktop/totem-configurator`), che contiene solo ciò che va online, con il suo `README.md`. Un altro percorso si passa come primo argomento.
 È una cartella indipendente da `Totem`: diventa la repository del configuratore e lo script conserva la sua cartella `.git`. Le foto non più usate dal catalogo restano fuori.
 
-La cartella è già inizializzata come repository Git, con un primo commit locale (nessun push).
-
-La prima volta:
-
-La repository è pubblicata su GitHub: `https://github.com/ThatsSteve/Configuratore-Totem` (ramo `main`).
+La cartella è una repository Git collegata a GitHub: `https://github.com/ThatsSteve/Configuratore-Totem` (ramo `main`).
 
 Agli aggiornamenti successivi si rilancia `make-dist.mjs`, poi da `totem-configurator/` si fanno `git add -A`, `git commit` e `git push`.
 
-La repository su GitHub conviene **privata** finché il configuratore non è pubblico: contiene prezzi e fotografie.
+La repository su GitHub è pubblica: chiunque può vedere codice, prezzi e fotografie. Se non lo si vuole fino al lancio, si rende privata dalle impostazioni di GitHub (Settings, Danger Zone, Change visibility).
 
 Sconsigliato: `git subtree split` sulla cartella `configuratore`.
 Porterebbe nella nuova repository anche la storia di `_reference/`.
