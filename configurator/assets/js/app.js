@@ -2864,7 +2864,8 @@ const tipsSeen = new Set();
 function tip(inside) {
   const el = $('#stage-tip');
   if (!el || ui.intro) return;
-  const key = inside && hasParts() ? 'parts' : inside ? '' : 'turn';
+  // on phones the car is turned without a line telling how (owner, 27 Nov 2026: no "swipe" popup)
+  const key = inside && hasParts() ? 'parts' : inside ? '' : fine.matches ? 'turn' : '';
   if (!key || tipsSeen.has(key)) return;
   tipsSeen.add(key);
   el.textContent = key === 'parts'

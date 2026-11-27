@@ -832,8 +832,10 @@
       $('img[data-src]', h).forEach(function (e) { e.src = e.dataset.src; e.removeAttribute('data-src'); });
       dispatchEvent(new Event('resize'));
     }
-    if (d.readyState === 'complete') fetchRest(); else addEventListener('load', fetchRest);
-    if (sl.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* 27 Nov 2026, night (owner): on phones one photograph only, standing still; the others are not even fetched */
+    var one = matchMedia('(max-width: 799px)').matches;
+    if (!one) { if (d.readyState === 'complete') fetchRest(); else addEventListener('load', fetchRest); }
+    if (one || sl.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     function show(k) {
       sl[cur].classList.remove('is-on'); if (mk[cur]) { mk[cur].classList.remove('is-on'); mk[cur].setAttribute('tabindex', '-1'); }
       cur = k;
