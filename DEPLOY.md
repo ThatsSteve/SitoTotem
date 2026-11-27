@@ -24,11 +24,7 @@ La cartella è già inizializzata come repository Git, con un primo commit local
 
 La prima volta:
 
-```powershell
-cd ../totem-configurator
-git remote add origin https://github.com/<account>/totem-configurator.git
-git push -u origin main
-```
+La repository è pubblicata su GitHub: `https://github.com/ThatsSteve/Configuratore-Totem` (ramo `main`).
 
 Agli aggiornamenti successivi si rilancia `make-dist.mjs`, poi da `totem-configurator/` si fanno `git add -A`, `git commit` e `git push`.
 
