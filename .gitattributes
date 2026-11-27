@@ -1,7 +1,9 @@
-# files read on Linux by Docker and Node keep Unix line endings, also when checked out on Windows
-Dockerfile text eol=lf
-.dockerignore text eol=lf
-.env.example text eol=lf
-*.mjs text eol=lf
-*.js text eol=lf
-*.json text eol=lf
+* text=auto
+*.webp binary
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ico binary

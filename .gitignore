@@ -1,7 +1,0 @@
-# the database, its keys and the settings stay on the host
-storage/
-.env
-*.sqlite
-*.sqlite-*
-*.key
-node_modules/

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cigs.elferplatz.com; media-src 'self'; font-src 'self'; connect-src 'self' https://cigs.elferplatz.com; worker-src 'self' blob:; form-action 'self' mailto:; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configurator | Totem Automobili</title>
+<meta name="description" content="Configure a Totem GT Super, GT Electric: paint, metal finishes, leathers, carbon fiber and every option of the Model Year 2027 catalog, with its price.">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="assets/img/brand/favicon.ico">
+<link rel="preload" href="assets/fonts/fraunces-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="data/catalogue.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="boot carbon" id="boot" role="status" aria-label="Loading the configurator">
+  <img src="assets/img/brand/totem-wordmark-white.svg" width="703" height="58" alt="">
+  <span class="load-track" aria-hidden="true"><i></i></span>
+</div>
+<a class="skip" href="#main">Skip to the configurator</a>
+
+<header class="head">
+  <a class="head-logo" href="./" data-home aria-label="Totem Automobili, all models">
+    <img src="assets/img/brand/totem-wordmark-white.svg" width="703" height="58" alt="Totem">
+  </a>
+  <div class="head-model" id="head-model"></div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<dialog id="summary" class="sheet" aria-labelledby="summary-title"></dialog>
+<dialog id="viewer" class="viewer" aria-label="Photographs">
+  <header class="viewer-head">
+    <p class="viewer-title"><strong id="viewer-name"></strong><span id="viewer-sub"></span></p>
+    <button type="button" class="round" data-close aria-label="Close the photographs"><span aria-hidden="true">×</span></button>
+  </header>
+  <div class="viewer-stage" id="viewer-stage"></div>
+  <button type="button" class="round viewer-go viewer-prev" data-go="-1" aria-label="Previous photograph"><span aria-hidden="true">‹</span></button>
+  <button type="button" class="round viewer-go viewer-next" data-go="1" aria-label="Next photograph"><span aria-hidden="true">›</span></button>
+  <div class="viewer-thumbs" id="viewer-thumbs"></div>
+</dialog>
+<div id="print" aria-hidden="true"></div>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+
+<noscript>
+  <p class="noscript">The configurator needs JavaScript. For a configuration by e-mail, write to info@totemautomobili.com.</p>
+</noscript>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
