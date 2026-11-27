@@ -583,7 +583,7 @@ export function renderSpec(state) {
       const glass = !inside && glassKind && glassKind !== 'fume'
         ? { glass: { map: `assets/img/glass/${m.render.model}/${cam}.png`, kind: glassKind }, key: `glass|${glassKind}` }
         : null;
-      return { cam, rims: r.rims, src: remote ?? fallback, fallback, inside, tint: tint ?? glass };
+      return { cam, src: remote ?? fallback, fallback, inside, tint: tint ?? glass };
     },
   };
 }

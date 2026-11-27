@@ -1639,3 +1639,7 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
   .at-feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .at-feat-grid > :first-child { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
 }
+/* a swatch keeps the width of its column: a long word of its name ("Acquamarina", "Chiarissima") wraps
+   instead of widening the swatch over its neighbours */
+.chip { grid-template-columns: minmax(0, 1fr); }
+.chip-name { overflow-wrap: anywhere; }

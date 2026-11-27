@@ -1860,86 +1860,6 @@ function setSide(side) {
 /** The emblem layer of an exterior view, or null (the cabin, the view from above). */
 const EMBLEM_VIEWS = new Set(['C0', 'C1', 'C3', 'C4']);
 
-/** The center caps of the wheels, view by view (center x, y, semi-axes, on the 1600 x 900 renderings): the Alfa
- *  Romeo badge they carry is softened away on the picture itself, in the tones of the wheel and metal shown, so
- *  the cap reads plain and nothing shows the retouch (owner, 27 Nov 2026: no emblem on the wheels, and
- *  "impercettibile"). A plain disc laid over them showed, as its color could not follow the wheel chosen. */
-const CAPS = {
-  // GTA (R1): the mirrored renderings and the service's
-  R1: {
-    C1: [[916.5, 636, 10, 12], [1291, 566, 6, 9.5]],
-    C2: [[354, 605, 11, 11.5], [1170, 606, 12.5, 13]],
-    C3: [[654, 624, 9, 12.5], [293, 566, 6, 9.5]],
-  },
-  // Millerighe (R2): the wheel is deeper, its cap sits a little apart
-  R2: {
-    C1: [[926.5, 628, 10, 12], [1296, 576, 6.5, 11]],
-    C2: [[354, 605, 11, 11.5], [1173, 606, 12, 12.5]],
-    C3: [[652, 619, 9, 12.5], [288, 569, 6.5, 10.5]],
-  },
-};
-const cappedPics = new Map();
-/** The picture with its caps softened: a blob URL, or the picture itself where nothing is to be done. */
-function capped(src, cam, rims = 'R1') {
-  const caps = (CAPS[rims] ?? CAPS.R1)[cam];
-  if (!caps) return imageOf(src).then(() => src);
-  const key = `${cam}|${rims}|${src}`;
-  if (!cappedPics.has(key)) {
-    cappedPics.set(key, (async () => {
-      const pic = await imageOf(src, true);
-      const w = pic.naturalWidth;
-      const h = pic.naturalHeight;
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const x = c.getContext('2d', { willReadFrequently: true });
-      x.drawImage(pic, 0, 0);
-      const k = w / 1600;
-      for (const [cx0, cy0, rx0, ry0] of caps) {
-        const cx = cx0 * k, cy = cy0 * k, rx = rx0 * k, ry = ry0 * k;
-        const x0 = Math.max(0, Math.floor(cx - rx * 1.6));
-        const y0 = Math.max(0, Math.floor(cy - ry * 1.6));
-        const bw = Math.min(w - x0, Math.ceil(rx * 3.2));
-        const bh = Math.min(h - y0, Math.ceil(ry * 3.2));
-        const img = x.getImageData(x0, y0, bw, bh);
-        const d = img.data;
-        // the cap's own pixels, blurred among themselves (normalized: nothing from outside the cap comes in)
-        const n = bw * bh;
-        const inside = new Float32Array(n);
-        for (let i = 0; i < n; i++) {
-          const px = x0 + (i % bw) + 0.5 - cx;
-          const py = y0 + ((i / bw) | 0) + 0.5 - cy;
-          inside[i] = Math.hypot(px / rx, py / ry);
-        }
-        const rad = Math.max(1, Math.round(Math.min(rx, ry) * 0.45));
-        const acc = [0, 1, 2].map((ch) => { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = inside[i] <= 0.95 ? d[i * 4 + ch] : 0; return a; });
-        let wts = new Float32Array(n);
-        for (let i = 0; i < n; i++) wts[i] = inside[i] <= 0.95 ? 1 : 0;
-        const box = (a) => {
-          for (let pass = 0; pass < 3; pass++) {
-            const t = new Float32Array(n);
-            for (let yy = 0; yy < bh; yy++) { let s = 0; for (let xx = -rad; xx < bw + rad; xx++) { if (xx + rad < bw) s += a[yy * bw + xx + rad]; if (xx - rad - 1 >= 0) s -= a[yy * bw + xx - rad - 1]; if (xx >= 0 && xx < bw) t[yy * bw + xx] = s; } }
-            for (let xx = 0; xx < bw; xx++) { let s = 0; for (let yy = -rad; yy < bh + rad; yy++) { if (yy + rad < bh) s += t[(yy + rad) * bw + xx]; if (yy - rad - 1 >= 0) s -= t[(yy - rad - 1) * bw + xx]; if (yy >= 0 && yy < bh) a[yy * bw + xx] = s; } }
-          }
-          return a;
-        };
-        acc.forEach(box);
-        wts = box(wts);
-        for (let i = 0; i < n; i++) {
-          const r = inside[i];
-          if (r >= 1 || wts[i] <= 0) continue;
-          const alpha = Math.min(1, (1 - r) / 0.22); // a soft edge: the rim of the cap stays as rendered
-          for (let ch = 0; ch < 3; ch++) d[i * 4 + ch] = d[i * 4 + ch] * (1 - alpha) + (acc[ch][i] / wts[i]) * alpha;
-        }
-        x.putImageData(img, x0, y0);
-      }
-      const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
-      return URL.createObjectURL(blob);
-    })());
-    cappedPics.get(key).catch(() => cappedPics.delete(key));
-  }
-  return cappedPics.get(key);
-}
 function emblemOf(view) {
   const m = S.model(state);
   return !view.inside && m.render && EMBLEM_VIEWS.has(view.cam) ? `assets/img/emblem/${m.render.model}/${view.cam}.png` : null;
@@ -1962,15 +1882,13 @@ function showPlate(plate, view, alt, first) {
     if (front) { front.classList.remove('is-on'); front.alt = ''; front.nextElementSibling?.classList.remove('is-on'); }
   };
   // a picture is shown once it is ready, in the color chosen when the cabin is tinted, the glass in its tint
-  // the mirrored pictures all carry the GTA wheel; the service's, the wheel chosen
-  const rimsOf = (src) => (src === view.fallback ? 'R1' : view.rims);
-  const ready = (src) => (view.tint ? tinted(src, view.tint).then((u) => capped(u, view.cam, rimsOf(src))) : capped(src, view.cam, rimsOf(src)));
+  const ready = (src) => (view.tint ? tinted(src, view.tint) : imageOf(src).then(() => src));
   const empty = !$('.plate-img.is-on', plate);
   if (first) $('.plate-img', plate).fetchPriority = 'high';
   const stage = main;
   if (view.src === view.fallback) {
     stage.dataset.busy = 'false';
-    if (empty && !view.tint && !CAPS.R1[view.cam]) swap(view.fallback);
+    if (empty && !view.tint) swap(view.fallback);
     else ready(view.fallback).then(swap, () => swap(view.fallback));
     return;
   }
@@ -2266,7 +2184,7 @@ function prepareOutside() {
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
     cams.forEach((cam, i) => setTimeout(() => idle(() => {
       const v = spec.view(cam);
-      (v.tint ? tinted(v.src, v.tint).then((u) => capped(u, cam, v.rims)) : capped(v.src, cam, v.rims)).catch(() => {});
+      (v.tint ? tinted(v.src, v.tint) : imageOf(v.src)).catch(() => {});
       const emb = emblemOf(v);
       if (emb) imageOf(emb).catch(() => {});
     }), i < 2 ? 0 : 600));
@@ -2415,7 +2333,6 @@ function openSummary(toEnquiry) {
     </div>`;
   const img = $('.sum-picture img[data-fallback]', sheet);
   img.addEventListener('error', () => { if (img.src !== new URL(img.dataset.fallback, location.href).href) img.src = img.dataset.fallback; }, { once: true });
-  capImg(img);
   // the cabin as configured, beside the car
   {
     const v = S.renderSpec(state)?.view('C6');
@@ -2464,7 +2381,7 @@ async function savePdf(btn) {
     const spec = S.renderSpec(state);
     // a rendering the canvas may read: the remote one when its server allows it, the local one otherwise
     const pic = (v) => (!v ? Promise.resolve(null)
-      : (v.tint ? tinted(v.src, v.tint).catch(() => tinted(v.fallback, v.tint)).then((u) => capped(u, v.cam, v.rims)) : capped(v.src, v.cam, v.rims).catch(() => capped(v.fallback, v.cam)))
+      : (v.tint ? tinted(v.src, v.tint).catch(() => tinted(v.fallback, v.tint)) : Promise.resolve(v.src))
         .then((src) => imageOf(src, true))
         .catch(() => imageOf(v.fallback).catch(() => null)));
     const embC1 = emblemOf({ ...spec.view('C1'), cam: 'C1' });
@@ -2694,13 +2611,6 @@ function fillPrint() {
     ${totalsHtml()}
     <p class="print-link">${esc(linkNow())}</p>
     <p class="print-legal">Renderings and colors are indicative. ${DISCLAIMER}</p>`;
-  capImg($('#print .print-picture img[data-fallback]'));
-}
-/** The caps of the wheels softened on a picture of the summary or of the print, as on the stage. */
-function capImg(img) {
-  if (!img) return;
-  const src = img.getAttribute('src');
-  capped(src, 'C1', src === img.dataset.fallback ? 'R1' : S.renderSpec(state).view('C1').rims).catch(() => capped(img.dataset.fallback, 'C1')).then((u) => { if (img.isConnected) img.src = u; }).catch(() => {});
 }
 
 // ================================================================== the gallery
