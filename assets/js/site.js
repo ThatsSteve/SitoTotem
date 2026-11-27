@@ -883,6 +883,33 @@
     addEventListener('pointerup', function () { if (!down) return; down = false; v.classList.remove('is-drag'); });
     v.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   });
+  /* rows moved by hand whose plate in view lights its name or dot (home, Recognised and Every Totem has a name, 27 Nov
+     2026): a touch on a name or dot brings its plate */
+  $('[data-sync]').forEach(function (s) {
+    var v = $('[data-strip-v]', s)[0], items = $('[data-sync-i]', s), bs = $('[data-sync-to]', s), cur = -1, q = 0;
+    if (!v || !items.length) return;
+    function pad() { return parseFloat(getComputedStyle(v).scrollPaddingLeft) || 0; }
+    function x(f) { return f.getBoundingClientRect().left - v.getBoundingClientRect().left + v.scrollLeft; }
+    function set(k) {
+      if (k === cur) return; cur = k;
+      items.forEach(function (f, i) { f.classList.toggle('is-on', i === k); });
+      bs.forEach(function (b, i) { b.classList.toggle('is-on', i === k); b.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+    }
+    function near() {
+      q = 0;
+      var at = v.scrollLeft + pad(), best = 0, bd = Infinity;
+      items.forEach(function (f, i) { var dd = Math.abs(x(f) - at); if (dd < bd) { bd = dd; best = i; } });
+      if (v.scrollLeft >= v.scrollWidth - v.clientWidth - 2) best = items.length - 1;
+      set(best);
+    }
+    v.addEventListener('scroll', function () { if (!q) { q = 1; requestAnimationFrame(near); } }, { passive: true });
+    if ('onscrollend' in v) v.addEventListener('scrollend', near);
+    bs.forEach(function (b, i) {
+      b.addEventListener('click', function () { set(i); v.scrollTo({ left: x(items[i]) - pad(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    });
+    near();
+  });
+
   /* the drawing behind Driving matters: shown in one piece once decoded, never drawn in strips while it loads */
   $('.dm29__bg img').forEach(function (im) {
     function ok() { (im.decode ? im.decode() : Promise.resolve()).catch(function () {}).then(function () { im.parentNode.classList.add('is-ok'); }); }

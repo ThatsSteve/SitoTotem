@@ -6152,3 +6152,154 @@ html:not(.mo) .rw20__f{position:relative;height:100svh;opacity:1}
 .cm29h .lay__m::after{background:linear-gradient(to bottom,rgba(0,0,0,.78),rgba(0,0,0,.34) 30%,transparent 52%)!important}
 /* Our Automobili, narrow wide screens: a lower card, so that the whole car or chassis stays in its frame */
 .au34 .sk34__in{height:min(78svh,720px,48vw)!important}
+
+/* ==== 27 Nov 2026, late night (owner) ------------------------------------------------------------------------------ */
+/* the openings on phones: the photograph, the logo and the line go up together (the still photograph stays for wide
+   screens); a little more room between the logo and its line */
+@media (max-width:799px){
+  .op16,.op33,.op38{clip-path:none}
+  .op16 .op16__m,.op33 .op33__m,.op38 .op38__m{position:absolute!important;inset:0!important}
+  :is(.op16 .op16__t,.op33 .op33__t,.op38 .op38__t){animation:none!important}
+  .op16 .op9__t{gap:clamp(16px,2.6svh,30px)!important}
+}
+/* the titles of the full openings (Individual, Atelier) come in by themselves: the first line from the left, the second
+   from the right, then the words under them */
+@media (prefers-reduced-motion:no-preference){
+  .mo .op38 .op38__h .ln{overflow:hidden}
+  .mo .op38 .op38__h .ln>span{display:inline-block;animation:gl31-in 1.3s cubic-bezier(.2,.7,.1,1) .25s both}
+  .mo .op38 .op38__h .ln+.ln>span{animation-name:mv31-in-r;animation-delay:.5s}
+  .mo .op38 .op38__l{animation:lt38 .9s cubic-bezier(.2,.6,.2,1) 1s both}
+  .mo .op38 .btns{animation:lt38 .9s cubic-bezier(.2,.6,.2,1) 1.2s both}
+}
+.op38__l{margin:clamp(14px,2.4svh,24px) 0 0;max-width:36em;color:#fff}
+.op38--atl .btns{margin-top:clamp(18px,3svh,30px)}
+.op38--atl .op38__h{font-size:clamp(2.6rem,6.2vw,7rem)}
+@media (max-width:799px){.op38__l{font-size:.9375rem}.op38--atl .btns{display:grid;gap:8px}}
+
+/* GT Electric, Reshaping an icon: the title comes in from both sides on arrival and settles by itself, then its words */
+@media (prefers-reduced-motion:no-preference){
+  .mo #design.fs31 h2 .ln{overflow:hidden}
+  .mo #design.fs31 h2 .ln>span{display:inline-block;transform:none;transition:none;animation:gl31-in 1.3s cubic-bezier(.2,.7,.1,1) .2s both!important}
+  .mo #design.fs31 h2 .ln+.ln>span{animation-name:mv31-in-r!important;animation-delay:.45s!important}
+  .mo #design.fs31 .fs31__w p{animation:lt38 .9s cubic-bezier(.2,.6,.2,1) .9s both}
+  .mo #design.fs31:not(.in) :is(h2 .ln>span,.fs31__w p){animation-play-state:paused!important}
+}
+
+/* T12, the first screen: on phones the whole chassis across the width, a little to the left of centre; the logo and its
+   line centred and larger, as on the GT Super */
+.op33__t{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(14px,2.4svh,26px)}
+.op33__mk{--mkw:clamp(16rem,26vw,28rem)!important;margin:0}
+.op33__l{margin:0;font-style:normal;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(.95rem,1.15vw,1.2rem);color:#fff}
+@media (orientation:portrait){
+  .op33{background:linear-gradient(to bottom,#c9cdd3 0,#e4e6e9 30%,#d5d9de 62%,#59626c 100%)!important}
+  .op33__p img{position:absolute!important;left:-29.5vw!important;top:44%!important;width:150vw!important;max-width:none!important;height:auto!important;
+    transform:translateY(-50%)!important;object-fit:fill!important;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent)!important;mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent)!important}
+  .op33__mk{--mkw:70vw!important}
+}
+
+/* T12, Discover Tiziano: more life in the words; the title comes in from the side, each card's name from the side away
+   from its render, then its words; a light passes once across the glass as the card arrives */
+@media (prefers-reduced-motion:no-preference){
+  .mo .tz34gs .tz34__h{opacity:0;transform:translateX(-6vw);transition:opacity 1s ease .1s,transform 1.4s cubic-bezier(.2,.7,.1,1) .1s}
+  .mo .tz34gs.in .tz34__h{opacity:1;transform:none}
+  .mo .tz34g .tz34__w{opacity:1!important;transform:none!important}
+  .mo .tz34g .tz34__n{opacity:0;transform:translateX(56px);transition:opacity .9s ease .15s,transform 1.3s cubic-bezier(.2,.7,.1,1) .15s}
+  .mo .tz34g.tz34--r .tz34__n{transform:translateX(-56px)}
+  .mo .tz34g .tz34__w p{opacity:0;transform:translateY(12px);transition:opacity .9s ease .55s,transform 1.1s cubic-bezier(.2,.6,.2,1) .55s}
+  .mo .tz34g.in :is(.tz34__n,.tz34__w p){opacity:1;transform:none}
+  .tz34g .sk34__in::before{transform:translateX(-120%);transition:none}
+  .mo .tz34g.in .sk34__in::before{transform:translateX(120%);transition:transform 1.8s cubic-bezier(.4,0,.2,1) .2s}
+}
+
+/* Home, Recognised: two plates in a row, moved by hand; the photograph and its prize go together */
+.h38r{padding:clamp(64px,11svh,130px) 0 0;background:#000}
+.h38r__s{position:relative}
+.h38r__h{margin:0 0 clamp(24px,4svh,48px);padding:0 var(--er) 0 var(--edge)}
+.h38r__v{position:relative;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;scroll-padding-inline:var(--edge) var(--er)}
+.h38r__v::-webkit-scrollbar{display:none}
+.h38r__v.is-drag{cursor:grabbing;scroll-snap-type:none}
+.h38r__r{display:flex;gap:clamp(16px,2vw,32px);width:max-content;padding:0 var(--er) 0 var(--edge)}
+.h38r__f{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:clamp(20px,3vw,48px);width:calc(100vw - var(--edge) - var(--er));margin:0;scroll-snap-align:start}
+.h38r__m{height:min(72svh,680px);aspect-ratio:4 / 5;overflow:hidden}
+.h38r__m img{display:block;width:100%;height:100%;object-fit:cover}
+.h38r__t{display:grid;gap:.5rem;padding-bottom:clamp(8px,2svh,24px)}
+.h38r__p{display:grid;gap:.2rem;font-weight:400;text-transform:uppercase;font-size:clamp(1.7rem,3vw,3.4rem);line-height:1;color:#fff}
+.h38r__e{font-size:clamp(1rem,1.2vw,1.2rem);color:var(--fg)}
+.h38r__c{font-style:italic;font-size:clamp(1rem,1.2vw,1.2rem);color:var(--fg-2)}
+.h38r__nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,3svh,28px) var(--er) 0 var(--edge)}
+.h38r__dots{display:flex;gap:6px}
+.h38r__d{position:relative;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.h38r__d i{position:absolute;left:8px;right:8px;top:50%;height:2px;background:rgba(255,255,255,.35);transition:background-color .4s}
+.h38r__d.is-on i{background:#fff}
+@media (prefers-reduced-motion:no-preference){
+  .mo .h38r__f .h38r__t>*{opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.6,.2,1)}
+  .mo .h38r__f.is-on .h38r__t>*{opacity:1;transform:none}
+  .mo .h38r__f.is-on .h38r__t>:nth-child(2){transition-delay:.15s}
+  .mo .h38r__f.is-on .h38r__t>:nth-child(3){transition-delay:.3s}
+}
+@media (max-width:799px){
+  .h38r{padding-top:56px}
+  .h38r__h{padding:0 var(--pad)}
+  .h38r__v{scroll-padding-inline:var(--pad)}
+  .h38r__r{padding:0 var(--pad);gap:12px}
+  .h38r__f{grid-template-columns:minmax(0,1fr);width:calc(100vw - 2 * var(--pad) - 28px);gap:14px}
+  .h38r__m{height:auto;width:100%}
+  .h38r__p{font-size:clamp(1.5rem,7vw,2rem)}
+  .h38r__nav{padding:16px var(--pad) 0}
+}
+/* Shown at: on the carbon of the house */
+.h38r__all{margin-top:clamp(48px,8svh,96px);background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),#0b0b0b url(../img/brand/carbon-totem.svg) 0 0 / 44px 44px!important}
+
+/* Home, Every Totem has a name: the names first, then the cars in a row of one size, then the way to all of them */
+.h38n{padding:clamp(64px,11svh,130px) 0 clamp(56px,9svh,110px);background:#000}
+.h38n__w{padding:0 var(--er) 0 var(--edge)}
+.h38n__w .t1{margin:0 0 .5em}
+.h38n__w>p{margin:0;max-width:32em;color:var(--fg)}
+.h38n__l{display:flex;flex-wrap:wrap;gap:6px clamp(18px,2.6vw,40px);margin:clamp(24px,4svh,40px) 0 clamp(20px,3.4svh,36px);padding:0;list-style:none}
+.h38n__b{display:grid;gap:2px;padding:6px 0;border:0;background:none;color:var(--fg-3);text-align:left;cursor:pointer;transition:color .4s}
+.h38n__b b{font-weight:400;font-style:italic;font-size:clamp(1.4rem,2.4vw,2.6rem);line-height:1.05}
+.h38n__b span{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase}
+.h38n__b.is-on,.h38n__b:is(:hover,:focus-visible){color:#fff}
+.h38n__v{position:relative;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;scroll-padding-inline:var(--edge) var(--er)}
+.h38n__v::-webkit-scrollbar{display:none}
+.h38n__v.is-drag{cursor:grabbing;scroll-snap-type:none}
+.h38n__r{display:flex;gap:clamp(10px,1.4vw,24px);width:max-content;padding:0 var(--er) 0 var(--edge)}
+.h38n__f{flex:0 0 auto;height:min(62svh,600px);aspect-ratio:4 / 5;margin:0;overflow:hidden;scroll-snap-align:start;opacity:.55;transition:opacity .5s}
+.h38n__f.is-on{opacity:1}
+.h38n__f img{display:block;width:100%;height:100%;object-fit:cover}
+.h38n__foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,3svh,28px) var(--er) 0 var(--edge)}
+.h38n__foot .btns{margin:0}
+@media (max-width:799px){
+  .h38n{padding:56px 0 48px}
+  .h38n__w,.h38n__foot{padding-left:var(--pad);padding-right:var(--pad)}
+  .h38n__v{scroll-padding-inline:var(--pad)}
+  .h38n__r{padding:0 var(--pad);gap:10px}
+  .h38n__f{height:auto;width:78vw}
+  .h38n__b b{font-size:1.25rem}
+  .h38n__foot{flex-direction:column;align-items:stretch}
+  .h38n__foot .btn{width:100%}
+}
+
+/* Home, One of one: like the others, it starts as the section arrives and ends by itself; the photographs stand still */
+@media (prefers-reduced-motion:no-preference){
+  .h32i__f,.h32i__f img{animation:none!important;transform:none!important}
+  .mo .h32i .h32i__a span{animation:h38-slide 1.6s cubic-bezier(.2,.7,.1,1) .1s both!important;animation-timeline:auto!important;animation-range:normal!important}
+  .mo .h32i .h32i__k>span{animation:gl31-in 1.3s cubic-bezier(.2,.7,.1,1) .5s both!important;animation-timeline:auto!important;animation-range:normal!important}
+  .mo .h32i .h32i__k>span+span{animation-name:mv31-in-r!important;animation-delay:.75s!important}
+  .mo .h32i:not(.in) :is(.h32i__a span,.h32i__k>span){animation-play-state:paused!important}
+}
+@keyframes h38-slide{from{opacity:0;transform:translateX(8%)}to{opacity:1;transform:none}}
+/* home on short phones: the photograph raised and cut a little shorter, so that Lyla stays above the title */
+@media (orientation:portrait) and (max-height:740px){.op36__s .bg{top:0!important;aspect-ratio:auto!important;height:62svh!important}.op36__s .bg img{object-position:50% 70%!important}}
+
+/* ==== 27 Nov 2026, night (owner): the motto on phones over the photograph of the SP again, the photograph whole at 4:5
+   (a little taller), the two lines on its sky, coming in by themselves */
+@media (max-width:799px){
+  .mt36{display:block!important;position:relative}
+  .mt36::after{content:""!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.18) 30%,transparent 46%)!important}
+  .mt36__m .bg{aspect-ratio:4 / 5!important}
+  .mt36__m .bg img{object-position:50% 50%!important}
+  .mt36__t{position:absolute!important;z-index:2;left:0;right:0;top:0!important;padding:clamp(22px,6vw,30px) var(--pad) 0!important}
+}
+@media (max-width:799px){.mt36__t{padding-top:clamp(40px,12vw,52px)!important}}
