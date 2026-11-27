@@ -1,0 +1,10 @@
+# Everything is left out except what the Dockerfile copies.
+*
+!package.json
+!index.html
+!assets
+!assets/**
+!data
+!data/**
+!server
+!server/**

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Totem Design carbon weave, redrawn: a lattice of diamonds, each cut into four facets
+       whose fibers run crosswise, so opposite facets catch the light together. One tile repeats. -->
+  <defs>
+    <pattern id="a" width="2.8284" height="2.8284" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="2.8284" height="2.8284" fill="#161616"/>
+      <rect width="2.8284" height="1.15" fill="#262626"/>
+    </pattern>
+    <pattern id="b" width="2.8284" height="2.8284" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="2.8284" height="2.8284" fill="#0b0b0b"/>
+      <rect width="2.8284" height="1.15" fill="#151515"/>
+    </pattern>
+  </defs>
+  <rect width="48" height="48" fill="#0b0b0b"/>
+  <!-- the diamond in the middle of the tile -->
+  <path d="M24 24 L24 0 L0 24 Z M24 24 L24 48 L48 24 Z" fill="url(#a)"/>
+  <path d="M24 24 L24 0 L48 24 Z M24 24 L24 48 L0 24 Z" fill="url(#b)"/>
+  <!-- the quarters of the four diamonds centred on the corners -->
+  <path d="M0 0 L24 0 L0 24 Z M48 48 L24 48 L48 24 Z" fill="url(#b)"/>
+  <path d="M48 0 L24 0 L48 24 Z M0 48 L24 48 L0 24 Z" fill="url(#a)"/>
+  <!-- the seams between facets -->
+  <path d="M24 0 L48 24 L24 48 L0 24 Z M24 0 V48 M0 24 H48 M0 0 H48 V48 H0 Z" fill="none" stroke="#050505" stroke-width="1"/>
+</svg>

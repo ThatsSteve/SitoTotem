@@ -1,0 +1,91 @@
+/* Mirrors ../../tokens.json. No color, size or radius is written by hand outside this file. */
+@font-face {
+  font-family: Fraunces;
+  src: url(../fonts/fraunces-italic-var.woff) format("woff");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url(../fonts/fraunces-var.woff) format("woff");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #000000;
+  --surface: #222222;
+  --surface-strong: #313131;
+  --hairline: #262626;
+  --hairline-soft: rgba(255, 255, 255, 0.1);
+  --paper: #ffffff;
+  --paper-soft: rgba(255, 255, 255, 0.66);
+  --paper-faint: rgba(255, 255, 255, 0.46);
+  --ink-soft: rgba(0, 0, 0, 0.62); /* secondary text on the light studio wall of a rendering */
+
+  --font: Fraunces, Georgia, serif;
+  --w-text: 300;
+  --w-title: 400;
+
+  --fs-xs: 0.875rem;
+  --fs-s: 1rem;
+  --fs-m: 1.125rem;
+  --fs-l: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-xxl: clamp(1.95rem, 1.2rem + 2.6vw, 3.05rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  /* the highlight of a lacquered paint chip, as printed in the catalog */
+  --lacquer: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.22));
+
+  /* glass: dark panes over the picture, blurred and lightly tinted by it */
+  --glass: rgba(10, 10, 10, 0.62);
+  --glass-strong: rgba(8, 8, 8, 0.8);
+  --glass-solid: #141414; /* where the browser cannot blur */
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-sheen: linear-gradient(140deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 36%);
+  --glass-blur: blur(30px) saturate(1.6);
+  --tint: rgba(255, 255, 255, 0.06);
+  --tint-strong: rgba(255, 255, 255, 0.12);
+  --page: #222222; /* the ground of the pages: the brand's charcoal, less dark than black (owner, 25 Nov 2026) */
+  --veil: rgba(0, 0, 0, 0.74); /* the carbon darkens towards the edges of the page */
+  --spot: rgba(255, 255, 255, 0.11); /* the light over each car on the gallery wall */
+  --wall: #eeeeee; /* the studio wall of the renderings */
+  --floor: #3c3c3c; /* and their floor */
+  /* the studio of the renderings from top to bottom, as measured at their edges */
+  --studio: linear-gradient(#eeeeee 0%, #ebebeb 10%, #c7c7c7 20%, #888888 30%, #444444 40%, #141414 50%, #000000 60%, #080808 70%, #383838 80%, #444444 90%, #3c3c3c 100%);
+  --studio-dark: #1a1a1a; /* the floor seen from above */
+
+  /* radii: soft forms throughout (asked by the owner on 23 Nov 2026, in place of the square corners) */
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+  /* under the opening words, so they read over any rendering */
+  --scrim: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.3) 34%, rgba(0, 0, 0, 0) 60%);
+
+  --quick: 160ms;
+  --slow: 620ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --plate: 760ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  /* layout */
+  --gutter: clamp(20px, 4vw, 40px);
+  --gap: 16px; /* between the panes of glass and the edge */
+  --panel: clamp(380px, 32vw, 480px);
+  --bar: 76px;
+  --head: 56px;
+}
