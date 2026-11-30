@@ -6986,3 +6986,19 @@ main a[href^="mailto:"]{overflow-wrap:anywhere}
 @media (max-width:799px){.gl40{min-height:60svh!important}.gl40__in{padding:48px var(--pad) 36px!important}.gl40__t{font-size:clamp(1.9rem,8.6vw,2.6rem)!important}}
 @media (max-width:799px){.gl40__bg img{object-position:50% 78%!important}}
 @media (max-width:799px){.gl40{min-height:74svh!important}.gl40__bg img{object-position:50% 40%!important}}
+
+/* ==== 30 Nov 2026, last (owner: Make it yours out of line): on phones and narrow screens the words were placed with a
+   measure of 100vw, which counts the scrollbar while the photograph does not, so the title, the line and the dark fade
+   fell out of step with the foot of the photograph. Now the words are a layer of the photograph's own proportions laid
+   over it, with the fade inside it: their foot is always the foot of the photograph */
+@media (max-width:799px){
+  .fin33::after{content:none!important}
+  .fin33 .fin26__t{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;margin:0!important;transform:none!important;
+    aspect-ratio:2 / 3;display:flex!important;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) 24px!important;
+    background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.35) 32%,transparent 52%)}
+}
+@media (max-width:359px){.fin33 .fin26__t{aspect-ratio:3 / 5;margin-top:0!important}}
+/* GT Super SP, the car rolling above Big Sur (owner, phones): the section kept the height of wide screens (56vw) while
+   its photograph is 4:5 there, so only the sky and the roof showed. On upright screens the section is as tall as its
+   photograph */
+@media (max-width:799px),(orientation:portrait) and (max-width:1100px){.pl28--roll{height:auto!important;min-height:0!important;max-height:none!important}}
