@@ -37,6 +37,9 @@ const ICON_COLLAPSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 
 // photographs whose leather can be painted in the color chosen (masks made by _tools/make_masks.py)
 const TINTED = new Set(['cat/r5-sw-indy', 'cat/r5-sw-design']);
 const OUTSIDE = ['C1', 'C2', 'C3', 'C0', 'C4', 'C5'];
+// the views of the car in hand (the GT Super SP has three: store.js camsOf)
+const outs = () => (state ? S.camsOf(state).out : OUTSIDE);
+const ins = () => (state ? S.camsOf(state).in : INSIDE);
 // the names of the steps on the rail
 const SHORT = { paint: 'Paint', exterior: 'Exterior', carbon: 'Carbon', leather: 'Leather', seats: 'Seats', cockpit: 'Cockpit', chassis: 'Chassis', engine: 'Engine', sound: 'Sound', extras: 'Extras', individual: 'Individual' };
 
@@ -72,7 +75,7 @@ function route() {
   const code = SV.asCode(params.get('c'));
   if (code) return openCode(code);
   const m = S.catalogue.modelById[params.get('model')];
-  if (m && !m.enquiryOnly && !location.hash.startsWith('#c=')) {
+  if (m && !m.enquiryOnly && !m.noSetups && !location.hash.startsWith('#c=')) {
     // a new configuration starts from the setups
     state = null;
     renderSetups(m);
@@ -185,7 +188,7 @@ function renderHome() {
     return `
     <section class="car" id="car-${m.id}" data-car="${m.id}" aria-label="${esc(m.name)}" style="--ar:${(w[0] / w[1]).toFixed(4)}; --art:${(t[0] / t[1]).toFixed(4)}">
       <div class="car-hero">
-        <picture class="car-stage" style="--bg:url('${heroPath(m.hero.wide, 800)}')">
+        <picture class="car-stage" style="--bg:url('${new URL(heroPath(m.hero.wide, 800), location.href).href}')">
           <source media="(max-width: 699px)" srcset="${heroSet(m.hero.tall)}" sizes="100vw" width="${t[0]}" height="${t[1]}">
           <img src="${heroPath(m.hero.wide, 1600)}" srcset="${heroSet(m.hero.wide)}" sizes="100vw" width="${w[0]}" height="${w[1]}" alt="${esc(m.name)}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async">
         </picture>
@@ -438,7 +441,7 @@ function nudge(g) {
 /** Where the car is looked at from, for a group of options. */
 function aim(g) {
   if (g.camera) ui.cam = g.camera;
-  else if (g.chapter === 'interior') { if (!INSIDE.includes(ui.cam)) ui.cam = 'C6'; } else if (INSIDE.includes(ui.cam) && g.chapter !== 'carbon' && g.chapter !== 'individual') ui.cam = 'C1';
+  else if (g.chapter === 'interior') { if (!INSIDE.includes(ui.cam)) ui.cam = ins()[0]; } else if (INSIDE.includes(ui.cam) && g.chapter !== 'carbon' && g.chapter !== 'individual') ui.cam = outs()[0];
 }
 
 /** The option whose photographs the left shows: the one chosen last in the group, else the one selected. */
@@ -595,7 +598,7 @@ function heroHtml(step, at, total) {
   const p = id && S.photoSizes[id];
   const wideOne = Boolean(p) && (p.w / p.h >= 1.2 || step.id === 'individual');
   const pic = p ? `
-      <picture class="at-hero-pic">
+      <picture class="at-hero-pic"${wideOne ? ` style="--bg:url('${new URL(`assets/img/photo/${id}-${p.s[0]}.webp`, location.href).href}')"` : ''}>
         ${tall && S.photoSizes[tall] ? `<source media="(max-width: 699px)" srcset="${srcsetOf(tall)}" sizes="100vw">` : ''}
         ${photo(id, { sizes: wideOne ? '100vw' : '(min-width: 900px) 46vw, 100vw', alt: '', eager: true })}
       </picture>` : '';
@@ -1573,6 +1576,8 @@ function renderStage(first = false) {
   if (curStep().atelier) { main.dataset.mode = 'atelier'; setTone(); return; }
   const { g, shots, photos } = scene();
   const spec = S.renderSpec(state);
+  ui.cam = S.fitCam(state, ui.cam);
+  main.toggleAttribute('data-photo-car', Boolean(S.model(state).render?.studio));
   const view = spec.view(ui.cam);
   main.dataset.mode = photos ? 'photos' : 'render';
   main.dataset.cam = photos ? '' : ui.cam;
@@ -1619,9 +1624,11 @@ function renderStage(first = false) {
     return;
   }
   if (shot.dataset.key) { shot.dataset.key = ''; shot.innerHTML = ''; }
-  const label = VIEWS.find(([c]) => c === ui.cam)[1];
+  const label = S.model(state).render?.names?.[ui.cam] ?? VIEWS.find(([c]) => c === ui.cam)[1];
   $('#view-name').textContent = label;
-  $('#stage-note').textContent = view.inside
+  $('#stage-note').textContent = S.model(state).render?.studio
+    ? ['Indicative rendering.', ...(view.inside ? spec.insideNotes : spec.notes)].join(' ')
+    : view.inside
     ? (view.tint ? 'Indicative: earlier-series cabin, in the color chosen.' : 'Indicative: earlier-series cabin.')
     : ['Indicative rendering.', ...spec.notes].join(' ');
   if (view.inside && hasParts()) {
@@ -1845,7 +1852,8 @@ function renderNow(g) {
 
 /** Light on the studio wall; dark in the cabin, from above and over photographs. */
 function setTone() {
-  const dark = ui.intro || main.dataset.mode === 'photos' || main.dataset.mode === 'atelier' || INSIDE.includes(ui.cam) || ui.cam === 'C5';
+  // the GT Super SP's views are photographs with their own setting: dark around them
+  const dark = ui.intro || main.dataset.mode === 'photos' || main.dataset.mode === 'atelier' || INSIDE.includes(ui.cam) || ui.cam === 'C5' || Boolean(state && S.model(state).render?.studio);
   main.dataset.tone = dark ? 'dark' : 'light';
   document.body.dataset.tone = main.dataset.tone;
 }
@@ -1866,7 +1874,7 @@ function veil() {
 /** The arrows go round the views outside, or those of the cabin. */
 function stepCamera(by) {
   if (scene().photos) return;
-  const set = INSIDE.includes(ui.cam) ? INSIDE : OUTSIDE;
+  const set = INSIDE.includes(ui.cam) ? ins() : outs();
   ui.cam = set[(set.indexOf(ui.cam) + by + set.length) % set.length];
   renderStage();
 }
@@ -1876,8 +1884,8 @@ function setSide(side) {
   else {
     const inside = INSIDE.includes(ui.cam);
     ui.look = 'car';
-    if (side === 'in' && !inside) ui.cam = 'C6';
-    else if (side === 'out' && inside) ui.cam = 'C1';
+    if (side === 'in' && !inside) ui.cam = ins()[0];
+    else if (side === 'out' && inside) ui.cam = outs()[0];
   }
   renderStage();
 }
@@ -1892,7 +1900,7 @@ const EMBLEM_VIEWS = new Set(['C0', 'C1', 'C3', 'C4']);
 
 function emblemOf(view) {
   const m = S.model(state);
-  return !view.inside && m.render && EMBLEM_VIEWS.has(view.cam) ? `assets/img/emblem/${m.render.model}/${view.cam}.png` : null;
+  return !view.inside && m.render?.model && EMBLEM_VIEWS.has(view.cam) ? `assets/img/emblem/${m.render.model}/${view.cam}.png` : null;
 }
 function showPlate(plate, view, alt, first) {
   const token = ++plateToken;
@@ -1931,6 +1939,25 @@ function showPlate(plate, view, alt, first) {
   ready(view.src).then((src) => { swap(src); done(); }, () => { ready(view.fallback).then(swap, () => swap(view.fallback)); done(); });
 }
 
+// ------------------------------------------------------------------ the GT Super SP, composed
+/** A view of the SP in the paint, metal and leather chosen: its picture, then the Studio's engine (cabin.js). */
+function composed(src, t) {
+  const key = `${src}|${t.key}`;
+  if (!tintedPics.has(key)) {
+    tintedPics.set(key, (async () => {
+      const pic = await imageOf(src, true);
+      const c = document.createElement('canvas');
+      c.width = pic.naturalWidth;
+      c.height = pic.naturalHeight;
+      c.getContext('2d', { willReadFrequently: true }).drawImage(pic, 0, 0);
+      if (!(await paintParts(c, t.parts))) return src;
+      const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
+      return URL.createObjectURL(blob);
+    })());
+  }
+  return tintedPics.get(key);
+}
+
 // ------------------------------------------------------------------ the cabin in the exact color of the leather
 const tintedPics = new Map();
 const WHEEL = 'assets/img/cabin-wheel/';
@@ -1946,6 +1973,7 @@ const WHEEL = 'assets/img/cabin-wheel/';
  */
 function tinted(src, t) {
   if (t.glass) return glazed(src, t);
+  if (t.sp) return composed(src, t);
   const key = `${src}|${t.key}`;
   if (!tintedPics.has(key)) {
     tintedPics.set(key, (async () => {
@@ -2206,11 +2234,12 @@ function prepareOutside() {
   outTimer = setTimeout(() => {
     const spec = S.renderSpec(state);
     if (!spec) return;
-    const at = OUTSIDE.indexOf(ui.cam);
-    const n = OUTSIDE.length;
-    const near = [OUTSIDE[(at + 1) % n], OUTSIDE[(at + n - 1) % n]];
+    const all = outs();
+    const at = all.indexOf(ui.cam);
+    const n = all.length;
+    const near = [...new Set([all[(at + 1) % n], all[(at + n - 1) % n]])].filter((c) => c !== ui.cam);
     const lean = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType ?? '');
-    const cams = lean ? near : [...near, ...OUTSIDE.filter((c) => c !== ui.cam && !near.includes(c))];
+    const cams = lean ? near : [...near, ...all.filter((c) => c !== ui.cam && !near.includes(c))];
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
     cams.forEach((cam, i) => setTimeout(() => idle(() => {
       const v = spec.view(cam);
@@ -2229,7 +2258,7 @@ function prepareCabin() {
     const spec = S.renderSpec(state);
     if (!spec) return;
     const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
-    for (const cam of INSIDE) {
+    for (const cam of ins()) {
       idle(() => {
         const v = spec.view(cam);
         if (v.tint) tinted(v.src, v.tint).catch(() => tinted(v.fallback, v.tint).catch(() => {}));

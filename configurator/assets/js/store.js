@@ -11,16 +11,20 @@ let cabinColors = {}; // catalog color -> the rendering to start from ("cc", or 
 export let cabinTints = { eff: {}, tgt: {}, bScale: 2 };
 /** The parts of the cabin on each view (made by the Studio render, copied by _tools/sync-studio.mjs). */
 export let cabinParts = null;
+/** The GT Super SP's views and their parts (made by the Studio render, copied by _tools/sync-sp.mjs). */
+export let spViews = null;
 
 export async function load() {
-  const [cat, sizes, cabin, parts] = await Promise.all([
+  const [cat, sizes, cabin, parts, sp] = await Promise.all([
     fetch('data/catalogue.json').then((r) => r.json()),
     fetch('data/photos.json').then((r) => r.json()),
     fetch('data/cabin.json').then((r) => r.json()),
     // without it the cabin is dressed in one leather, as before
     fetch('data/cabin-parts.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('data/sp-views.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   cabinParts = parts;
+  spViews = sp;
   catalogue = cat;
   photoSizes = sizes;
   cabinColors = cabin.map;
@@ -32,6 +36,16 @@ export async function load() {
 }
 
 export const model = (state) => catalogue.modelById[state.model];
+/** The views of a model's car: outside and in the cabin. */
+const CAMS = { out: ['C1', 'C2', 'C3', 'C0', 'C4', 'C5'], in: ['C6', 'C7'] };
+export const camsOf = (state) => model(state).render?.cams ?? CAMS;
+/** A view the model has: the one asked for, else the nearest of its own (inside or out). */
+export function fitCam(state, cam) {
+  const c = camsOf(state);
+  if (c.out.includes(cam) || c.in.includes(cam)) return cam;
+  if (CAMS.in.includes(cam)) return c.in[0];
+  return ['C3', 'C4', 'C5'].includes(cam) && c.out.includes('C3') ? 'C3' : c.out[0];
+}
 export const group = (id) => catalogue.groupById[id];
 export const finishCard = (id) => catalogue.finishes[id];
 
@@ -527,6 +541,7 @@ export function totalLabel(t) {
 export function renderSpec(state) {
   const m = model(state);
   if (!m.render) return null;
+  if (m.render.studio) return studioSpec(state, m);
   const [leather0, colour0] = m.render.interior.split('-');
   const r = { trimMetal: '02', trimFinish: 'GL', cfe: '0', cfeFinish: '3', cfi: '0', cfiFinish: '3', rims: 'R1', tyres: 'T1', badge: 'Q4', brakes: 'gtm', caliper: 'BR1-1', leather: leather0 };
   const notes = [];
@@ -600,6 +615,56 @@ export function renderSpec(state) {
         ? { glass: { map: `assets/img/glass/${m.render.model}/${cam}.png`, kind: glassKind }, key: `glass|${glassKind}` }
         : null;
       return { cam, src: remote ?? fallback, fallback, inside, tint: tint ?? glass };
+    },
+  };
+}
+
+/** "#927d63" or "rgb(146,125,99)" as 0..1 */
+function rgbOf(c) {
+  if (!c) return null;
+  if (c.startsWith('#')) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255); }
+  const v = c.match(/[\d.]+/g);
+  return v ? v.slice(0, 3).map((x) => Number(x) / 255) : null;
+}
+
+/**
+ * The GT Super SP, on the views of the Studio render (owner, 30 Nov 2026): each view is its picture and the
+ * masks of its parts; the paint, the metal finish and the leather chosen are laid on them by the Studio's
+ * engine in the browser (cabin.js), as the Studio does for its own SP. Parts without a choice keep the picture.
+ */
+function studioSpec(state, m) {
+  const notes = [];
+  const cams = m.render.cams;
+  const paints = finishCard('paint').items;
+  const pg = group('sp-paint');
+  const picked = paints.find((i) => i.id === state.fin[pg.id]);
+  const shade = picked ?? paints.find((i) => i.id === m.defaults['sp-paint@finish']) ?? paints[0];
+  if (!picked) notes.push(`Shown in ${shade.name}.`);
+  const metal = rgbOf(selected(state, group('sp-metal'))[0]?.swatch?.rgb);
+  const ug = group('sp-upholstery');
+  const uo = selected(state, ug)[0];
+  const leather = uo?.finishes && state.fin[ug.id] ? cabinTints.tgt[`${uo.finishes}/${state.fin[ug.id]}`] ?? null : null;
+  const insideNotes = selected(state, group('sp-seats'))[0]?.id === 'dolcevita' ? ['Shown with the Corsa seat.'] : [];
+  const color = { vernice: rgbOf(shade.rgb), metalli_esterni: metal, metalli: metal, sedili: leather, panchetta: leather, pelle: leather, porte: leather };
+  return {
+    notes,
+    insideNotes,
+    view(asked) {
+      const cam = fitCam(state, asked);
+      const v = spViews?.views[cam];
+      const inside = cams.in.includes(cam);
+      if (!v) return { cam, src: '', fallback: '', inside, tint: null };
+      const base = v.dir + 'base.webp';
+      const passes = [];
+      for (const z of v.zones) {
+        const c = color[z.part];
+        if (!c || z.inside) continue;
+        const mask = v.dir + z.mask;
+        if (z.mode === 'lucida') passes.push({ mode: 'lucida', src: base, map: v.dir + z.light, scale: z.scale ?? 1, color: c, mask });
+        else passes.push({ mode: 'tinta', src: base, yrefFrom: base, yrefMask: mask, mask, color: c, esposizione: z.exposure, ...(z.grey ? { gamma: 1.05, cap: 1.45, spec: 1 } : {}) });
+      }
+      const key = `sp|${cam}|${passes.map((x) => x.color.map((n) => n.toFixed(3)).join(',')).join('|')}`;
+      return { cam, src: base, fallback: base, inside, tint: passes.length ? { sp: true, parts: { w: v.w, h: v.h, passes }, key } : null };
     },
   };
 }

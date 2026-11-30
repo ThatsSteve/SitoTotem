@@ -1,0 +1,137 @@
+{
+ "views": {
+  "C1": {
+   "name": "Front three-quarter",
+   "studio": "E1",
+   "w": 1847,
+   "h": 1039,
+   "dir": "assets/img/sp/C1/",
+   "zones": [
+    {
+     "part": "vernice",
+     "mask": "masks/vernice.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "metalli_esterni",
+     "mask": "masks/metalli_esterni.png",
+     "mode": "tinta"
+    }
+   ]
+  },
+  "C3": {
+   "name": "Rear three-quarter",
+   "studio": "E2",
+   "w": 1077,
+   "h": 606,
+   "dir": "assets/img/sp/C3/",
+   "zones": [
+    {
+     "part": "vernice",
+     "mask": "masks/vernice.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "metalli_esterni",
+     "mask": "masks/metalli_esterni.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "minigonne",
+     "mask": "masks/minigonne.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "estrattore",
+     "mask": "masks/estrattore.png",
+     "mode": "tinta"
+    }
+   ]
+  },
+  "C7": {
+   "name": "Corsa seat",
+   "studio": "I3",
+   "w": 1610,
+   "h": 2400,
+   "dir": "assets/img/sp/C7/",
+   "zones": [
+    {
+     "part": "sedili",
+     "mask": "masks/poggiatesta.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/schienale_costola_1.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/schienale_costola_2.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/schienale_costola_3.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/schienale_costola_4.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/schienale_costola_5.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/schienale_costola_6.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/cuscino_seduta.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "panchetta",
+     "mask": "masks/panchetta_schienale_1.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "panchetta",
+     "mask": "masks/panchetta_schienale_2.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "panchetta",
+     "mask": "masks/panchetta_schienale_3.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "panchetta",
+     "mask": "masks/panchetta_seduta.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/sedile_passeggero.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/guscio_e_carbonio.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili_profili",
+     "mask": "masks/profili.png",
+     "mode": "tinta",
+     "inside": true
+    }
+   ]
+  }
+ }
+}

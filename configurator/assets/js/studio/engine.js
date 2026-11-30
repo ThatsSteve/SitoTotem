@@ -38,6 +38,11 @@ void main() {
     vec3 alb = lin(uColor);
     if (uHasTile) { vec3 p = uH * vec3(px, 1.0); alb = lin(texture(uTile, p.xy / p.z * uRep).rgb); }
     c = srgb(alb * min(pow(Y / uYref, uGamma), uCap) + max(Y - uCap * uYref, 0.0) * uSpec);
+  } else if (uMode == 4) {
+    // vernice lucida su una base nera: la foto e' quasi solo riflesso (resta com'e'); il colore scelto arriva con la luce
+    // diffusa, stimata a parte (mappa sfocata della luce sulla carrozzeria). Nero resta la foto, i colori chiari si accendono.
+    vec3 rifl = lin(texture(uSrc, vUv).rgb);
+    c = srgb(lin(uColor) * texture(uMap, vUv).r * uScale + rifl);
   } else { vec4 a = texture(uSrc, vUv); c = a.rgb + (uHasMap ? texture(uMap, vUv).r * uScale * (uTo - uFrom) : vec3(0.0)); m = a.a; }
   c = clamp(c, 0.0, 1.0);
   o = uLayer ? vec4(c, m) : vec4(mix(prev.rgb, c, m), 1.0);
@@ -207,7 +212,7 @@ export class Engine {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo[0].fb);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     const out = [];
-    const MODES = { copia: 0, delta: 1, tinta: 2, scambio: 3 };
+    const MODES = { copia: 0, delta: 1, tinta: 2, scambio: 3, lucida: 4 };
     passes.forEach((p, i) => {
       const n = need[i];
       const draw = (target, layer) => {
