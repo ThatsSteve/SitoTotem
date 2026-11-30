@@ -113,6 +113,15 @@
     arriving.forEach(function (p) { io.observe(p); });
   } else arriving.forEach(arrive);
 
+  /* 30 Nov 2026 (owner): Gloria and its engine start as soon as they begin to come into view, a little before the
+     section reaches the screen, never after the visitor has been waiting on a black page */
+  if ('IntersectionObserver' in window) {
+    var early = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); early.unobserve(e.target); } });
+    }, { threshold: 0, rootMargin: '0px 0px 15% 0px' });
+    $('.gl32, .gl32__b, .gl40').forEach(function (el) { early.observe(el); });
+  }
+
   var rvs = $('[data-rv]');
   if ('IntersectionObserver' in window) {
     var ro = new IntersectionObserver(function (es) {
