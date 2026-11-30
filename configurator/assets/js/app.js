@@ -138,7 +138,16 @@ document.addEventListener('click', (e) => {
   const car = e.target.closest('a[data-model]');
   if (car) { e.preventDefault(); return go(car.getAttribute('href')); }
   const to = e.target.closest('[data-goto]');
-  if (to) { e.preventDefault(); return $(`#${to.dataset.goto}`)?.scrollIntoView({ behavior: smooth(), block: 'start' }); }
+  if (to) {
+    e.preventDefault();
+    // the emblem touched is lit at once, and stays lit while the page travels to its car (owner, 30 Nov 2026)
+    if (to.dataset.roster) {
+      rosterHold = Date.now() + 1400;
+      for (const a of $$('[data-roster]')) a.toggleAttribute('aria-current', a === to);
+      to.setAttribute('aria-current', 'true');
+    }
+    return $(`#${to.dataset.goto}`)?.scrollIntoView({ behavior: smooth(), block: 'start' });
+  }
   const contact = e.target.closest('[data-contact]');
   if (contact) openContact(contact.dataset.contact);
 });
@@ -176,7 +185,7 @@ function renderHome() {
     return `
     <section class="car" id="car-${m.id}" data-car="${m.id}" aria-label="${esc(m.name)}" style="--ar:${(w[0] / w[1]).toFixed(4)}; --art:${(t[0] / t[1]).toFixed(4)}">
       <div class="car-hero">
-        <picture class="car-stage">
+        <picture class="car-stage" style="--bg:url('${heroPath(m.hero.wide, 800)}')">
           <source media="(max-width: 699px)" srcset="${heroSet(m.hero.tall)}" sizes="100vw" width="${t[0]}" height="${t[1]}">
           <img src="${heroPath(m.hero.wide, 1600)}" srcset="${heroSet(m.hero.wide)}" sizes="100vw" width="${w[0]}" height="${w[1]}" alt="${esc(m.name)}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async">
         </picture>
@@ -233,11 +242,13 @@ function renderHome() {
     else if (ok) go(`?model=${found.model}${found.token ? `#c=${found.token}` : ''}`);
   });
 }
+let rosterHold = 0;
 const carWatch = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (e.isIntersecting) e.target.classList.add('is-in');
     e.target.dataset.seen = e.isIntersecting ? e.intersectionRatio.toFixed(2) : '0';
   }
+  if (Date.now() < rosterHold) return;
   const best = $$('.car').sort((a, b) => Number(b.dataset.seen ?? 0) - Number(a.dataset.seen ?? 0))[0];
   const on = best && Number(best.dataset.seen) > 0 ? best.dataset.car : '';
   for (const a of $$('[data-roster]')) {
@@ -320,6 +331,7 @@ function renderConfigurator(quick = false) {
       <div class="stage-mid" id="mid">
         <div class="stage-pic" id="pic"><div class="plate"><img class="plate-img" alt="" width="1600" height="900" decoding="async"><img class="plate-emb" alt="" aria-hidden="true" width="1600" height="900"><img class="plate-img" alt="" width="1600" height="900" decoding="async"><img class="plate-emb" alt="" aria-hidden="true" width="1600" height="900"></div><canvas class="part-glow" id="part-glow" width="800" height="450" aria-hidden="true"></canvas><p class="part-tip" id="part-tip" hidden></p></div>
         <div class="shot" id="shot"></div>
+        <button type="button" class="stage-grow" data-act="grow" aria-label="Show the car larger" title="Show the car larger">${ICON_EXPAND}</button>
       </div>
       <div class="veil carbon" id="veil" aria-hidden="true">
         <img src="assets/img/brand/totem-wordmark-white.svg" width="703" height="58" alt="">
@@ -647,9 +659,11 @@ function figureHtml(g, id) {
   const name = o?.name ?? g.title;
   const fresh = Boolean(figShown[g.id]) && figShown[g.id] !== id;
   figShown[g.id] = id;
+  const ps = S.photoSizes[id];
+  const ar = ps ? (ps.w / ps.h).toFixed(4) : '0.8';
   return `
     <figure class="ox-fig${fresh ? ' is-new' : ''}">
-      <button type="button" class="ox-fig-pic" data-atfig="${id}" data-name="${esc(name)}" aria-label="${esc(name)}, full screen">${photo(id, { sizes: '(min-width: 1100px) 50vw, 100vw', alt: name })}</button>
+      <button type="button" class="ox-fig-pic" style="--ar:${ar}" data-atfig="${id}" data-name="${esc(name)}" aria-label="${esc(name)}, full screen">${photo(id, { sizes: '(min-width: 1100px) 50vw, 100vw', alt: name })}</button>
     </figure>`;
 }
 
@@ -1232,6 +1246,21 @@ function move(by) {
   if (next) goStep(next.id, by);
 }
 
+/** Phones and upright tablets: while the visitor scrolls down the choices the car gets smaller, so the list has
+ *  the room (owner, 30 Nov 2026); back at the top, or with the button on the picture, it is large again. */
+let compactFrom = 0;
+function compact(on, byHand = false) {
+  if (!main.classList.contains('conf')) return;
+  if (byHand) compactFrom = scrollY;
+  main.classList.toggle('is-compact', on);
+}
+addEventListener('scroll', () => {
+  if (!main.classList.contains('conf') || wide.matches) return;
+  const y = scrollY;
+  if (y < 40) { compactFrom = 0; return compact(false); }
+  if (!main.classList.contains('is-compact') && y > compactFrom + 140) compact(true);
+}, { passive: true });
+
 function immerse() {
   const on = main.toggleAttribute('data-immersive');
   const b = $('.immerse');
@@ -1266,7 +1295,7 @@ main.addEventListener('click', (e) => {
   // a touch on a part of the cabin, on the picture, opens it (not at the end of a drag that turned the view)
   if (!t && e.target.closest('#pic') && lastDrag < 10) {
     const id = partUnder(e);
-    if (id) openPart(id, { toggle: false });
+    if (id) openHit(id);
     return;
   }
   if (!t || !main.contains(t)) return;
@@ -1341,6 +1370,7 @@ main.addEventListener('click', (e) => {
   if (t.dataset.step) return t.dataset.step === ui.step ? toggleGroup(ui.open) : goStep(t.dataset.step);
   switch (t.dataset.act) {
     case 'immerse': return immerse();
+    case 'grow': return compact(false, true);
     case 'next': return move(1);
     case 'back': return move(-1);
     case 'summary': return openSummary(false);
@@ -2879,10 +2909,13 @@ function tip(inside) {
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
 let glowAt = '';
+const LIGHT = false;
 /** Lights a part on the picture: for a moment (pulse), or while the pointer is on it. */
 async function glow(id, pulse) {
   const cv = $('#part-glow');
   if (!cv) return;
+  // the part is no longer lit on the picture (owner, 30 Nov 2026): the label alone says what is under the pointer
+  if (!LIGHT) { cv.className = 'part-glow'; glowAt = ''; return; }
   const key = id ? `${ui.cam}/${id}` : '';
   if (!id) { glowAt = ''; cv.className = 'part-glow'; return; }
   if (key !== glowAt) {
@@ -2897,9 +2930,41 @@ async function glow(id, pulse) {
   if (pulse) { void cv.offsetWidth; cv.classList.add('is-pulse'); } else cv.classList.add('is-hover');
 }
 
+/** What the label on the picture says for what is under the pointer: a part and what it wears, or the carbon. */
+function hitLabel(id) {
+  if (id === 'carbon') {
+    const g = S.group('carbon-int');
+    const o = g ? S.selected(state, g)[0] : null;
+    return `Interior carbon: ${o && o.price.type !== 'standard' ? o.name : 'none, choose a weave'}`;
+  }
+  const p = S.partById[id];
+  return p ? `${p.name}: ${partLook(p).text.replace(/^As /, 'as ')}` : '';
+}
+/** A touch on the picture: the part opens in Part by part (going to The cabin if needed), the carbon opens the
+ *  interior carbon pack; the view stays where it is. */
+function openHit(id) {
+  const cam = ui.cam;
+  if (id === 'carbon') {
+    const g = S.group('carbon-int');
+    if (!g || !curStep()) return;
+    if (!curStep().groups.includes(g)) goStep(g.step.id);
+    toggleGroup(g.id);
+    ui.cam = cam;
+    ui.look = 'car';
+    renderStage();
+    say(hitLabel(id));
+    return;
+  }
+  if (!hasParts()) {
+    goStep(S.group('parts').step.id);
+    ui.cam = cam;
+  }
+  openPart(id, { toggle: false });
+}
+
 /** The part under a point of the screen, when the cabin is on stage and its parts are in this step. */
 function partUnder(e) {
-  if (!state || main.dataset.mode !== 'render' || !INSIDE.includes(ui.cam) || !hasParts()) return null;
+  if (!state || main.dataset.mode !== 'render' || !INSIDE.includes(ui.cam) || !S.cabinParts || curStep().atelier) return null;
   const pic = $('#pic');
   if (!pic) return null;
   const r = pic.getBoundingClientRect();
@@ -2928,9 +2993,8 @@ main.addEventListener('pointermove', (e) => {
   pic?.classList.toggle('has-part', Boolean(id));
   if (!id) { if (!tip.hidden) { tip.hidden = true; glow(null); } return; }
   const r = pic.getBoundingClientRect();
-  const p = S.partById[id];
   tip.hidden = false;
-  tip.textContent = `${p.name}: ${partLook(p).text.replace(/^As /, 'as ')}`;
+  tip.textContent = hitLabel(id);
   tip.style.left = `${Math.min(r.width - 12, Math.max(12, e.clientX - r.left))}px`;
   tip.style.top = `${Math.max(28, e.clientY - r.top - 14)}px`;
   if (glowAt !== `${ui.cam}/${id}` || !$('#part-glow').classList.contains('is-hover')) glow(id, false);

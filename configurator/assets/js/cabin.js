@@ -75,6 +75,16 @@ function hitMap(state, cam) {
       c.height = HIT_H;
       const x = c.getContext('2d', { willReadFrequently: true });
       const zones = [];
+      // other things to touch, under the parts (the interior carbon: the pillars, the fascia, the tunnel)
+      for (const h of view.hits ?? []) {
+        const im = await imageOf(view.dir + h.mask);
+        x.clearRect(0, 0, HIT_W, HIT_H);
+        x.drawImage(im, 0, 0, HIT_W, HIT_H);
+        const d = x.getImageData(0, 0, HIT_W, HIT_H).data;
+        const a = new Uint8Array(HIT_W * HIT_H);
+        for (let i = 0; i < a.length; i++) a[i] = d[i * 4];
+        zones.push({ part: h.id, a });
+      }
       for (const z of view.zones) {
         const part = S.partByZone[z.zone];
         if (!part) continue;

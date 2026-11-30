@@ -73,7 +73,7 @@
     var base = up ? v.dataset.vp : v.dataset.v;
     var tiers = (up ? v.dataset.tp : v.dataset.t) || '', a = (up ? v.dataset.ap : v.dataset.a) || '';
     var px = v.getBoundingClientRect().width * (devicePixelRatio || 1);
-    var tier = (saver || slow) && /lite/.test(tiers) ? 'lite' : (px > 1100 && dl >= 3 && /hq/.test(tiers) ? 'hq' : 'std');
+    var tier = (saver || slow || px < 760) && /lite/.test(tiers) ? 'lite' : (px > 1100 && dl >= 3 && /hq/.test(tiers) ? 'hq' : 'std');   /* 30 Nov 2026: a film in a small frame takes its light cut */
     if (up) v.poster = base + '.webp';
     return base + (tier === 'std' ? '' : '-' + tier) + (av1 && a.split(' ').indexOf(tier) > -1 ? '.av1.mp4' : '.mp4');
   }
@@ -846,6 +846,31 @@
     else run(true);
     d.addEventListener('visibilitychange', function () { run(!d.hidden); });
   });
+  /* ---- the home, 30 Nov 2026 (owner): the opening film with its technical title (home32.opening39). The film shows
+     over its first frame once it really plays; the choreography starts once, after the wordmark of the first visit
+     when it shows; the figures of the range count up once, from nothing to their value */
+  $('[data-op39]').forEach(function (h) {
+    var v = h.querySelector('video');
+    if (v) v.addEventListener('playing', function () { h.classList.add('is-film'); }, { once: true });
+    if (!mo) { h.classList.add('is-go'); return; }
+    var nums = $('[data-to]', h);
+    nums.forEach(function (b) { b.textContent = '0'; });
+    var wait = root.classList.contains('ld-on') ? 1500 : 150;
+    setTimeout(function () {
+      h.classList.add('is-go');
+      nums.forEach(function (b, i) {
+        var to = +b.dataset.to, t0 = 0;
+        setTimeout(function () {
+          requestAnimationFrame(function step(t) {
+            if (!t0) t0 = t;
+            var k = Math.min(1, (t - t0) / 1500); k = 1 - Math.pow(1 - k, 3);
+            b.textContent = Math.round(to * k);
+            if (k < 1) requestAnimationFrame(step);
+          });
+        }, 1600 + i * 140);
+      });
+    }, wait);
+  });
   /* Recognised, 27 Nov 2026: the prizes follow one another by themselves, slowly, while the stage is in view; a dot
      chooses one and the run waits a while */
   $('[data-h36r]').forEach(function (run) {
@@ -908,6 +933,31 @@
       b.addEventListener('click', function () { set(i); v.scrollTo({ left: x(items[i]) - pad(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
     });
     near();
+    /* 30 Nov 2026 (owner): data-auto, the plates move on by themselves while in view; a touch, a drag, the wheel or the
+       pointer over them holds them for twelve seconds; never with reduced motion or with the page hidden */
+    var every = +s.dataset.auto;
+    if (!every || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var seen = false, hold = 0, tm = null;
+    s.style.setProperty('--auto', every + 'ms');
+    function tick() {
+      clearTimeout(tm); s.classList.remove('is-auto');
+      if (!seen || d.hidden) return;
+      var wait = Math.max(0, hold - Date.now());
+      void s.offsetWidth; if (!wait) s.classList.add('is-auto');
+      tm = setTimeout(function () {
+        if (!wait && seen && !d.hidden) {
+          var k = (cur + 1) % items.length;
+          set(k); v.scrollTo({ left: x(items[k]) - pad(), behavior: 'smooth' });
+        }
+        tick();
+      }, wait || every);
+    }
+    function stop() { hold = Date.now() + 12000; tick(); }
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (e) { v.addEventListener(e, stop, { passive: true }); });
+    s.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') stop(); });
+    $('button', s).forEach(function (b) { b.addEventListener('click', stop); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; tick(); }, { threshold: 0.45 }).observe(v);
+    d.addEventListener('visibilitychange', tick);
   });
 
   /* the drawing behind Driving matters: shown in one piece once decoded, never drawn in strips while it loads */

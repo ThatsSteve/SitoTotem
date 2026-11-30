@@ -1643,3 +1643,53 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
    instead of widening the swatch over its neighbours */
 .chip { grid-template-columns: minmax(0, 1fr); }
 .chip-name { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ 30 Nov 2026: the cars of the home, whole
+   On large screens the photograph is shown whole at every size (it was cut to fill the screen, so on some
+   screens the car slid under the words: the T12 cut at its wheels, the GT Electric's emblem over its nose).
+   Where the screen is wider than the photograph (an ultrawide), the same photograph, blurred and darkened,
+   fills the sides. The emblem, figures, price and the way in stand on a dark band under it. */
+@media (min-width: 700px) {
+  .car-stage { aspect-ratio: auto; height: min(calc(100vw / var(--ar)), calc(100svh - 64px - 132px)); max-height: none; isolation: isolate; }
+  .car-stage::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: var(--bg) center / cover no-repeat; filter: blur(36px) brightness(0.55) saturate(1.1); }
+  .car-stage img { object-fit: contain; }
+  .car-stage::after { display: none; }
+  .car-over { position: static; padding: var(--s5) clamp(24px, 4vw, 64px) var(--s5); text-shadow: none; background: var(--page); }
+  .car-specs dt, .car-price span { color: var(--paper-soft); }
+}
+
+/* ------------------------------------------------------------------ 30 Nov 2026: phones and upright tablets
+   Exterior and Cabin stay in reach at the top while the choices scroll; scrolling down the car gets smaller so
+   the list has the room, a button on the picture brings it back large, as does going back to the top. */
+.stage-grow { display: none; }
+@media (max-width: 999px) {
+  .stage { top: 0; }
+  .stage-mid { transition: height 420ms var(--ease); }
+  .conf.is-compact .stage { --pich: clamp(36vw, 24svh, 46vw); }
+  .conf.is-compact[data-mode="render"] .stage-grow { display: grid; place-items: center; position: absolute; z-index: 4; right: var(--s3); bottom: var(--s3); width: 40px; height: 40px; border-radius: 50%; background: var(--glass-strong); border: 1px solid var(--glass-line); color: var(--paper); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .stage-grow svg { width: 18px; height: 18px; }
+}
+@media (max-width: 999px) and (prefers-reduced-motion: reduce) { .stage-mid { transition: none; } }
+/* the bespoke cloths: larger swatches, the name of the cloth above its colors (not in a column of its own) */
+.cw { gap: var(--s5); }
+.cw-row { grid-template-columns: minmax(0, 1fr) !important; gap: var(--s2); }
+.cw-name { padding-top: 0 !important; color: var(--paper); font-size: var(--fs-m); }
+.cw-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
+.cw-tile { min-height: 104px; padding: var(--s3); font-size: var(--fs-s); }
+@media (max-width: 699px) { .cw-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cw-tile { min-height: 88px; } }
+
+/* ------------------------------------------------------------------ 30 Nov 2026: the photographs beside a list, whole
+   The frame takes the proportions of its photograph, so nothing is cut at any width (the headliner was cut in
+   half around 900 px, the gear knob reduced to a detail): as wide as the column allows, never taller than the
+   screen leaves room for. */
+.ox-fig-pic, .ox-lay.is-few .ox-fig-pic { height: auto; aspect-ratio: var(--ar, 0.8); width: min(100%, calc(var(--figh, 70svh) * var(--ar, 0.8))); margin-inline: auto; }
+.ox-fig-pic img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+@media (max-width: 999px) { .ox-fig-pic, .ox-lay.is-few .ox-fig-pic { height: auto; --figh: 62svh; } }
+@media (min-width: 1000px) { .ox-fig-pic, .ox-lay.is-few .ox-fig-pic { height: auto; --figh: calc(100svh - 2 * var(--s5) - 64px); } }
+/* the opening photograph of an atelier page on phones: whole when there is no upright version of it
+   (a wide one cut to 4:5 lost the sides of the cars, 30 Nov 2026) */
+@media (max-width: 899px) { .at-hero:not(.has-tall) .at-hero-pic { aspect-ratio: var(--ar); } }
+/* the photographs of a seat, whole: each as wide as its proportions ask at the height of the strip (a phone
+   cut them to its width), side by side and scrolling sideways when they are more than the screen */
+.st-scene { height: auto; align-items: center; justify-content: safe center; }
+.st-scene-pic { flex: 0 0 auto; min-width: 0; height: auto; aspect-ratio: var(--ar); width: min(88vw, calc(clamp(280px, 62svh, 720px) * var(--ar))); }

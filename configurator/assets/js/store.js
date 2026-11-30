@@ -176,6 +176,8 @@ export const PARTS = [
   { id: 'dash-stripe', zone: 'plancia_profili', name: 'Dashboard stripe', set: 'Dashboard', from: 'dash-top', cam: 'C6' },
   { id: 'doors', zone: 'porte', name: 'Door panels', set: 'Doors', cloth: true, cam: 'C7' },
   { id: 'armrests', zone: 'bracciolo', name: 'Armrests', set: 'Doors', from: 'doors', free: true, cam: 'C7' },
+  // the pocket of the door panel (from the client-configuration files, 30 Nov 2026): a patch, colored after it
+  { id: 'pockets', zone: 'tasche', name: 'Door pockets', set: 'Doors', from: 'doors', cam: 'C7' },
   { id: 'side-panels', zone: 'fianchi_bassi', name: 'Lower side panels', set: 'Doors', from: 'doors', cam: 'C6' },
   { id: 'tunnel', zone: 'tunnel', name: 'Tunnel', set: 'Floor and roof', cam: 'C6' },
   { id: 'carpets', zone: 'tappeti', name: 'Carpets', set: 'Floor and roof', cam: 'C6' },
@@ -396,6 +398,7 @@ export function cabinPasses(state, cam) {
   };
   for (const z of view.zones) {
     const mask = dir + z.mask;
+    if (z.after) continue; // colored after the patches, below
     if (z.zone === 'vernice') {
       const pg = paintGroup(state);
       const shadeOf = finishCard('paint').items.find((i) => i.id === state.fin[pg.id]);
@@ -448,6 +451,19 @@ export function cabinPasses(state, cam) {
       const cmH = Array.isArray(pl.cm) ? pl.cm[1] : cmW * (len(q[0], q[3]) + len(q[1], q[2])) / (len(q[0], q[1]) + len(q[3], q[2]));
       passes.push({ id: `${p.id}:${mat.key}:${i}`, ...base, mask: dir + pl.mask, box: pl.box, H: quadToUnit(q), rep: [cmW / cloth.trama.cm, cmH / cloth.trama.cm] });
     });
+  }
+  // the patches of the client files over everything (the tunnel without the lever, the door pocket); then what
+  // lies on them takes its color: the pocket, in the material of its part (the door panels unless chosen apart)
+  const last = view.patches?.at(-1);
+  for (const pt of view.patches ?? []) passes.push({ id: `patch:${pt.src}`, mode: 'scambio', src: dir + pt.src });
+  for (const z of view.zones.filter((x) => x.after)) {
+    const p = partByZone[z.zone];
+    const mat = p ? partMaterial(state, p.id) : null;
+    const rendered = m.render.interior.split('-');
+    const rgb = mat?.kind === 'leather' ? mat.rgb : mat ? materialeTessuto(mat.id)?.rgb.map((v) => v / 255) : (cabin?.rgb ?? eff[rendered[0]]?.[rendered[1]]);
+    if (!rgb) continue;
+    const mask = dir + z.mask;
+    passes.push({ id: `${p?.id ?? z.zone}:${mat?.key ?? 'cabin'}`, mode: 'tinta', shadePrev: true, yrefFrom: last ? dir + last.src : mask, yrefMask: mask, mask, color: rgb, esposizione: 1.5 });
   }
   if (!passes.length) return null;
   return { key: passes.map((x) => x.id).join('+'), w: view.w, h: view.h, passes };
