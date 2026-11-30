@@ -1457,7 +1457,7 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
 .stage-hint { display: flex; align-items: center; gap: var(--s4); min-height: 48px; padding: var(--s2) var(--s2) var(--s2) var(--s5); animation: appear 420ms var(--ease) both; cursor: pointer; }
 .stage-hint strong { padding: 8px var(--s4); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font-weight: var(--w-title); white-space: nowrap; }
 .stage-hint[hidden], .stage-tip[hidden] { display: none; }
-.stage-tip { padding: var(--s2) var(--s5); pointer-events: none; animation: appear 420ms var(--ease) both; transition: opacity 900ms var(--ease); }
+.stage-tip { padding: var(--s2) var(--s5); pointer-events: none; animation: appear 420ms var(--ease) both; transition: opacity 600ms var(--ease); }
 .stage-tip.is-out { opacity: 0; }
 @media (max-width: 999px) { .stage-hint, .stage-tip { bottom: auto; top: calc(var(--pich, 56vw) - 64px); font-size: var(--fs-xs); } }
 @media (min-width: 1000px) {
@@ -1549,7 +1549,7 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
 
 /* ------------------------------------------------------------------ 27 Nov 2026, second round */
 /* a chosen option with colors: its chevron says the colors open and close with a second touch */
-.card-flat.is-closed { display: none; }
+.card-flat.is-closed, .card-paint.is-closed { display: none; }
 .ox-chev { flex: none; width: 10px; height: 10px; margin-inline: 2px 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform var(--quick); opacity: 0.8; }
 .ox-chev.is-open { transform: translateY(2px) rotate(-135deg); }
 /* a group chosen inside an option (the caliper colors inside the Brembo GT-M) */
@@ -1650,9 +1650,10 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
    Where the screen is wider than the photograph (an ultrawide), the same photograph, blurred and darkened,
    fills the sides. The emblem, figures, price and the way in stand on a dark band under it. */
 @media (min-width: 700px) {
-  .car-stage { aspect-ratio: auto; height: min(calc(100vw / var(--ar)), calc(100svh - 64px - 132px)); max-height: none; isolation: isolate; }
-  .car-stage::before { content: ""; position: absolute; inset: -40px; z-index: -1; background: var(--bg) center / cover no-repeat; filter: blur(36px) brightness(0.55) saturate(1.1); }
-  .car-stage img { object-fit: contain; }
+  /* across the whole width, with no blurred sides (owner, 30 Nov 2026, night): the photograph fills the screen and
+     loses a little sky and road above and below, never more than a frame of 2.3 : 1 asks, so the car stays whole */
+  .car-stage { aspect-ratio: auto; height: clamp(calc(100vw / 2.3), calc(100svh - 64px - 132px), calc(100vw / var(--ar))); max-height: none; }
+  .car-stage img { object-fit: cover; object-position: 50% var(--hero-y, 55%); }
   .car-stage::after { display: none; }
   .car-over { position: static; padding: var(--s5) clamp(24px, 4vw, 64px) var(--s5); text-shadow: none; background: var(--page); }
   .car-specs dt, .car-price span { color: var(--paper-soft); }
@@ -1709,3 +1710,41 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
 .ox-item .cw { margin: 0; padding: var(--s4); background: var(--surface); }
 .ox-item .cw legend { float: left; width: 100%; margin-bottom: var(--s3); font-size: var(--fs-s); color: var(--paper-soft); }
 .ox-item .cw-name { font-size: var(--fs-s); }
+
+/* Materials and trim, and the other atelier groups without a photograph (owner, 30 Nov 2026, evening): the
+   choices keep a measure a hand can follow instead of running across the page; a few choices stand one under
+   the other at the same width; the family filters and the swatches are made to be touched. */
+@media (min-width: 1000px) {
+  .ox-lay.is-bare > .ox-side > :not(.at-ghead) { max-width: 720px; }
+  .ox-lay.is-bare.is-few > .ox-side > .ox-list { grid-template-columns: minmax(0, 1fr); }
+}
+.ox-side .fam { min-height: 44px; padding: 0 var(--s4); font-size: var(--fs-s); }
+.ox-side .card-flat .chips { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--s3); }
+.ox-side .card-flat[data-of="stitching"] .chips { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--s3) var(--s2); }
+
+/* Individual: three photographs side by side across the opening, each as wide as its own proportions ask */
+.at-trio { display: flex; gap: var(--s1); }
+.at-trio > span { flex: var(--ar) 1 0; min-width: 0; overflow: hidden; }
+.at-hero.is-wide .at-trio img, .at-trio img { display: block; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; margin: 0; object-fit: cover; }
+.at-hero.is-trio .at-hero-pic::before { content: none; }
+@media (max-width: 899px) {
+  .at-hero.is-trio .at-trio { flex-wrap: wrap; aspect-ratio: auto; height: auto; max-height: none; }
+  .at-trio > span { aspect-ratio: var(--ar); }
+  .at-trio > span:first-child { flex: 1 0 100%; }
+  .at-trio > span:not(:first-child) { flex: var(--ar) 1 0; }
+}
+
+/* the option just chosen in the atelier (owner, 30 Nov 2026, night): what it opens unfolds from under it, as a
+   drawer drawn out by hand, and its swatches follow one after another; nothing moves on later redraws */
+@media (prefers-reduced-motion: no-preference) {
+  .ox-item.is-fresh > .ox { animation: ox-press 520ms var(--ease-out) both; }
+  .ox-item.is-fresh > :not(.ox) { animation: ox-unfold 760ms var(--ease-out) both; transform-origin: top center; }
+  .ox-item.is-fresh .chip, .ox-item.is-fresh .cw-tile, .ox-item.is-fresh .fam { animation: ox-chip 560ms var(--ease-out) both; animation-delay: 220ms; }
+  .ox-item.is-fresh .chip:nth-child(n+9) { animation-delay: 280ms; }
+  .ox-item.is-fresh .chip:nth-child(n+17) { animation-delay: 340ms; }
+  .ox-item.is-fresh .chip:nth-child(n+25) { animation-delay: 400ms; }
+  .ox-item.is-fresh .chip:nth-child(n+33) { animation-delay: 460ms; }
+}
+@keyframes ox-press { 0% { transform: scale(0.985); } 100% { transform: none; } }
+@keyframes ox-unfold { 0% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-8px); } 100% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes ox-chip { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }

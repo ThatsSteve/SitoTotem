@@ -646,6 +646,16 @@ function studioSpec(state, m) {
   const leather = uo?.finishes && state.fin[ug.id] ? cabinTints.tgt[`${uo.finishes}/${state.fin[ug.id]}`] ?? null : null;
   const insideNotes = selected(state, group('sp-seats'))[0]?.id === 'dolcevita' ? ['Shown with the Corsa seat.'] : [];
   const color = { vernice: rgbOf(shade.rgb), metalli_esterni: metal, metalli: metal, sedili: leather, panchetta: leather, pelle: leather, porte: leather };
+  // the carbon, inside and out, in the weave chosen (tiles drawn by _tools/make_sp_weaves.py) under its lacquer:
+  // glossy keeps the highlights of the render, satin softens them. A bespoke carbon is shown in the classic twill.
+  const weaveOf = (gid) => {
+    const id = selected(state, group(gid))[0]?.id;
+    return ['gt', 'wave'].includes(id) ? id : 'twill';
+  };
+  const satin = selected(state, group('sp-carbon-lacquer'))[0]?.id === 'satin';
+  const lacquer = satin ? { gamma: 0.95, cap: 1.35, spec: 0.25 } : { gamma: 1, cap: 1.8, spec: 1 };
+  const weave = { carbonio_interno: weaveOf('sp-carbon-int'), minigonne: weaveOf('sp-carbon-ext'), estrattore: weaveOf('sp-carbon-ext') };
+  const TILE_CM = 9; // a tile of the weave, 24 tows across, on the car
   return {
     notes,
     insideNotes,
@@ -657,13 +667,20 @@ function studioSpec(state, m) {
       const base = v.dir + 'base.webp';
       const passes = [];
       for (const z of v.zones) {
+        const mask = v.dir + z.mask;
+        if (weave[z.part] && !z.inside) {
+          const k = 1 / ((z.pxcm ?? v.pxcm ?? 10) * TILE_CM), a = ((z.axis ?? 0) * Math.PI) / 180;
+          const c = Math.cos(a) * k, s = Math.sin(a) * k;
+          passes.push({ mode: 'tinta', src: base, yrefFrom: base, yrefMask: mask, mask, color: [0.17, 0.17, 0.18], ...lacquer,
+            tile: { url: `assets/img/sp/weave/${weave[z.part]}.png`, specchio: false }, H: [c, s, 0, -s, c, 0, 0, 0, 1], rep: [1, 1] });
+          continue;
+        }
         const c = color[z.part];
         if (!c || z.inside) continue;
-        const mask = v.dir + z.mask;
         if (z.mode === 'lucida') passes.push({ mode: 'lucida', src: base, map: v.dir + z.light, scale: z.scale ?? 1, color: c, mask });
         else passes.push({ mode: 'tinta', src: base, yrefFrom: base, yrefMask: mask, mask, color: c, esposizione: z.exposure, ...(z.grey ? { gamma: 1.05, cap: 1.45, spec: 1 } : {}) });
       }
-      const key = `sp|${cam}|${passes.map((x) => x.color.map((n) => n.toFixed(3)).join(',')).join('|')}`;
+      const key = `sp|${cam}|${passes.map((x) => `${x.tile?.url ?? ''}${x.spec ?? ''}${x.color.map((n) => n.toFixed(3)).join(',')}`).join('|')}`;
       return { cam, src: base, fallback: base, inside, tint: passes.length ? { sp: true, parts: { w: v.w, h: v.h, passes }, key } : null };
     },
   };

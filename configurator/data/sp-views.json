@@ -5,6 +5,7 @@
    "studio": "E1",
    "w": 1847,
    "h": 1039,
+   "pxcm": 10,
    "dir": "assets/img/sp/C1/",
    "zones": [
     {
@@ -25,6 +26,7 @@
    "studio": "E2",
    "w": 1077,
    "h": 606,
+   "pxcm": 10,
    "dir": "assets/img/sp/C3/",
    "zones": [
     {
@@ -55,37 +57,44 @@
    "studio": "I2",
    "w": 1610,
    "h": 2400,
+   "pxcm": 14.24,
    "dir": "assets/img/sp/C6/",
    "zones": [
     {
      "part": "pelle",
      "mask": "masks/plancia_e_corona_volante.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 30
     },
     {
      "part": "sedili",
      "mask": "masks/cuscino_seduta.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 30
     },
     {
      "part": "sedili",
      "mask": "masks/cuscino_schienale_basso.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 30
     },
     {
      "part": "carbonio_interno",
      "mask": "masks/guscio_sedile_netto.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 30
     },
     {
      "part": "carbonio_interno",
      "mask": "masks/tunnel.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 30
     },
     {
      "part": "metalli",
      "mask": "masks/pedali.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 30
     },
     {
      "part": "sedili_profili",
@@ -110,77 +119,93 @@
    "studio": "I3",
    "w": 1610,
    "h": 2400,
+   "pxcm": 10.44,
    "dir": "assets/img/sp/C7/",
    "zones": [
     {
      "part": "sedili",
      "mask": "masks/poggiatesta.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 11.87,
+     "axis": 12
     },
     {
      "part": "sedili",
      "mask": "masks/schienale_costola_1.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 10.44
     },
     {
      "part": "sedili",
      "mask": "masks/schienale_costola_2.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 10.44
     },
     {
      "part": "sedili",
      "mask": "masks/schienale_costola_3.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 10.44
     },
     {
      "part": "sedili",
      "mask": "masks/schienale_costola_4.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 10.44
     },
     {
      "part": "sedili",
      "mask": "masks/schienale_costola_5.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 10.44
     },
     {
      "part": "sedili",
      "mask": "masks/schienale_costola_6.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 10.44
     },
     {
      "part": "sedili",
      "mask": "masks/cuscino_seduta.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 14.24
     },
     {
      "part": "panchetta",
      "mask": "masks/panchetta_schienale_1.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 6.17
     },
     {
      "part": "panchetta",
      "mask": "masks/panchetta_schienale_2.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 6.17
     },
     {
      "part": "panchetta",
      "mask": "masks/panchetta_schienale_3.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 6.17
     },
     {
      "part": "panchetta",
      "mask": "masks/panchetta_seduta.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 6.17
     },
     {
      "part": "sedili",
      "mask": "masks/sedile_passeggero.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 7.12
     },
     {
      "part": "carbonio_interno",
      "mask": "masks/guscio_e_carbonio_netto.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "pxcm": 22
     },
     {
      "part": "sedili_profili",

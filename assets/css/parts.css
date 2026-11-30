@@ -7002,3 +7002,80 @@ main a[href^="mailto:"]{overflow-wrap:anywhere}
    its photograph is 4:5 there, so only the sky and the roof showed. On upright screens the section is as tall as its
    photograph */
 @media (max-width:799px),(orientation:portrait) and (max-width:1100px){.pl28--roll{height:auto!important;min-height:0!important;max-height:none!important}}
+
+/* ==== 30 Nov 2026 (owner): the press releases as pages of this site (news_pages.py, na40). The cover photograph whole,
+   as wide as the height of the screen allows; the title, the date in italic and the line; the text on a reading
+   measure, its headings in capitals; the other photographs at their own proportions, two by two; the earlier and later
+   releases at the foot */
+.na40{background:#000}
+.na40__h{padding-top:calc(var(--hd) + 16px)}
+.na40__c{margin:0 auto;width:min(100%,calc(74svh * var(--ar)));overflow:hidden}
+.na40__c img{display:block;width:100%;height:100%;object-fit:cover}
+.na40__w{max-width:62rem;margin:0 auto;padding:clamp(28px,5svh,56px) var(--pad) 0}
+.na40__t{margin:0;font-size:clamp(2rem,4vw,4rem);line-height:1;text-transform:uppercase;font-variation-settings:"opsz" 144;font-weight:400}
+.na40__d{margin:.9rem 0 0;font-style:italic;color:var(--fg-2)}
+.na40__sub{margin:1rem 0 0;font-style:italic;color:var(--fg);max-width:40em}
+.na40__b{max-width:62rem;margin:0 auto;padding:clamp(28px,5svh,56px) var(--pad) clamp(40px,7svh,80px)}
+.na40__b p,.na40__b ul{max-width:38em;margin:0 0 1.1rem;color:var(--fg-2);line-height:1.7}
+.na40__b p:first-child{color:var(--fg)}
+.na40__b ul{padding-left:1.2em}
+.na40__b a{color:var(--fg);text-underline-offset:.25em}
+.na40__s{margin:2.4rem 0 .9rem;font-size:clamp(1.15rem,1.6vw,1.45rem);letter-spacing:.06em;text-transform:uppercase;font-weight:500;color:var(--fg)}
+.na40g{padding:0 var(--pad) clamp(40px,7svh,80px);max-width:110rem;margin:0 auto}
+.na40g__l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin:0;padding:0;list-style:none;align-items:start}
+.na40g figure{margin:0;overflow:hidden}
+.na40g img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:599px){.na40g__l{grid-template-columns:minmax(0,1fr)}}
+.na40__f{padding:clamp(40px,7svh,80px) var(--pad) clamp(56px,9svh,110px);max-width:110rem;margin:0 auto;border:0}
+.na40n{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,64px)}
+.na40n__a{display:grid;gap:.4rem;color:var(--fg);text-decoration:none}
+.na40n__a span{font-style:italic;color:var(--fg-2)}
+.na40n__a b{font-weight:400;font-size:clamp(1.1rem,1.6vw,1.5rem);line-height:1.25}
+.na40n__a--n{text-align:right;grid-column:2}
+.na40n__a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:.25em}
+.na40n__all{margin:clamp(28px,5svh,48px) 0 0}
+@media (max-width:599px){.na40n{grid-template-columns:1fr}.na40n__a--n{text-align:left;grid-column:1}}
+@media (prefers-reduced-motion:no-preference){
+  .mo .na40g li{opacity:0;transform:translateY(18px)}
+  .mo .na40g.in li{opacity:1;transform:none;transition:opacity 1s ease calc(var(--i) * .1s),transform 1.2s var(--settle) calc(var(--i) * .1s)}
+  .mo .na40__h .na40__w>p{opacity:0;transform:translateY(10px)}
+  .mo .na40__h.in .na40__w>p{opacity:1;transform:none;transition:opacity .9s ease .5s,transform 1.1s var(--settle) .5s}
+}
+/* the Newsroom opening on wide screens: Lyla stands at the foot of her photograph, so the frame keeps the foot */
+@media (orientation:landscape){.nw37h .bg img{object-position:50% 100%!important}}
+
+/* ==== 30 Nov 2026 (owner: "the releases inside this site, with the animation and the brand imaging of the site"). The
+   article as a magazine spread: the cover across the page at its own proportions (never cropped), the title large on
+   eight columns with the date and the line beside it, the text in parts with its heading held in the left columns,
+   the photographs set between the parts (one across the page, then a pair off the grid). Only the words arrive; the
+   photographs stand still */
+.na40__h{padding-top:var(--hd)}
+.na40__c{width:min(100%,calc(112svh * var(--ar)))}
+.na40__b{max-width:none;padding:0}
+.na40__x{padding:clamp(40px,8svh,104px) var(--pad);max-width:110rem;margin:0 auto}
+.na40__x .na40__s{margin:0 0 1rem}
+.na40p{margin:0 auto}
+.na40p figure{margin:0;overflow:hidden}
+.na40p img{display:block;width:100%;height:100%;object-fit:cover}
+.na40p--full figure{width:min(100%,calc(92svh * var(--ar)));margin:0 auto}
+.na40p--pair{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);padding:0 var(--pad);max-width:110rem}
+@media (min-width:900px){
+  .na40__w{max-width:110rem;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:end;padding:clamp(40px,7svh,88px) var(--pad) 0}
+  .na40__t{grid-column:1/9;grid-row:1/3;align-self:end;font-size:clamp(2.4rem,4.4vw,5rem)}
+  .na40__d{grid-column:9/13;grid-row:1;margin:0}
+  .na40__sub{grid-column:9/13;grid-row:2;margin:.8rem 0 0}
+  .na40__x{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-items:start}
+  .na40__x>*{grid-column:5/12}
+  .na40__x>.na40__s{grid-column:1/5;grid-row:1/span 40;position:sticky;top:calc(var(--hd) + 24px);padding-right:var(--gap)}
+  .na40__x>p:first-child,.na40__x>.na40__s+p{margin-top:0}
+  .na40p--pair{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .na40p--pair figure:first-child{grid-column:1/7}
+  .na40p--pair figure:last-child{grid-column:8/13;margin-top:clamp(48px,14svh,180px)}
+}
+.na40__b .na40__v{padding:0 var(--pad) clamp(40px,7svh,80px);max-width:110rem;margin:0 auto}
+@media (prefers-reduced-motion:no-preference){
+  .mo .na40g li{opacity:1;transform:none;transition:none}
+  .mo .na40__x>*{opacity:0;transform:translateY(12px)}
+  .mo .na40__x.in>*{opacity:1;transform:none;transition:opacity .9s ease .1s,transform 1.1s var(--settle) .1s}
+}
+.na40__x+.na40__x{padding-top:0}

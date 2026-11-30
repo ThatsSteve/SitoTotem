@@ -85,6 +85,15 @@
   var films = $('video[data-v]');
   /* a film shown again on the same page starts from another moment (data-start), so each copy shows another scene */
   films.forEach(function (v) { if (v.dataset.start) v.addEventListener('loadedmetadata', function () { v.currentTime = +v.dataset.start; }, { once: true }); });
+  /* 30 Nov 2026: a looping film with data-end starts again from its beginning at that second, before its own end */
+  films.forEach(function (v) {
+    if (!v.dataset.end) return;
+    var end = +v.dataset.end;
+    function check() { if (v.currentTime >= end) v.currentTime = +(v.dataset.start || 0); else if (!v.paused) requestAnimationFrame(check); }
+    v.addEventListener('playing', function () { requestAnimationFrame(check); });
+    v.addEventListener('seeked', function () { if (!v.paused) requestAnimationFrame(check); });
+    v.addEventListener('timeupdate', function () { if (v.currentTime >= end) v.currentTime = +(v.dataset.start || 0); });
+  });
   films.forEach(function (v) {
     var b = v.parentNode.querySelector('.fc');
     if (v.dataset.vp && portrait.matches) v.poster = v.dataset.vp + '.webp';

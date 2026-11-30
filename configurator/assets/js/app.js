@@ -425,11 +425,15 @@ const sideOf = (g) => (g.camera ? (INSIDE.includes(g.camera) ? 'in' : 'out') : g
 /** Whether a group changes the rendering (and not only photographs). */
 const rendered = (g) => Boolean(g.camera) || g.virtual || g.options.some((o) => o.render || o.finishes === 'paint');
 let nudgeTimer = 0;
+const NUDGE = false;
 /** After a choice seen on the other side of the car: a button on the stage to go and look, for a few seconds. */
 function nudge(g) {
   const b = $('#stage-hint');
   if (!b) return;
   clearTimeout(nudgeTimer);
+  // no button any more (owner, 30 Nov 2026, night): whoever chooses an option of the cabin while looking at the
+  // outside knows where it is and goes to see it when they want
+  if (!NUDGE) { b.hidden = true; return; }
   const side = sideOf(g);
   const here = INSIDE.includes(ui.cam) ? 'in' : 'out';
   if (!rendered(g) || side === here || curStep().atelier || main.dataset.mode !== 'render') { b.hidden = true; return; }
@@ -592,11 +596,25 @@ function srcsetOf(id) {
  * whole and in full light, a wide one across the screen with the title on its foot, an upright one beside
  * the title; on phones the photograph first (an upright one where there is), then the title.
  */
+const HERO_TRIO = 3;
 function heroHtml(step, at, total) {
   const id = stepPicsOf(step)[0];
   const tall = S.catalogue.stepTall?.[step.id];
   const p = id && S.photoSizes[id];
   const wideOne = Boolean(p) && (p.w / p.h >= 1.2 || step.id === 'individual');
+  // Individual opens on three photographs side by side across the screen, each whole: its first one alone is
+  // upright and was cut and blurred to fill the width (owner, 30 Nov 2026, evening)
+  const trio = step.id === 'individual' ? stepPicsOf(step).slice(0, HERO_TRIO) : [];
+  if (trio.length === HERO_TRIO) {
+    const ar = (x) => S.photoSizes[x].w / S.photoSizes[x].h;
+    return `
+    <header class="at-hero is-wide is-trio" style="--ar:${ar(trio[0]).toFixed(4)}">
+      <div class="at-hero-pic at-trio">${trio.map((x) => `<span style="--ar:${ar(x).toFixed(4)}">${photo(x, { sizes: '(min-width: 900px) 40vw, 100vw', alt: '', eager: true })}</span>`).join('')}</div>
+      <div class="at-intro">
+        <h2 class="step-title at-title rise-words" id="step-title" tabindex="-1" aria-label="${esc(step.title)}"><span aria-hidden="true">${risingWords(step.title)}</span></h2>
+      </div>
+    </header>`;
+  }
   const pic = p ? `
       <picture class="at-hero-pic"${wideOne ? ` style="--bg:url('${new URL(`assets/img/photo/${id}-${p.s[0]}.webp`, location.href).href}')"` : ''}>
         ${tall && S.photoSizes[tall] ? `<source media="(max-width: 699px)" srcset="${srcsetOf(tall)}" sizes="100vw">` : ''}
@@ -694,6 +712,9 @@ function listHtml(g, { tex = false, thumbs = true } = {}) {
   const type = g.multi ? 'checkbox' : 'radio';
   const picked = S.selected(state, g).map((o) => o.id);
   const carplay = g.id === 'infotainment' && picked.includes('carplay');
+  // the option just chosen: what opens under it unfolds once (owner, 30 Nov 2026, night), then never again
+  const fresh = ui.fresh?.startsWith(`${g.id}:`) ? ui.fresh : null;
+  if (fresh) ui.fresh = null;
   const rows = g.options.filter((o) => !(g.id === 'infotainment' && o.id === 'carplay')).map((o) => {
     const on = picked.includes(o.id) || (carplay && o.id === 'screen');
     const covered = S.includedBy(state, o);
@@ -703,13 +724,13 @@ function listHtml(g, { tex = false, thumbs = true } = {}) {
     const thumb = thumbs && !t && o.photo && S.photoSizes[o.photo] ? `<span class="ox-thumb"><img src="${photoSmall(o.photo)}" alt="" loading="lazy" decoding="async"${o.thumbAt ? ` style="object-position:${o.thumbAt}"` : ''}></span>` : '';
     const sw = o.swatch ? `<span class="ox-sw${o.swatch.sheen ? ' chip-paint' : ''}" style="--c:${o.swatch.rgb}"></span>` : '';
     return `
-      <div class="ox-item${on || covered ? ' is-on' : ''}">
+      <div class="ox-item${on || covered ? ' is-on' : ''}${on && fresh === `${g.id}:${o.id}` ? ' is-fresh' : ''}">
         <label class="ox${t ? ' ox-tex' : ''}${on || covered ? ' is-on' : ''}${why ? ' is-off' : ''}"${t}>
           <input type="${type}" name="g-${g.id}" value="${o.id}" data-opt="${g.id}"${on || covered ? ' checked' : ''}${why || covered ? ' disabled' : ''}>
           ${thumb}${sw}
           <span class="ox-text"><span class="ox-name">${esc(o.name)}</span>${o.desc && !t ? `<span class="ox-desc">${esc(o.desc)}</span>` : ''}${why || covered ? `<span class="ox-why">${esc(why || covered)}</span>` : ''}</span>
           <span class="ox-price">${esc(covered ? 'Included' : S.priceLabel(o.price))}</span>
-          ${on && o.finishes && o.finishes !== 'paint' ? `<span class="ox-chev${ui.cardOpen?.[g.id] !== false ? ' is-open' : ''}" aria-hidden="true"></span>` : ''}
+          ${on && o.finishes ? `<span class="ox-chev${ui.cardOpen?.[g.id] !== false ? ' is-open' : ''}" aria-hidden="true"></span>` : ''}
           <span class="ox-mark${g.multi ? ' is-box' : ''}" aria-hidden="true"></span>
         </label>
         ${on && t && o.desc ? `<p class="ox-more-desc">${esc(o.desc)}</p>` : ''}
@@ -868,7 +889,7 @@ function seatsHtml(g) {
 function individualHtml(g) {
   const o = g.options[0];
   const on = S.selected(state, g).some((x) => x.id === o.id);
-  const pics = [...new Set([...stepPicsOf(curStep()).slice(1), ...(g.photos ?? []), ...(g.gallery ?? [])])].filter((id) => S.photoSizes[id]);
+  const pics = [...new Set([...stepPicsOf(curStep()).slice(HERO_TRIO), ...(g.photos ?? []), ...(g.gallery ?? [])])].filter((id) => S.photoSizes[id]);
   return `
     <div class="ix">
       <div class="ix-wall">${pics.map((id, i) => `<button type="button" class="ix-pic" data-atfig="${id}" data-name="${esc(g.title)}" aria-label="Photograph ${i + 1}, full screen">${photo(id, { sizes: '(min-width: 900px) 34vw, 50vw', alt: '' })}</button>`).join('')}</div>
@@ -1052,7 +1073,7 @@ function panelBody(g) {
           </span>
           <span class="opt-side">
             <span class="opt-price">${esc(price)}</span>
-            ${on && o.finishes && o.finishes !== 'paint' && g.id !== 'steering-wheel' ? `<span class="opt-chev${ui.cardOpen?.[g.id] !== false ? ' is-open' : ''}" aria-hidden="true"></span>` : ''}
+            ${on && o.finishes && g.id !== 'steering-wheel' ? `<span class="opt-chev${ui.cardOpen?.[g.id] !== false ? ' is-open' : ''}" aria-hidden="true"></span>` : ''}
           </span>
           ${o.data && on ? `<span class="opt-data">${o.data.map(([k, v]) => `<span class="opt-datum"><span class="opt-key">${esc(k)}</span><span class="opt-val">${esc(v)}</span></span>`).join('')}</span>` : ''}
         </label>
@@ -1080,7 +1101,7 @@ function paintCardHtml(g) {
   const chosen = card.items.find((i) => i.id === current);
   const families = [...new Set(card.items.map((i) => i.family))];
   return `
-    <fieldset class="card" data-card="${g.id}">
+    <fieldset class="card card-paint${ui.cardOpen?.[g.id] === false ? ' is-closed' : ''}" data-card="${g.id}">
       <legend>${esc(card.title)}</legend>
       ${chosen ? '' : `<p class="card-chosen" data-chosen="${g.id}">${chosenHtml(chosen, {})}</p>`}
       ${families.map((fam) => `<div class="paint-family"><h4>${esc(fam)}</h4><div class="chips">${card.items.filter((i) => i.family === fam).map((i) => chipHtml(g.id, i, current, false)).join('')}</div></div>`).join('')}
@@ -1284,7 +1305,7 @@ main.addEventListener('click', (e) => {
     if (inp && inp.type === 'radio' && inp.checked) {
       const og = S.group(inp.dataset.opt);
       const oo = og?.byId[inp.value];
-      const card = oo?.finishes && oo.finishes !== 'paint' ? $(`[data-card="${og.id}"]`) : null;
+      const card = oo?.finishes ? $(`[data-card="${og.id}"]`) : null;
       if (card) {
         e.preventDefault();
         const open = card.tagName === 'DETAILS' ? (card.open = !card.open) : !card.classList.toggle('is-closed');
@@ -1504,10 +1525,10 @@ function onChange(e) {
     const picked = g.options.find((x) => x.id === el.value);
     const now = el.checked !== false && S.selected(state, g).some((x) => x.id === el.value);
     const host = g.hosted ?? gid; // a group chosen inside another: its host is redrawn
-    Object.assign(ui, { open: host, last: now ? el.value : null, shot: now && picked?.photo ? picked.photo : ui.shot });
+    Object.assign(ui, { open: host, last: now ? el.value : null, shot: now && picked?.photo ? picked.photo : ui.shot, fresh: now ? `${gid}:${el.value}` : null });
     // choosing an option with a card of colours opens its colours (owner, 26 Nov 2026)
     ui.cardOpen = ui.cardOpen ?? {};
-    if (now && picked?.finishes && picked.finishes !== 'paint') ui.cardOpen[gid] = true;
+    if (now && picked?.finishes) ui.cardOpen[gid] = true;
     if (now && picked?.photo) ui.look = null;
     // the view stays where the visitor put it; if the choice shows on the other side, a nudge offers to go there
     nudge(g);
@@ -2936,8 +2957,9 @@ function tip(inside) {
     : (fine.matches ? 'Drag the car to turn it, or use the arrows below.' : 'Swipe the car to turn it.');
   el.hidden = false;
   el.classList.remove('is-out');
-  setTimeout(() => el.classList.add('is-out'), 5200);
-  setTimeout(() => { el.hidden = true; }, 6200);
+  // short, so it does not stand over the car (owner, 30 Nov 2026, night: they were too long)
+  setTimeout(() => el.classList.add('is-out'), 2200);
+  setTimeout(() => { el.hidden = true; }, 3000);
 }
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
 
