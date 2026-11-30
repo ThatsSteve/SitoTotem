@@ -713,6 +713,7 @@ function listHtml(g, { tex = false, thumbs = true } = {}) {
           <span class="ox-mark${g.multi ? ' is-box' : ''}" aria-hidden="true"></span>
         </label>
         ${on && t && o.desc ? `<p class="ox-more-desc">${esc(o.desc)}</p>` : ''}
+        ${on && g.id === 'fabric' && o.kinds ? clothWall(g) : ''}
         ${on && g.id === 'infotainment' && o.id === 'screen' ? carplayHtml(g, carplay) : ''}
         ${on ? optionMore(g, o) : ''}
       </div>`;
@@ -729,7 +730,7 @@ function atelierBody(g) {
   if (g.id === 'seats') return seatsHtml(g);
   if (g.id === 'individual') return individualHtml(g);
   if (g.feature) return `${groupHead(g)}${featureHtml(g)}`;
-  if (g.textured || g.id === 'fabric') return `<div class="ox-lay is-bare is-tex"><div class="ox-side">${groupHead(g)}${listHtml(g, { tex: true })}${g.id === 'fabric' ? clothWall(g) : ''}</div></div>`;
+  if (g.textured || g.id === 'fabric') return `<div class="ox-lay is-bare is-tex"><div class="ox-side">${groupHead(g)}${listHtml(g, { tex: true })}</div></div>`;
   if (g.scene) return sceneHtml(g);
   if (PLAIN.has(g.id)) return `<div class="ox-lay is-bare is-plain"><div class="ox-side">${groupHead(g)}${listHtml(g, { thumbs: false })}</div></div>`;
   const fig = figureOf(g);
@@ -741,8 +742,8 @@ function atelierBody(g) {
     </div>`;
 }
 
-/** The bespoke cloths of Fabric inserts, each with its colors, all on view: one touch chooses the bespoke
- *  fabric, the cloth and its color (owner, 27 Nov 2026: fewer touches to see every cloth). */
+/** The bespoke cloths of Fabric inserts, each with its colors: inside the option Bespoke fabric, once it is
+ *  chosen (owner, 30 Nov 2026: it read as a section of its own and pushed Tailored materials far down). */
 function clothWall(g) {
   const bes = g.options.find((o) => o.kinds);
   if (!bes) return '';
@@ -764,7 +765,7 @@ function clothWall(g) {
           </label>`).join('')}</div>
       </div>`;
   }).join('');
-  return `<fieldset class="cw"><legend>The bespoke cloths, ${esc(S.priceLabel(bes.price))}</legend>${rows}</fieldset>`;
+  return `<fieldset class="cw"><legend>Choose the cloth and its color</legend>${rows}</fieldset>`;
 }
 
 /** The engines, cut out of their pictures, side by side on a dark floor; the one chosen in full light. */
@@ -1431,7 +1432,10 @@ function onChange(e) {
   if (el.dataset.cloth) {
     const g = S.group(el.dataset.cloth);
     const bes = g.options.find((o) => o.kinds);
-    const [kind, way] = el.value.split('|');
+    // the woven cloths' ids carry "|" of their own: only the first one separates the cloth from its color
+    const cut = el.value.indexOf('|');
+    const kind = el.value.slice(0, cut);
+    const way = el.value.slice(cut + 1);
     if (!S.selected(state, g).includes(bes)) S.choose(state, g.id, bes.id);
     state.notes[`${S.noteKey(g, bes)}#kind`] = kind;
     if (way) state.notes[`${S.noteKey(g, bes)}#way`] = way;

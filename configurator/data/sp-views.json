@@ -10,7 +10,8 @@
     {
      "part": "vernice",
      "mask": "masks/vernice.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "grey": true
     },
     {
      "part": "metalli_esterni",
@@ -29,7 +30,8 @@
     {
      "part": "vernice",
      "mask": "masks/vernice.png",
-     "mode": "tinta"
+     "mode": "tinta",
+     "grey": true
     },
     {
      "part": "metalli_esterni",
@@ -44,6 +46,61 @@
     {
      "part": "estrattore",
      "mask": "masks/estrattore.png",
+     "mode": "tinta"
+    }
+   ]
+  },
+  "C6": {
+   "name": "Dashboard",
+   "studio": "I2",
+   "w": 1610,
+   "h": 2400,
+   "dir": "assets/img/sp/C6/",
+   "zones": [
+    {
+     "part": "pelle",
+     "mask": "masks/plancia_e_corona_volante.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/cuscino_seduta.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili",
+     "mask": "masks/cuscino_schienale_basso.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/guscio_sedile_netto.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/tunnel.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "metalli",
+     "mask": "masks/pedali.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "sedili_profili",
+     "mask": "masks/profili.png",
+     "mode": "tinta",
+     "inside": true
+    },
+    {
+     "part": "pelle",
+     "mask": "masks/pelle_completa.png",
+     "mode": "tinta"
+    },
+    {
+     "part": "metalli",
+     "mask": "masks/metalli_coerenza.png",
      "mode": "tinta"
     }
    ]
@@ -122,7 +179,7 @@
     },
     {
      "part": "carbonio_interno",
-     "mask": "masks/guscio_e_carbonio.png",
+     "mask": "masks/guscio_e_carbonio_netto.png",
      "mode": "tinta"
     },
     {

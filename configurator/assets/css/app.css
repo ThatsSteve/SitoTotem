@@ -1705,3 +1705,7 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
 @media (min-width: 700px) and (max-width: 899px) { .at-hero.has-tall .at-hero-pic { aspect-ratio: var(--ar); } }
 /* the GT Super SP: its views are photographs in their own setting, whole and without the studio around them */
 .conf[data-photo-car] .plate { -webkit-mask-image: none; mask-image: none; }
+/* the bespoke cloths inside their option (30 Nov 2026): on the surface of the option, under its name */
+.ox-item .cw { margin: 0; padding: var(--s4); background: var(--surface); }
+.ox-item .cw legend { float: left; width: 100%; margin-bottom: var(--s3); font-size: var(--fs-s); color: var(--paper-soft); }
+.ox-item .cw-name { font-size: var(--fs-s); }
