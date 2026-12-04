@@ -89,10 +89,21 @@
   films.forEach(function (v) {
     if (!v.dataset.end) return;
     var end = +v.dataset.end;
-    function check() { if (v.currentTime >= end) v.currentTime = +(v.dataset.start || 0); else if (!v.paused) requestAnimationFrame(check); }
+    /* 2 Dec 2026 (owner: a better ending): the last second fades to black and slows a little, the film starts again
+       from black and comes back up, instead of a hard cut (parts.css, video[data-end]) */
+    var FADE = 0.9;
+    function back() { v.currentTime = +(v.dataset.start || 0); }
+    function check() {
+      var t = v.currentTime;
+      if (t >= end - FADE && !v.classList.contains('fo')) { v.classList.add('fo'); v.playbackRate = 0.8; }
+      if (t >= end) back(); else if (!v.paused) requestAnimationFrame(check);
+    }
     v.addEventListener('playing', function () { requestAnimationFrame(check); });
-    v.addEventListener('seeked', function () { if (!v.paused) requestAnimationFrame(check); });
-    v.addEventListener('timeupdate', function () { if (v.currentTime >= end) v.currentTime = +(v.dataset.start || 0); });
+    v.addEventListener('seeked', function () {
+      if (v.currentTime < end - FADE) { v.playbackRate = 1; requestAnimationFrame(function () { v.classList.remove('fo'); }); }
+      if (!v.paused) requestAnimationFrame(check);
+    });
+    v.addEventListener('timeupdate', function () { if (v.currentTime >= end) back(); });
   });
   films.forEach(function (v) {
     var b = v.parentNode.querySelector('.fc');
@@ -1177,4 +1188,30 @@
     addEventListener('load', function () { ScrollTrigger.refresh(); });
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { ScrollTrigger.refresh(); });
   }
+})();
+
+/* 2 Dec 2026 (owner: "RECOGNISED" broke inside the word on some screens): a title never breaks a word. When its
+   longest word is wider than its column, the title is set just small enough to hold it */
+(function () {
+  function fit() {
+    document.querySelectorAll('main :is(h1,h2,h3)').forEach(function (h) {
+      h.style.fontSize = '';
+      var w = h.clientWidth; if (!w) return;
+      h.style.overflowWrap = 'normal';   /* measured whole, then left to the stylesheet again */
+      var r = Range.prototype.getBoundingClientRect ? document.createRange() : null, widest = 0;
+      if (!r) return;
+      var tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while ((n = tw.nextNode())) {
+        var re = /\S+/g, m;
+        while ((m = re.exec(n.data))) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); widest = Math.max(widest, r.getBoundingClientRect().width); }
+      }
+      var cs = getComputedStyle(h), avail = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (cs.whiteSpace === 'nowrap' && h.scrollWidth > w + 1) { widest = Math.max(widest, h.scrollWidth); avail = w; }   /* layout width, so a title sliding in (transform) is not measured mid-way */
+      h.style.overflowWrap = '';
+      if (widest > avail + 0.5) h.style.fontSize = (parseFloat(cs.fontSize) * avail / widest * 0.98).toFixed(2) + 'px';
+    });
+  }
+  var t; function later() { clearTimeout(t); t = setTimeout(fit, 120); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else window.addEventListener('load', fit);
+  window.addEventListener('resize', later);
 })();

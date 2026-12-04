@@ -1616,7 +1616,8 @@ function renderStage(first = false) {
     if (b.dataset.side === 'photos') b.disabled = !shots.length;
   }
   renderNow(g);
-  paintWheelTiles();
+  // 30 Nov 2026 (owner): the leather chosen shows on the render only; the steering wheels in the options keep their
+  // own photographs (painting them on every change made the panel jump). paintWheelTiles() is kept, no longer called.
   main.toggleAttribute('data-single', photos);
   const shot = $('#shot');
   if (photos) {
