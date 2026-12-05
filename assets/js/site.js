@@ -36,7 +36,7 @@
   function arrive(el) {
     if (el.classList.contains('in')) return;
     el.classList.add('in');
-    $('.fig__v', el).forEach(count);
+    $('.fig__v, .lu29__f b', el).forEach(count);   /* 4 Dec 2026: the figures of Our Automobili count up too */
   }
 
   /* ---- thirtieth round: a block of words whose figures count up only when the block itself is in view */
@@ -50,11 +50,16 @@
   /* ---- menu: the whole screen */
   var mb = d.querySelector('.hd__menu'), mn = d.getElementById('menu'), main = d.querySelector('main'), ft = d.querySelector('.ft'), menuOpen = false;
   $('.mn__in a', mn).forEach(function (a, i) { a.style.setProperty('--i', i); });
+  /* 4 Dec 2026, night (owner: closing with the X stuttered): closing, the entries stay where they are while the whole
+     menu fades as one, and the page keeps its scrollbar hidden until the fade is over, so nothing behind it shifts */
+  var mnT;
   function menu(open) {
-    menuOpen = open;
+    menuOpen = open; clearTimeout(mnT);
+    mn.classList.toggle('is-closing', !open && mn.classList.contains('is-open'));
     mn.classList.toggle('is-open', open); mn.inert = !open;
     main.inert = open; if (ft) ft.inert = open;
-    root.classList.toggle('menu-open', open);
+    if (open) root.classList.add('menu-open');
+    else mnT = setTimeout(function () { mn.classList.remove('is-closing'); root.classList.remove('menu-open'); }, 700);
     if (open && window.hdHide) window.hdHide(false);
     mb.setAttribute('aria-expanded', open); mb.setAttribute('aria-label', open ? 'Close the menu' : 'Menu');
     if (open) { var a = mn.querySelector('a'); a && a.focus({ preventScroll: true }); } else mb.focus({ preventScroll: true });
@@ -152,9 +157,11 @@
 
   /* ---- the picture always fills its frame; inside it, the car (data-safe) is kept in view: the picture is moved so
           that the box of the car lies inside the frame, or is centred in it when the frame is narrower than the car */
-  function fit(bg, lifting) {
-    lifting = lifting === true;
+  function fit(bg, lifting, grow) {
+    lifting = lifting === true; grow = grow || 0;
     var img = bg.querySelector('img'), box = bg; if (!img) return;   /* the picture element is the frame: it fills its parent, or is sized itself */
+    /* 4 Dec 2026: a frame with its words on the photograph (data-over) is measured afresh at every size */
+    var ov = bg.closest('[data-over]'); if (ov && !grow) ov.style.minHeight = '';
     if (!lifting && bg.dataset.lift) { delete bg.dataset.lift; bg.style.top = ''; bg.style.bottom = ''; }   /* measured afresh at every size */
     var up = portrait.matches && bg.dataset.safem;
     if (portrait.matches && !up && bg.hasAttribute('data-up')) return;      /* an upright frame with no box of its own */
@@ -185,11 +192,16 @@
     var lo0 = vlo, hi0 = vhi, op = bg.closest('[data-band]'), tb = op && op.querySelector('[data-band-t]');
     /* (26 Nov 2026, overlap check) the band is measured where it is drawn, not only by its height: a band lifted from
        the foot of its frame (au7, lu29) used to leave its lift out, and the car slid under the emblem */
+    /* 4 Dec 2026: a frame may place its words elsewhere on upright screens (data-bandm) */
+    var btop = op && ((portrait.matches && op.dataset.bandm) || op.dataset.band) === 'top';
     if (tb) {
       var fr = bg.getBoundingClientRect(), tr = tb.getBoundingClientRect();
-      if (op.dataset.band === 'top') lo0 = Math.max(vlo, Math.min(H, tr.bottom - fr.top + 12));
+      if (btop) lo0 = Math.max(vlo, Math.min(H, tr.bottom - fr.top + 12));
       else hi0 = Math.min(vhi, Math.max(0, tr.top - fr.top - 12));
     }
+    /* 4 Dec 2026: a frame may also hold a band at its top (data-band-top, the wordmark of the home) besides its words */
+    var tt = op && op.querySelector('[data-band-top]');
+    if (tt) { var fr2 = bg.getBoundingClientRect(), r2 = tt.getBoundingClientRect(); lo0 = Math.max(lo0, Math.min(H, r2.bottom - fr2.top + 12)); }
     /* thirtieth round: on upright screens a first screen may bring the car closer (data-zoomm: the share of the width it
        should take), as long as it stays whole in the room left by the words; it is then centred across */
     var zt = up && !mv && +bg.dataset.zoomm;
@@ -208,14 +220,26 @@
     /* (26 Nov 2026, overlap check) when the picture cannot slide far enough to keep the car out of the band of the words
        (the car too large for the room left), the picture stops short of the band instead: its frame ends where the
        band begins, with a soft edge, and the words stand on the dark ground of the section, never on the car */
-    if (tb && !lifting && getComputedStyle(bg).position === 'absolute') {
-      var top = op.dataset.band === 'top', clash = top ? oy + sf[1] * dh < lo0 - 2 : oy + sf[3] * dh > hi0 + 2;
+    /* 4 Dec 2026 (owner: the words on the photograph, never on a black band): a frame marked data-over keeps its picture whole */
+    if (tb && !lifting && !op.hasAttribute('data-over') && getComputedStyle(bg).position === 'absolute') {
+      var top = btop, clash = top ? oy + sf[1] * dh < lo0 - 2 : oy + sf[3] * dh > hi0 + 2;
       /* only where the car will then be whole: the frame left is H minus the band, the picture still fills it */
       var H2 = top ? H - lo0 : hi0, dh2 = Math.max(W, H2 * a) / a;
       if (clash && (sf[3] - sf[1]) * dh2 <= H2 - 36) {   /* 32 px of soft edge, never over the car */
         bg.dataset.lift = top ? 't' : 'b';
         if (top) bg.style.top = Math.round(lo0) + 'px'; else bg.style.bottom = Math.round(H - hi0) + 'px';
         return fit(bg, true);
+      }
+    }
+    /* 4 Dec 2026 (owner: the words on the photograph, with room for them at every size): when the picture cannot slide
+       far enough to keep the whole car clear of the words, the frame grows taller (the picture with it) until it can */
+    if (tb && ov && grow < 4) {
+      var lack = btop ? lo0 - (oy + sf[1] * dh) : (oy + sf[3] * dh) - hi0;
+      if (tt) lack = Math.max(lo0 - (oy + sf[1] * dh), (oy + sf[3] * dh) - hi0);
+      if (lack > 2) {
+        var gH = Math.ceil(H + lack / Math.max(0.2, tt ? 1 - (sf[3] - sf[1]) : btop ? sf[1] : 1 - sf[3]) + 6);
+        /* never so tall that the picture, widening with it, would cut the car at the sides */
+        if (gH < innerHeight * 1.9 && (sf[2] - sf[0]) * Math.max(W, gH * a) <= W - 4) { ov.style.minHeight = gH + 'px'; return fit(bg, false, grow + 1); }
       }
     }
     img.style.objectPosition = (dw > W + 1 ? (ox / (W - dw) * 100).toFixed(2) : 50) + '% ' + (dh > Hb + 1 ? (oy / (Hb - dh) * 100).toFixed(2) : 50) + '%';
@@ -227,10 +251,16 @@
   var opensOnPicture = !!(firstSec && (firstSec.classList.contains('stk') || firstSec.classList.contains('op') || firstSec.hasAttribute('data-band')));
   var lastY = scrollY, hdHidden = false;
   var hdHide = window.hdHide = function (h) { if (h === hdHidden) return; hdHidden = h; hd.classList.toggle('is-hidden', h); root.classList.toggle('hd-off', h); };
+  /* 4 Dec 2026 (owner): the home opens on its wordmark alone; the header comes only when the visitor scrolls back up */
+  var homeTop = !!d.querySelector('.op44'), hdUp = false;
   function hdState() {
     var y = scrollY, down = y > lastY + 6, up = y < lastY - 6;
     hd.classList.toggle('is-solid', !opensOnPicture || y > 40);
-    if (menuOpen || root.classList.contains('ix-open') || hd.contains(d.activeElement) || y < 140) hdHide(false);
+    if (homeTop && up) hdUp = true;
+    if (homeTop && down) hdUp = false;
+    if (menuOpen || root.classList.contains('ix-open') || hd.contains(d.activeElement)) hdHide(false);
+    else if (homeTop) hdHide(!hdUp);
+    else if (y < 140) hdHide(false);
     else if (down) hdHide(true);
     else if (up) hdHide(false);
     if (down || up) lastY = y;
@@ -915,6 +945,23 @@
     else go(true);
   });
 
+  /* ---- 4 Dec 2026 (owner: "more elegant appearances, a far more dynamic site"; only the words move, the photographs
+     stay still, his rule of 1 Dec). The line under a chapter title is written in from left to right as it comes
+     into view, after its title has risen: one movement for one voice, not the same fade on every block. Lines that
+     already have a choreography of their own (hidden until their scene arrives) are left alone */
+  if (mo && 'IntersectionObserver' in window) {
+    /* the line under each chapter title: its .lead, or else the first paragraph beside the title */
+    var cand = $('main .tv .lead');
+    $('main .tv h2').forEach(function (h) { var p = h.parentElement.querySelector(':scope > p, :scope > div > p'); if (p && cand.indexOf(p) < 0) cand.push(p); });
+    var inks = cand.filter(function (el) {
+      var cs = getComputedStyle(el);
+      return !el.closest('.op44, .lu28, [data-op39], .mn, figure, .sr-only') && cs.opacity === '1' && cs.transform === 'none' && el.getBoundingClientRect().top > innerHeight;
+    });
+    var ink = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ink-on'); ink.unobserve(e.target); } });
+    }, { threshold: 0.35 });
+    inks.forEach(function (el) { el.classList.add('ink'); ink.observe(el); });
+  }
   /* ---- 27 Nov 2026: a block marked data-in gets .in when it is reached, so its movement starts by itself there */
   if ('IntersectionObserver' in window) {
     var io36 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io36.unobserve(e.target); } }); }, { threshold: 0.22 });
@@ -1214,4 +1261,64 @@
   var t; function later() { clearTimeout(t); t = setTimeout(fit, 120); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else window.addEventListener('load', fit);
   window.addEventListener('resize', later);
+})();
+
+/* ---- 4 Dec 2026, later (owner: "the home is too plain, astonish me"; on the home only the photographs may move too).
+   The home becomes a sequence of scenes, each with its own gesture, never the same fade twice: the opening lights up and
+   settles, then its photograph drifts slower than the page while the wordmark and the words leave; the motto opens like
+   a cinema screen as it is reached; the pictures of the house rise behind their masks one after another; the cars of the
+   range are uncovered sideways, from alternate sides; the film of the hands draws back; the details of One of one float
+   at three depths; the named cars arrive in a cascade; the closing car draws back as it is reached. Every movement ends
+   with the car whole. Owner, 4 Dec, later: all of it about 40 % quicker. Reduced motion, or no GSAP: none of it, every picture simply there */
+(function () {
+  var d = document, root = d.documentElement;
+  if (!d.body.classList.contains('p-index') || !root.classList.contains('mo') || !window.gsap || !window.ScrollTrigger) return;
+  var $ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
+  var done = function () { gsap.set(this.targets(), { clearProps: 'clipPath,transform,opacity' }); };
+
+  var op = d.querySelector('.op44');
+  if (op) {
+    gsap.to('.op44__p', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: op, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.op44__logo', { yPercent: 0, opacity: 1 }, { yPercent: -90, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: 'top top', end: '40% top', scrub: true } });
+    gsap.fromTo('.op44__t', { y: 0, opacity: 1 }, { y: -80, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: '8% top', end: '55% top', scrub: true } });
+  }
+
+  /* 4 Dec 2026, night (owner: the motto's opening more scenic): the scene arrives as a narrow slit on the road and the
+     yellow lines; there the page holds a moment while the slit opens to the whole screen, the picture settling from
+     close, and the motto rises as it opens. It ends with the whole photograph, the car whole */
+  var mt = d.querySelector('.mt44');
+  if (mt) {
+    var mtl = gsap.timeline({ scrollTrigger: { trigger: mt, start: 'top top', end: '+=70%', pin: true, scrub: 0.4, anticipatePin: 1 } });
+    mtl.fromTo(mt.querySelector('.mt44__z'), { clipPath: 'inset(8% 40% 8% 40%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut', duration: 1 }, 0)
+       .fromTo(mt.querySelector('.mt44__m'), { scale: 1.32 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0)
+       .fromTo($('.mt44__l>span', mt), { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', duration: 0.4, stagger: 0.12 }, 0.5);
+  }
+
+  $('.h32b__f').forEach(function (f, i) {
+    var im = f.querySelector('img'), st = { trigger: f, start: 'top 92%', once: true };
+    gsap.fromTo(f, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power4.out', delay: i * 0.1, scrollTrigger: st, onComplete: done });
+    if (im) gsap.fromTo(im, { scale: 1.28 }, { scale: 1, duration: 1.3, ease: 'power3.out', delay: i * 0.1, scrollTrigger: st, onComplete: done });
+  });
+
+  $('.h44c').forEach(function (s, i) {
+    var m = s.querySelector('.h44c__m'); if (!m) return;
+    gsap.fromTo(m, { clipPath: i % 2 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.inOut',
+      scrollTrigger: { trigger: s, start: 'top 85%', once: true }, onComplete: done });
+  });
+
+  var mb = d.querySelector('.mb .mb__f');
+  if (mb) gsap.fromTo(mb, { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.mb', start: 'top bottom', end: 'center center', scrub: 0.3 } });
+
+  var depth = [[14, -14], [30, -30], [6, -6]];
+  $('.h32i__f').forEach(function (f, i) {
+    var dp = depth[i % 3];
+    gsap.fromTo(f, { yPercent: dp[0] }, { yPercent: dp[1], ease: 'none', scrollTrigger: { trigger: '.h32i', start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+
+  var nf = $('.h38n__f');
+  if (nf.length) gsap.fromTo(nf, { clipPath: 'inset(0% 0% 0% 100%)', xPercent: 18 }, { clipPath: 'inset(0% 0% 0% 0%)', xPercent: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08,
+    scrollTrigger: { trigger: '.h38n__v', start: 'top 82%', once: true }, onComplete: function () { gsap.set(nf, { clearProps: 'clipPath,transform' }); } });
+
+  var yi = d.querySelector('.h32y__f img');
+  if (yi) gsap.fromTo(yi, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.h32y__f', start: 'top bottom', end: 'top 15%', scrub: 0.3 } });
 })();
