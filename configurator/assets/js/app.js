@@ -29,8 +29,9 @@ const VIEWS = [
   ['C5', 'From above'],
   ['C6', 'Dashboard'],
   ['C7', 'Seats'],
+  ['C8', 'Cockpit'], // the GT Super SP only: its cabin from the open door (_tools/sp_crop.py)
 ];
-const INSIDE = ['C6', 'C7'];
+const INSIDE = ['C6', 'C7', 'C8'];
 // the four corners opening out, and closing in
 const ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_COLLAPSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -83,7 +84,7 @@ function route() {
     const token = (location.hash.match(/c=([\w-]+)/) || [])[1] || '';
     state = S.decode(m.id, token);
     const first = S.steps(state)[0];
-    Object.assign(ui, { step: first.id, open: first.groups[0].id, cam: first.groups[0].camera ?? 'C1', intro: true, look: null, shot: null, last: null });
+    Object.assign(ui, { step: first.id, open: first.groups[0].id, cam: m.render?.start ?? first.groups[0].camera ?? 'C1', intro: true, look: null, shot: null, last: null });
     renderConfigurator(Boolean(token));
   } else {
     state = null;
@@ -140,17 +141,18 @@ document.addEventListener('click', (e) => {
   if (home) { e.preventDefault(); return go('./'); }
   const car = e.target.closest('a[data-model]');
   if (car) { e.preventDefault(); return go(car.getAttribute('href')); }
+  // the choice of the car: a name in the header, or an arrow
+  const named = e.target.closest('[data-pick]');
+  if (named && $('.pick')) { e.preventDefault(); return pickCar(Number(named.dataset.pick)); }
+  const step = e.target.closest('[data-pick-step]');
+  if (step && $('.pick')) return pickCar(pick + Number(step.dataset.pickStep), Number(step.dataset.pickStep));
   const to = e.target.closest('[data-goto]');
   if (to) {
     e.preventDefault();
-    // the emblem touched is lit at once, and stays lit while the page travels to its car (owner, 30 Nov 2026)
-    if (to.dataset.roster) {
-      rosterHold = Date.now() + 1400;
-      for (const a of $$('[data-roster]')) a.toggleAttribute('aria-current', a === to);
-      to.setAttribute('aria-current', 'true');
-    }
     return $(`#${to.dataset.goto}`)?.scrollIntoView({ behavior: smooth(), block: 'start' });
   }
+  const shot = e.target.closest('[data-film-at]');
+  if (shot) return openPhotos(film, Number(shot.dataset.filmAt));
   const contact = e.target.closest('[data-contact]');
   if (contact) openContact(contact.dataset.contact);
 });
@@ -168,47 +170,181 @@ const homeShots = (id) => {
   return [{ id: m.hero.wide, w: m.hero.size[0], h: m.hero.size[1] }, ...m.gallery].map((p) => ({ ...p, name: m.name, small: heroPath(p.id, 800), large: heroPath(p.id, 1600) }));
 };
 
+// ------------------------------------------------------------------ the choice of the car
+/**
+ * The first page is a selection screen, as in a driving game held to the brand's sobriety (owner, 7 Dec 2026):
+ * one car at a time on a dark stage, its picture whole (select_cutouts.py), its emblem written large and in
+ * perspective behind it (the backdrop mask, select_assets.py, lets the car stand in front of the letters), its
+ * figures with bars measured on the range, the price and the way in. The arrows, a swipe, the keys left and right
+ * and the names in the header move from car to car: the car leaves on one side and the next drives in from the other.
+ */
+let select = {}; // where the car lies in each picture (assets/img/select/select.json)
+const loadSelect = () => fetch('assets/img/select/select.json').then((r) => r.json()).then((j) => { select = j; }).catch(() => {});
+const shortName = (m) => m.name.replace(/^Totem\s+/, '');
+const wordOf = (id) => (id === 't12' ? 'assets/img/brand/t12.svg' : `assets/img/select/name-${id}.webp`);
+/** A figure as a number, for its bar: "Over 700 hp" gives 700; words give none. */
+const figure = (v) => { const n = /^(?:over\s+)?([\d,.]+)\s*(?:hp|nm)$/i.exec(String(v).trim()); return n ? Number(n[1].replace(/,/g, '')) : null; };
+const chevron = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d < 0 ? 'M15 4.5 7.5 12l7.5 7.5' : 'M9 4.5l7.5 7.5L9 19.5'}" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
+let pick = 0; // the car on the stage
+let pickAt = 0; // when it last changed, so one swipe moves one car
+
+function pickInfo(m) {
+  const top = {}; // the highest figure of each kind in the range: the full bar
+  for (const c of homeCars()) for (const [k, v] of c.specs ?? []) if (figure(v)) top[k] = Math.max(top[k] ?? 0, figure(v));
+  const spec = ([k, v]) => {
+    const n = figure(v);
+    return `<div${n ? ` style="--fill:${(n / top[k]).toFixed(3)}"` : ''}><dt>${esc(k)}</dt><dd${n ? ` data-count="${n}"` : ''}>${esc(v).replace(/(\d) (hp|Nm)$/, '$1\u00a0$2')}</dd>${n ? '<i aria-hidden="true"></i>' : ''}</div>`;
+  };
+  return `
+    <h2 class="pick-name"><img src="${m.logo}" alt="${esc(m.name)}"></h2>
+    <dl class="pick-specs">${(m.specs ?? []).map(spec).join('')}</dl>
+    <div class="pick-buy">
+      <p class="pick-price">${m.basePrice ? `From ${S.euro(m.basePrice)}<span>Excluding VAT</span>` : 'Price on request'}</p>
+      ${m.enquiryOnly
+        ? `<button type="button" class="btn btn-solid pick-go" data-contact="${m.id}">Enquire</button>`
+        : `<a class="btn btn-solid pick-go" href="?model=${m.id}" data-model="${m.id}">Configure</a>`}
+    </div>`;
+}
+
+/**
+ * More of the car on the stage, under it: its photographs side by side in rows as wide as the page, each whole at its
+ * own proportions, one thin line of 4 px between them (owner, 8 Dec 2026: "non lasciare spazi tra un'immagine e
+ * l'altra, mettile a fianco ben impaginate in base alla risoluzione dello schermo", "risparmiare spazio verticale").
+ * The rows are chosen for the width of the screen: of every way of cutting the photographs into rows, in their order,
+ * the one whose rows come nearest to the heights wanted (the first row taller, as an opening), none taller than the
+ * window. A touch opens them full screen. The picture already on the stage is left out (the T12's rendering).
+ */
+let film = [];
+const ON_STAGE = { t12: 'src-t12r-front-wide' }; // the same render as the T12's on the stage
+const FOLIO_GAP = 4; // the line between the photographs (--s1)
+function folioRows(shots, width, screen) {
+  const phone = width < 700;
+  const want = (i) => screen * (i === 0 ? (phone ? 0.34 : 0.72) : (phone ? 0.3 : 0.5)); // the height wanted for row i
+  const most = screen * 0.86;
+  const n = shots.length;
+  let best = null;
+  for (let cuts = 0; cuts < 1 << (n - 1); cuts++) { // every way of cutting n photographs into rows, in order
+    const rows = [[shots[0]]];
+    for (let k = 1; k < n; k++) (cuts >> (k - 1)) & 1 ? rows.push([shots[k]]) : rows.at(-1).push(shots[k]);
+    let cost = 0;
+    rows.forEach((r, i) => {
+      const h = (width - FOLIO_GAP * (r.length - 1)) / r.reduce((sum, p) => sum + p.w / p.h, 0);
+      cost += ((h - want(i)) / want(i)) ** 2 + (h > most ? 100 : 0);
+    });
+    if (!best || cost < best.cost) best = { cost, rows };
+  }
+  return best.rows;
+}
+function pickMore(m) {
+  const box = $('.pick-more');
+  if (!box) return;
+  film = homeShots(m.id).filter((p) => p.id !== ON_STAGE[m.id]);
+  box.setAttribute('aria-label', `Photographs of the ${m.name}`);
+  layFolio(true);
+}
+/** Lays the photographs out for the width of the page; again when the width changes. */
+let folioWidth = 0;
+function layFolio(force) {
+  const box = $('.pick-more');
+  if (!box || !film.length) return;
+  const cs = getComputedStyle(box);
+  const width = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if (!force && Math.abs(width - folioWidth) < 2) return;
+  folioWidth = width;
+  const rows = folioRows(film, width, window.innerHeight);
+  box.innerHTML = `<div class="folio">${rows.map((r) => {
+    const h = (width - FOLIO_GAP * (r.length - 1)) / r.reduce((sum, p) => sum + p.w / p.h, 0);
+    return `
+    <div class="folio-row">${r.map((p) => {
+      const i = film.indexOf(p);
+      return `<button type="button" class="folio-shot" data-film-at="${i}" style="--ar:${(p.w / p.h).toFixed(4)}" aria-label="Open photograph ${i + 1} of ${film.length}">
+        <img src="${p.small}" srcset="${heroSet(p.id)}" sizes="${Math.round(h * p.w / p.h)}px" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async">
+      </button>`;
+    }).join('')}</div>`;
+  }).join('')}
+  </div>`;
+}
+addEventListener('resize', () => { clearTimeout(layFolio.t); layFolio.t = setTimeout(() => layFolio(false), 150); });
+
+/** The figures count up as the car arrives, the bars fill (app.css). */
+function countUp(box) {
+  if (reducedMotion.matches || document.hidden) return;
+  for (const dd of box.querySelectorAll('[data-count]')) {
+    const end = Number(dd.dataset.count);
+    const text = dd.textContent;
+    const t0 = performance.now() + 180;
+    const step = (t) => {
+      const k = Math.max(0, Math.min(1, (t - t0) / 900));
+      dd.textContent = k < 1 ? text.replace(/[\d,.]+/, Math.round(end * (1 - (1 - k) ** 3)).toLocaleString('en')) : text;
+      if (k < 1 && dd.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+function pickCar(to, dir) {
+  const cars = homeCars();
+  to = ((to % cars.length) + cars.length) % cars.length;
+  if (to === pick || !$('.pick')) return;
+  dir = dir || (to > pick ? 1 : -1);
+  const els = $$('.pick-car');
+  const [out, inn] = [els[pick], els[to]];
+  pick = to;
+  pickAt = Date.now();
+  for (const el of [out, inn]) el.style.setProperty('--dir', dir);
+  out.dataset.state = 'out';
+  out.setAttribute('aria-hidden', 'true');
+  inn.dataset.state = 'in';
+  inn.removeAttribute('aria-hidden');
+  void inn.offsetWidth; // the car waits off stage, then drives in
+  inn.dataset.state = 'on';
+  clearTimeout(out.offTimer);
+  out.offTimer = setTimeout(() => { if (out.dataset.state === 'out') out.dataset.state = 'off'; }, 1200);
+  for (const a of $$('[data-pick]')) {
+    if (Number(a.dataset.pick) === to) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  }
+  const m = cars[to];
+  const info = $('.pick-info');
+  info.innerHTML = pickInfo(m);
+  countUp(info);
+  pickMore(m);
+  history.replaceState(null, '', `#car-${m.id}`);
+}
+
 function renderHome() {
   document.title = 'Configurator | Totem Automobili';
   document.body.dataset.view = 'home';
   delete document.body.dataset.tone;
   const cars = homeCars();
-  $('#head-model').innerHTML = `<nav class="roster" id="roster" aria-label="Cars">${cars.map((m) => `<a href="#car-${m.id}" data-goto="car-${m.id}" data-roster="${m.id}"><img src="${m.logo}" alt="${esc(m.name)}"></a>`).join('')}</nav>`;
-  const tile = (m, p, i, sizes) => `
-    <figure class="tile" style="--ar:${(p.w / p.h).toFixed(4)}; --n:${i}">
-      <img src="${heroPath(p.id, 800)}" srcset="${heroSet(p.id)}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${i === 0 ? esc(m.name) : ''}" loading="lazy" decoding="async">
-    </figure>`;
-  // each car: its photograph across the whole screen (on phones the upright one, whole), with its emblem,
-  // figures, price and the way in laid over the dark foot of the picture; then more of that very car
-  const car = (m) => {
-    const shots = homeShots(m.id);
-    const w = m.hero.size;
-    const t = m.hero.tallSize;
-    const first = m === cars[0];
+  const asked = cars.findIndex((m) => `#car-${m.id}` === location.hash);
+  pick = asked >= 0 ? asked : Math.min(pick, cars.length - 1);
+  // every car in the header by its own emblem, on phones too (owner, 7 Dec 2026)
+  $('#head-model').innerHTML = `<nav class="picks" aria-label="Cars">${cars.map((m, i) => `<a href="#car-${m.id}" data-pick="${i}" data-car="${m.id}"${i === pick ? ' aria-current="true"' : ''}><img src="${m.logo}" alt="${esc(m.name)}"></a>`).join('')}</nav>`;
+  const stageCar = (m, i) => {
+    const s = select[m.id] ?? { w: 1600, h: 900, car: [0.1, 0.2, 0.9, 0.9] };
+    const [x0, y0, x1, y1] = s.car;
+    const base = `assets/img/select/${m.id}`;
+    const url = (w) => `url('${new URL(`${base}-mask-${w}.png`, location.href).href}')`;
     return `
-    <section class="car" id="car-${m.id}" data-car="${m.id}" aria-label="${esc(m.name)}" style="--ar:${(w[0] / w[1]).toFixed(4)}; --art:${(t[0] / t[1]).toFixed(4)}">
-      <div class="car-hero">
-        <picture class="car-stage" style="--bg:url('${new URL(heroPath(m.hero.wide, 800), location.href).href}')">
-          <source media="(max-width: 699px)" srcset="${heroSet(m.hero.tall)}" sizes="100vw" width="${t[0]}" height="${t[1]}">
-          <img src="${heroPath(m.hero.wide, 1600)}" srcset="${heroSet(m.hero.wide)}" sizes="100vw" width="${w[0]}" height="${w[1]}" alt="${esc(m.name)}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async">
-        </picture>
-        <div class="car-over">
-          <h2 class="car-name"><img class="car-logo" src="${m.logo}" alt="${esc(m.name)}"></h2>
-          <dl class="car-specs">${(m.specs ?? []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-          <p class="car-price">${m.basePrice ? `From ${S.euro(m.basePrice)}<span>Excluding VAT</span>` : 'Price on request'}</p>
-          ${m.enquiryOnly
-            ? `<button type="button" class="btn btn-solid car-go" data-contact="${m.id}">Enquire</button>`
-            : `<a class="btn btn-solid car-go" href="?model=${m.id}" data-model="${m.id}">Configure</a>`}
+      <div class="pick-car${s.full ? ' is-full' : ''}" data-state="${i === pick ? 'on' : 'off'}" data-car="${m.id}"${i === pick ? '' : ' aria-hidden="true"'}
+        style="--ar:${(s.w / s.h).toFixed(4)}; --cx:${((x0 + x1) / 2).toFixed(4)}; --cw:${(x1 - x0).toFixed(4)}; --top:${y0}; --bottom:${y1}; --mask-s:${url(800)}; --mask-l:${url(1600)}">
+        <div class="pick-frame">
+          <img class="pick-photo" src="${base}-1600.webp" srcset="${base}-800.webp 800w, ${base}-1600.webp 1600w" sizes="(max-width: 699px) 130vw, 100vw" width="${s.w}" height="${s.h}" alt="${esc(m.name)}" decoding="async"${i === pick ? ' fetchpriority="high"' : ''}>
+          <div class="pick-back"><img class="pick-word" src="${wordOf(m.id)}" alt=""></div>
         </div>
-      </div>
-      <div class="car-pics"><div class="pics-row" style="--sum:${shots.slice(1).reduce((t, p) => t + p.w / p.h, 0).toFixed(3)}">${pairs(shots.slice(1)).map((r, j) => `<div class="pics-pair">${r.map((p, i) => tile(m, p, j * 2 + i + 1, '(min-width: 1000px) 24vw, 50vw')).join('')}</div>`).join('')}</div></div>
-    </section>`;
+      </div>`;
   };
 
   main.className = 'home';
   main.innerHTML = `
     <h1 class="sr">Configure your Totem</h1>
-    ${cars.map(car).join('')}
+    <section class="pick" aria-roledescription="carousel" aria-label="Choose your Totem">
+      <div class="pick-stage">${cars.map(stageCar).join('')}</div>
+      <button type="button" class="pick-arrow is-prev" data-pick-step="-1" aria-label="Previous car">${chevron(-1)}</button>
+      <button type="button" class="pick-arrow is-next" data-pick-step="1" aria-label="Next car">${chevron(1)}</button>
+      <div class="pick-info" aria-live="polite">${pickInfo(cars[pick])}</div>
+    </section>
+    <section class="pick-more"></section>
     <div class="home-foot">
       <details class="resume">
         <summary>Open a saved configuration</summary>
@@ -223,12 +359,21 @@ function renderHome() {
       </details>
       ${legal()}
     </div>`;
+  pickMore(cars[pick]);
+  countUp($('.pick-info'));
 
-  // each car arrives as it is scrolled to; the roster follows
-  carWatch.disconnect();
-  for (const el of $$('.car')) carWatch.observe(el);
-  // should the page be in a background tab when it opens, nothing stays hidden for long
-  setTimeout(() => { for (const el of $$('.car')) el.classList.add('is-in'); }, 4000);
+  // a swipe on the stage moves one car
+  const stage = $('.pick-stage');
+  let from = null;
+  stage.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY }; });
+  stage.addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    from = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) pickCar(pick + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+  stage.addEventListener('pointercancel', () => { from = null; });
 
   $('#resume-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -245,20 +390,14 @@ function renderHome() {
     else if (ok) go(`?model=${found.model}${found.token ? `#c=${found.token}` : ''}`);
   });
 }
-let rosterHold = 0;
-const carWatch = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    if (e.isIntersecting) e.target.classList.add('is-in');
-    e.target.dataset.seen = e.isIntersecting ? e.intersectionRatio.toFixed(2) : '0';
-  }
-  if (Date.now() < rosterHold) return;
-  const best = $$('.car').sort((a, b) => Number(b.dataset.seen ?? 0) - Number(a.dataset.seen ?? 0))[0];
-  const on = best && Number(best.dataset.seen) > 0 ? best.dataset.car : '';
-  for (const a of $$('[data-roster]')) {
-    const cur = a.dataset.roster === on;
-    if (cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-  }
-}, { threshold: [0, 0.15, 0.3, 0.5, 0.7, 0.9] });
+// the keys left and right move from car to car, when no field is being written in
+document.addEventListener('keydown', (e) => {
+  if (document.body.dataset.view !== 'home' || e.altKey || e.metaKey || e.ctrlKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  const d = e.key === 'ArrowRight' ? 1 : -1;
+  pickCar(pick + d, d);
+});
 
 function legal() {
   return `
@@ -309,7 +448,7 @@ function renderSetups(m) {
     <div class="sx-head">
       <h1 class="sx-title rise-words" aria-label="How will you drive your ${esc(m.short)}?"><span aria-hidden="true">${risingWords(`How will you drive your ${m.short.replace(/ /g, ' ')}?`)}</span></h1>
       <p class="sx-lead">Begin from the starting specification, or from a setup, and change every detail choice by choice.</p>
-      ${kept ? `<a class="sx-resume" href="?model=${m.id}#c=${kept}" data-model="${m.id}">Continue where you left off</a>` : ''}
+      ${kept ? `<a class="btn sx-resume" href="?model=${m.id}#c=${kept}" data-model="${m.id}">Continue where you left off</a>` : ''}
     </div>
     <div class="sx-list">
       ${card(ways[0], 0)}
@@ -651,11 +790,14 @@ function atelierHtml(step, dir) {
 /** The name of a group, its words, how many may be chosen and what it adds to the price. */
 function groupHead(g) {
   const std = g.standardNote?.[S.model(state).id];
+  // a group with alternatives that cost: the line of what it adds keeps its place before anything is chosen, so
+  // choosing does not push the list down and scroll the photograph beside it (owner, 8 Dec 2026)
+  const priced = g.options.some((o) => ['fixed', 'from', 'request'].includes(o.price?.type));
   return `
     <header class="at-ghead">
       <h3 class="at-gtitle">${esc(g.title)}</h3>
       ${g.intro ? `<p class="at-gintro">${esc(g.intro)}</p>` : ''}${std ? `<p class="at-gintro">${esc(std)}</p>` : ''}
-      <p class="at-gmeta"><span class="at-gsum">Added <b data-sum-price="${g.id}">${esc(stepExtras({ groups: [g] }))}</b></span></p>
+      <p class="at-gmeta${priced ? ' is-priced' : ''}"><span class="at-gsum">Added <b data-sum-price="${g.id}">${esc(stepExtras({ groups: [g] }))}</b></span></p>
     </header>`;
 }
 
@@ -753,7 +895,9 @@ function atelierBody(g) {
   if (g.feature) return `${groupHead(g)}${featureHtml(g)}`;
   if (g.textured || g.id === 'fabric') return `<div class="ox-lay is-bare is-tex"><div class="ox-side">${groupHead(g)}${listHtml(g, { tex: true })}</div></div>`;
   if (g.scene) return sceneHtml(g);
-  if (PLAIN.has(g.id)) return `<div class="ox-lay is-bare is-plain"><div class="ox-side">${groupHead(g)}${listHtml(g, { thumbs: false })}</div></div>`;
+  // a few plain choices stand one under the other at one width, as in the other groups (Carbon weave: two
+  // columns of cards of different heights, owner 8 Dec 2026)
+  if (PLAIN.has(g.id)) return `<div class="ox-lay is-bare is-plain${g.options.length <= 3 ? ' is-few' : ''}"><div class="ox-side">${groupHead(g)}${listHtml(g, { thumbs: false })}</div></div>`;
   const fig = figureOf(g);
   const examples = !fig && (g.photos ?? []).filter((id) => S.photoSizes[id]).length > 1 ? bandHtml(g.photos, g.id, 'at-examples') : '';
   return `
@@ -974,10 +1118,10 @@ function sectionHtml(g, single) {
   const lead = `${g.intro && g.id !== 'steering-wheel' ? `<p class="lead">${esc(g.intro)}</p>` : ''}${std ? `<p class="lead lead-std">${esc(std)}</p>` : ''}`;
   return `
     <section class="sgroup is-open${current ? ' is-current' : ''}${single ? ' is-single' : ''}" data-group="${g.id}">
-      ${single ? '' : `<h3 class="g-head"><button type="button" data-toggle="${g.id}" aria-pressed="${current}" aria-controls="opts-${g.id}">
+      ${single ? '' : `<h3 class="g-head">
         <span class="g-title">${esc(g.title)}</span>
         <span class="g-price" data-sum-price="${g.id}">${esc(stepExtras({ groups: withHosted(g) }))}</span>
-      </button></h3>`}
+      </h3>`}
       <div class="g-body"><div class="g-body-in">${lead}<div id="opts-${g.id}">${groupBody(g)}</div></div></div>
     </section>`;
 }
@@ -996,7 +1140,6 @@ function markCurrent() {
   for (const s of $$('.sgroup')) {
     const on = s.dataset.group === ui.open;
     s.classList.toggle('is-current', on);
-    $('[data-toggle]', s)?.setAttribute('aria-pressed', String(on));
   }
 }
 
@@ -1166,7 +1309,7 @@ const chipHtml = (gid, i, current, showCode, n = 0) => `
   <label class="chip" style="--n:${n}">
     <input type="radio" name="f-${gid}" value="${i.id}" data-fin="${gid}"${i.id === current ? ' checked' : ''}>
     <span class="chip-sw${i.rgb ? ' chip-paint' : ''}"${i.rgb ? ` style="--c:${i.rgb}"` : ''}>${i.img ? `<img src="${i.img}" width="180" height="180" alt="" loading="lazy" decoding="async">` : ''}</span>
-    <span class="chip-name">${esc(i.name)}</span>
+    <span class="chip-name" lang="it">${esc(i.name)}</span>
   </label>`;
 
 function finishCardHtml(g, o) {
@@ -1274,6 +1417,9 @@ function move(by) {
 /** Phones and upright tablets: while the visitor scrolls down the choices the car gets smaller, so the list has
  *  the room (owner, 30 Nov 2026); back at the top, or with the button on the picture, it is large again. */
 let compactFrom = 0;
+// the scrolls made by the page itself (keepPlace holding a choice still) leave the car's size alone: otherwise the
+// car grew or shrank under the finger and took the option just touched 60 px away (7 Dec 2026)
+let quietScroll = 0;
 function compact(on, byHand = false) {
   if (!main.classList.contains('conf')) return;
   if (byHand) compactFrom = scrollY;
@@ -1282,6 +1428,7 @@ function compact(on, byHand = false) {
 addEventListener('scroll', () => {
   if (!main.classList.contains('conf') || wide.matches) return;
   const y = scrollY;
+  if (performance.now() < quietScroll) return;
   if (y < 40) { compactFrom = 0; return compact(false); }
   if (!main.classList.contains('is-compact') && y > compactFrom + 140) compact(true);
 }, { passive: true });
@@ -1583,7 +1730,13 @@ function keepPlace(sel, redraw) {
   const b = at($(sel));
   if (top === undefined || !b || !box) return;
   const d = b.getBoundingClientRect().top - top;
-  if (Math.abs(d) > 1) box.scrollTop += d;
+  if (Math.abs(d) > 1) { quietScroll = performance.now() + 400; box.scrollTop += d; }
+  // where the list has become too short to hold it there (a card of colours closed above it), the list glides up
+  // to its place instead of jumping under the pointer (the SP's paint: 178 px, 7 Dec 2026)
+  const left = b.getBoundingClientRect().top - top;
+  if (Math.abs(left) > 8 && !reducedMotion.matches) {
+    (b.closest('[id^="opts-"]') ?? b).animate([{ transform: `translateY(${-left}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+  }
 }
 
 // ================================================================== stage
@@ -1653,9 +1806,9 @@ function renderStage(first = false) {
   const label = S.model(state).render?.names?.[ui.cam] ?? VIEWS.find(([c]) => c === ui.cam)[1];
   $('#view-name').textContent = label;
   $('#stage-note').textContent = S.model(state).render?.studio
-    ? ['Indicative rendering.', ...(view.inside ? spec.insideNotes : spec.notes)].join(' ')
+    ? (view.inside ? spec.insideNotes : ['Indicative rendering.', ...spec.notes]).join(' ') // the cabin: only what it shows in place of the choice
     : view.inside
-    ? (view.tint ? 'Indicative: earlier-series cabin, in the color chosen.' : 'Indicative: earlier-series cabin.')
+    ? '' // the cabin carries no note over the picture (owner, 7 Dec 2026); the summary still says it is indicative
     : ['Indicative rendering.', ...spec.notes].join(' ');
   if (view.inside && hasParts()) {
     prepareHits(state, ui.cam);
@@ -2258,6 +2411,8 @@ function prepareOutside() {
   clearTimeout(outTimer);
   if (INSIDE.includes(ui.cam) || main.dataset.mode !== 'render') return;
   outTimer = setTimeout(() => {
+    // the picture on stage first: the other views wait until it has arrived, so they never slow it down
+    if (main.dataset.busy === 'true') { prepareOutside(); return; }
     const spec = S.renderSpec(state);
     if (!spec) return;
     const all = outs();
@@ -2275,6 +2430,31 @@ function prepareOutside() {
     }), i < 2 ? 0 : 600));
   }, 350);
 }
+
+/** The picture a choice will bring, asked for as soon as the pointer rests on it or the finger touches it, so
+ *  the rendering service is already answering when the click comes (owner, 7 Dec 2026: choices felt slow). */
+let intentKey = '';
+let intentTimer = 0;
+function prefetchChoice(input) {
+  if (!state || !input || input.disabled || input.checked || !main.classList.contains('conf')) return;
+  const key = `${input.dataset.opt ?? ''}|${input.dataset.fin ?? ''}|${input.value}|${ui.cam}`;
+  if (key === intentKey) return;
+  intentKey = key;
+  const next = structuredClone(state);
+  if (input.dataset.opt) S.choose(next, input.dataset.opt, input.value);
+  else if (input.dataset.fin) S.chooseFinish(next, input.dataset.fin, input.value);
+  else return;
+  const v = S.renderSpec(next)?.view(ui.cam);
+  if (v && v.src !== v.fallback) imageOf(v.src).catch(() => {});
+}
+const choiceOf = (e) => e.target.closest?.('label')?.querySelector('input[data-opt], input[data-fin]');
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  clearTimeout(intentTimer);
+  const input = choiceOf(e);
+  if (input) intentTimer = setTimeout(() => prefetchChoice(input), 90);
+});
+document.addEventListener('pointerdown', (e) => prefetchChoice(choiceOf(e)));
 
 /** The cabin pictures the visitor may ask for next, prepared while the browser is idle. */
 let prepTimer = 0;
@@ -2535,6 +2715,7 @@ async function savePdf(btn) {
       date: `Configuration of ${date}`,
       wordmark,
       lead: lead ? `${lead}.` : '',
+      specs: m.specs ?? [],
       motto: 'Coach-built elegance screaming pure Italian.',
       pictures: [ext, rear, cabin],
       choices: chosen.slice(0, 12).map(({ g, o }, k) => ({ img: shots[k], name: o.name, price: `${g.title}, ${S.priceLabel(o.price)}` })).filter((c) => c.img),
@@ -2576,21 +2757,26 @@ function summaryGallery() {
 /** The cars that are not configured here: a word to the atelier. */
 function openContact(modelId) {
   const m = S.catalogue.modelById[modelId];
+  // a scene (owner, 7 Dec 2026): the car across the whole width, arriving from the right; under it the emblem,
+  // the words and the form side by side, so no part of the sheet is left empty
+  const [w, h] = m.hero.size;
+  const [tw, th] = m.hero.tallSize;
   sheet.innerHTML = `
-    <div class="sheet-in sheet-contact">
-      <header class="sheet-head">
-        <h2 id="summary-title">${esc(m.short)}</h2>
-        <button type="button" class="link" data-close>Close</button>
-      </header>
-      <div class="sum-top">
-        <div class="sum-picture">${photo(m.stagePhotos.exterior[0], { sizes: '(min-width: 1000px) 55vw, 100vw', alt: m.name, eager: true })}</div>
-        <section class="enquiry" id="enquiry" aria-labelledby="enquiry-title">
+    <div class="sheet-contact" style="--ar:${(w / h).toFixed(4)}; --art:${(tw / th).toFixed(4)}">
+      <picture class="ct-stage">
+        <source media="(max-width: 699px)" srcset="${heroSet(m.hero.tall)}" sizes="100vw" width="${tw}" height="${th}">
+        <img src="${heroPath(m.hero.wide, 1600)}" srcset="${heroSet(m.hero.wide)}" sizes="100vw" width="${w}" height="${h}" alt="${esc(m.name)}" fetchpriority="high" decoding="async">
+      </picture>
+      <button type="button" class="btn ct-close" data-close>Close</button>
+      <section class="enquiry ct-body" id="enquiry" aria-labelledby="summary-title">
+        <div class="ct-intro">
+          <h2 id="summary-title" class="ct-name"><img src="${m.logo}" alt="${esc(m.name)}"></h2>
           <h3 id="enquiry-title">Contact the atelier</h3>
           <p>The ${esc(m.short)} is specified in conversation with the atelier, not online. Leave your details and the atelier replies by e-mail.</p>
-          ${formHtml(m.id, 'Send')}
-        </section>
-      </div>
-      <p class="sheet-legal">${DISCLAIMER}</p>
+        </div>
+        ${formHtml(m.id, 'Send')}
+      </section>
+      <p class="sheet-legal ct-legal">${DISCLAIMER}</p>
     </div>`;
   showSheet();
   requestAnimationFrame(() => $('#eq-name', sheet).focus({ preventScroll: true }));
@@ -2780,7 +2966,9 @@ viewer.addEventListener('pointerup', (e) => {
 // ================================================================== start
 const boot = $('#boot');
 const bootDone = () => { boot?.classList.add('is-done'); setTimeout(() => boot?.remove(), 900); };
-S.load().then(route).then(bootDone).catch(() => {
+// hosted with its server, the exterior renderings come through its cache (server/server.mjs, /renders/)
+if (CONFIG.renderCache) SV.online().then((ok) => { if (ok) CONFIG.renderBase = CONFIG.renderCache; }).catch(() => {});
+Promise.all([S.load(), loadSelect()]).then(route).then(bootDone).catch(() => {
   bootDone();
   main.innerHTML = `<p class="noscript">The configurator could not load its catalog. Reload the page, or write to ${CONFIG.enquiryEmail}.</p>`;
 });
@@ -2913,7 +3101,7 @@ function partMore(p) {
         <label class="chip" data-f="${S.familyOf(cur, i)}">
           <input type="radio" name="pf-${p.id}" value="${cur}/${i.id}" data-part-fin="${p.id}"${c?.key === `${cur}/${i.id}` ? ' checked' : ''}>
           <span class="chip-sw${i.rgb ? ' chip-paint' : ''}"${i.rgb ? ` style="--c:${i.rgb}"` : ''}>${i.img ? `<img src="${i.img}" width="180" height="180" alt="" loading="lazy" decoding="async">` : ''}</span>
-          <span class="chip-name">${esc(i.name)}</span>
+          <span class="chip-name" lang="it">${esc(i.name)}</span>
         </label>`).join('')}</div>
       ${p.cloth && !cloth ? '<p class="part-note">A cloth can dress this part too: <button type="button" class="link" data-goto-group="fabric">choose it in Fabric inserts</button>.</p>' : ''}
     </div>`;

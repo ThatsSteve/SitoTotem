@@ -68,147 +68,205 @@ function foot(x, legal, n, of) {
   text(x, `${n} of ${of}`, PT_W - M, PT_H - 30, { size: 6.5, color: GREY, align: 'right' });
 }
 
+/** A picture whole inside a box, centered (nothing of it cut). */
+function contain(x, img, left, top, w, h) {
+  if (!img) return;
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  const s = Math.min(w / iw, h / ih);
+  x.drawImage(img, left + (w - iw * s) / 2, top + (h - ih * s) / 2, iw * s, ih * s);
+}
+
+/** The text at a size that fits the width, never above the size asked. */
+function fitSize(x, s, width, size, opts) {
+  x.font = f(size, opts);
+  const w = x.measureText(s).width + (opts.spacing ?? 0) * s.length;
+  return w > width ? Math.floor((size * width) / w * 10) / 10 : size;
+}
+
 /**
- * d: { title, lead, motto, date, wordmark (image), pictures: [exterior, tail, cabin] (images or null),
- *      choices: [{ img, name, price }] (the photographs of what was chosen), link (or '' when there is none to give),
- *      totals: [[label, value]], priceNote, code, link, chapters: [{ title, rows: [{ what, choice, code, price, note, std }] }],
- *      legal, fileTitle }
+ * The sheet (owner, 8 Dec 2026: "decisamente migliore anche a livello di estetica"), laid out as a page of the
+ * brochure, in Fraunces only, with its three voices: capitals for the name of the car and of the chapters, italic
+ * for what is told (the lead, the notes, the motto), roman for the facts. Nothing is cut: the renderings run
+ * across the sheet in their own proportions and the photographs of the choices stand whole, side by side in rows
+ * of one height, as in the configurator's gallery.
+ *   1  the car across the sheet, its name, what it is painted and trimmed in, the code and the price
+ *   2  its tail and its cabin, each across the sheet
+ *   3… what was chosen beyond the starting specification, in photographs, then the specification chapter by
+ *      chapter and the price again, in one flow (before, a page of choices stood nearly empty)
+ *
+ * d: { title, lead, motto, date, wordmark (image), wordmarkLight (image), specs: [[label, value]],
+ *      pictures: [exterior, tail, cabin] (images or null), choices: [{ img, name, price }], totals: [[label, value]],
+ *      priceNote, code, link (or '' when there is none to give), chapters: [{ title, rows: [{ what, choice, code,
+ *      price, note, std }] }], legal, fileTitle }
  * Resolves to a Blob (application/pdf).
  */
 export async function configurationPdf(d) {
-  await Promise.all([f(12), f(12, { weight: 600 }), f(12, { italic: true })].map((font) => document.fonts.load(font).catch(() => null)));
+  await Promise.all([f(12), f(12, { weight: 500 }), f(12, { weight: 600 }), f(12, { italic: true })].map((font) => document.fonts.load(font).catch(() => null)));
   const pages = [];
+  const W = PT_W - 2 * M;
+  const head = (p) => {
+    if (d.wordmark) p.x.drawImage(d.wordmark, M, M - 4, 72, (72 * 58) / 703);
+    text(p.x, d.title, PT_W - M, M + 3, { size: 8, color: GREY, align: 'right' });
+  };
+  // the renderings: 16:9 across the sheet, the car whole
+  const RH = (PT_W * 9) / 16;
 
-  // ---- page 1: the car across the page, its tail and its cabin, the total and the code
+  // ---- 1: the car
   {
     const p = page();
     const { x } = p;
-    if (d.wordmark) x.drawImage(d.wordmark, M, M - 6, 104, (104 * 58) / 703);
+    if (d.wordmark) x.drawImage(d.wordmark, M, M - 6, 112, (112 * 58) / 703);
     text(x, d.date, PT_W - M, M + 2, { size: 8.5, color: GREY, align: 'right' });
-    const W = PT_W - 2 * M;
-    // the car from edge to edge of the sheet
-    const H = (PT_W * 9) / 16;
-    cover(x, d.pictures[0], 0, 76, PT_W, H);
-    let y = 76 + H + 44;
-    text(x, d.title.toUpperCase(), M, y, { size: 27, weight: 500, spacing: 1.3 });
+    const top = 92;
+    cover(x, d.pictures[0], 0, top, PT_W, RH);
+    let y = top + RH + 62;
+    const name = d.title.toUpperCase();
+    const size = fitSize(x, name, W, 34, { weight: 500, spacing: 2 });
+    text(x, name, M - 1, y, { size, weight: 500, spacing: 2 });
     if (d.lead) {
-      y += 20;
-      for (const l of wrap(x, d.lead, W, f(11, { italic: true }))) { text(x, l, M, y, { size: 11, italic: true, color: GREY }); y += 14; }
-      y -= 14;
+      y += 26;
+      for (const l of wrap(x, d.lead, W * 0.78, f(13, { italic: true }))) { text(x, l, M, y, { size: 13, italic: true, color: '#3a3a3a' }); y += 17; }
+      y -= 17;
     }
-    y += 22;
-    const cw = (W - 10) / 2;
-    const ch = (cw * 9) / 16;
-    const small = d.pictures.slice(1).filter(Boolean);
-    small.slice(0, 2).forEach((img, k) => cover(x, img, M + k * (cw + 10), y, small.length === 1 ? W : cw, small.length === 1 ? (W * 9) / 16 * 0.6 : ch));
-    if (small.length) y += (small.length === 1 ? (W * 9) / 16 * 0.6 : ch);
-    y += 34;
-    // the code and the way back on the left, the price on the right
-    const tx = M + cw + 10;
-    let ty = y;
+    // what the car is, in three facts of the catalogue
+    if (d.specs?.length) {
+      y += 40;
+      const cw = W / 3;
+      d.specs.slice(0, 3).forEach(([k, v], i) => {
+        text(x, v, M + i * cw, y, { size: 14 });
+        text(x, k, M + i * cw, y + 15, { size: 8, color: GREY });
+      });
+    }
+    // at the foot: the way back on the left, the price on the right, the motto under them
+    const half = (W - 24) / 2;
+    const tx = M + half + 24;
+    const rows = d.totals.length;
+    let ty = PT_H - 132 - (rows - 1) * 16 - 10;
     for (const [label, value] of d.totals) {
       const total = label === 'Total';
-      if (total) ty += 8;
-      text(x, label, tx, ty, { size: total ? 12 : 9, color: total ? INK : GREY, weight: total ? 600 : 400 });
-      text(x, value, PT_W - M, ty, { size: total ? 15 : 9, weight: total ? 600 : 400, align: 'right' });
-      ty += total ? 18 : 15;
+      if (total) ty += 10;
+      text(x, label, tx, ty, { size: total ? 11 : 8.5, color: total ? INK : GREY, weight: total ? 500 : 400 });
+      text(x, value, PT_W - M, ty, { size: total ? 18 : 9, weight: total ? 500 : 400, align: 'right' });
+      ty += 16;
     }
-    for (const l of wrap(x, d.priceNote, cw, f(7.5, { italic: true }))) { text(x, l, tx, ty, { size: 7.5, color: GREY, italic: true }); ty += 10; }
-    let ly = y;
+    let ny = ty + 2;
+    for (const l of wrap(x, d.priceNote, half, f(7.5, { italic: true }))) { text(x, l, tx, ny, { size: 7.5, color: GREY, italic: true }); ny += 10; }
+    let ly = PT_H - 132 - (rows - 1) * 16 - 10;
     if (d.code) {
-      text(x, 'Configuration code', M, ly, { size: 9, color: GREY });
-      ly += 22;
-      text(x, d.code, M, ly, { size: 19, weight: 600, spacing: 2.2 });
+      text(x, 'Configuration code', M, ly, { size: 8.5, color: GREY });
+      ly += 26;
+      text(x, d.code, M, ly, { size: 22, weight: 500, spacing: 3 });
       ly += 18;
     }
     if (d.link) {
-      const linkLines = wrap(x, d.link.replace(/^https?:\/\//, ''), cw - 10, f(8.5));
+      const linkLines = wrap(x, d.link.replace(/^https?:\/\//, ''), half, f(8.5));
       const shown = linkLines.slice(0, 2);
       if (linkLines.length > 2) shown[1] = `${shown[1].slice(0, -1)}…`;
-      shown.forEach((l, k) => text(x, l, M, ly + k * 11, { size: 8.5, color: INK }));
-      p.links.push({ left: M, top: ly - 9, w: cw - 10, h: shown.length * 11 + 2, url: d.link });
-      ly += shown.length * 11 + 4;
+      shown.forEach((l, k) => text(x, l, M, ly + k * 11, { size: 8.5 }));
+      p.links.push({ left: M, top: ly - 9, w: half, h: shown.length * 11 + 2, url: d.link });
+      ly += shown.length * 11 + 3;
     }
     const tip = d.link
       ? (d.code ? 'Open the link, or enter the code in the configurator, to return to this configuration.' : 'Open the link to return to this configuration.')
       : 'Enter this code in the Totem configurator to return to this configuration.';
-    if (d.link || d.code) for (const l of wrap(x, tip, cw - 10, f(8, { italic: true }))) { text(x, l, M, ly, { size: 8, color: GREY, italic: true }); ly += 10.5; }
+    if (d.link || d.code) for (const l of wrap(x, tip, half, f(8, { italic: true }))) { text(x, l, M, ly, { size: 8, color: GREY, italic: true }); ly += 10.5; }
     if (d.motto) text(x, d.motto, M, PT_H - 62, { size: 10.5, italic: true });
     pages.push(p);
   }
 
-  // ---- page 2: what was chosen beyond the starting specification, in photographs
-  if (d.choices?.length) {
+  // ---- 2: the tail and the cabin, each across the sheet
+  const views = d.pictures.slice(1).filter(Boolean);
+  if (views.length) {
     const p = page();
-    const { x } = p;
-    if (d.wordmark) x.drawImage(d.wordmark, M, M, 70, (70 * 58) / 703);
-    text(x, d.title, PT_W - M, M + 6, { size: 8, color: GREY, align: 'right' });
-    const W = PT_W - 2 * M;
-    text(x, 'YOUR CHOICES', M, M + 44, { size: 11.5, weight: 500, spacing: 1 });
-    const n = d.choices.length;
-    const cols = n <= 4 ? 2 : 3;
-    const gap = 12;
-    const tw = (W - (cols - 1) * gap) / cols;
-    const th = (tw * 3) / 4;
-    const rowH = th + 42;
-    d.choices.slice(0, cols * Math.floor((PT_H - 64 - (M + 62)) / rowH)).forEach((c, k) => {
-      const left = M + (k % cols) * (tw + gap);
-      const top = M + 62 + Math.floor(k / cols) * rowH;
-      cover(x, c.img, left, top, tw, th);
-      const lines = wrap(x, c.name, tw, f(9)).slice(0, 2);
-      lines.forEach((l, q) => text(x, l, left, top + th + 13 + q * 11, { size: 9 }));
-      text(x, c.price, left, top + th + 13 + lines.length * 11, { size: 8, color: GREY });
-    });
+    head(p);
+    const top = M + 34;
+    const room = PT_H - 64 - top;
+    const gap = 10;
+    if (views.length === 2 && 2 * RH + gap <= room) {
+      const y0 = top + (room - 2 * RH - gap) / 2;
+      cover(p.x, views[0], 0, y0, PT_W, RH);
+      cover(p.x, views[1], 0, y0 + RH + gap, PT_W, RH);
+    } else cover(p.x, views[0], 0, top + (room - RH) / 2, PT_W, RH);
     pages.push(p);
   }
 
-  // ---- the specification, chapter by chapter
-  const COL = { what: M, choice: M + 132, code: PT_W - M - 112, price: PT_W - M };
-  const choiceW = COL.code - COL.choice - 12;
+  // ---- 3…: the choices in photographs, then the specification, in one flow
   let p = null;
   let y = 0;
-  const top = M + 30;
-  const bottom = PT_H - 64;
-  const fresh = () => {
-    p = page();
-    pages.push(p);
-    if (d.wordmark) p.x.drawImage(d.wordmark, M, M, 70, (70 * 58) / 703);
-    text(p.x, d.title, PT_W - M, M + 6, { size: 8, color: GREY, align: 'right' });
-    y = top;
-  };
+  const top = M + 34;
+  const bottom = PT_H - 68;
+  const fresh = () => { p = page(); pages.push(p); head(p); y = top; };
+  const chapterTitle = (t) => { text(p.x, t.toUpperCase(), M, y, { size: 11.5, weight: 500, spacing: 1.4 }); y += 22; };
   fresh();
-  for (const c of d.chapters) {
-    if (y + 60 > bottom) fresh();
-    y += y === top ? 14 : 26;
-    text(p.x, c.title.toUpperCase(), M, y, { size: 11.5, weight: 500, spacing: 1 });
-    y += 16;
-    for (const r of c.rows) {
-      const lines = wrap(p.x, r.choice, choiceW, f(9));
-      const notes = r.note ? wrap(p.x, r.note, choiceW, f(8, { italic: true })) : [];
-      const h = lines.length * 12 + notes.length * 10.5 + 6;
-      if (y + h > bottom) {
-        fresh();
-        y += 14;
-        text(p.x, c.title.toUpperCase(), M, y, { size: 11.5, weight: 500, spacing: 1 });
-        y += 16;
+
+  const shots = (d.choices ?? []).filter((c) => c.img);
+  if (shots.length) {
+    y += 14;
+    chapterTitle('Your choices');
+    // rows of one height filling the measure; a short last row keeps the height of the others
+    const gap = 8;
+    const capH = 34;
+    const ar = (c) => (c.img.naturalWidth || c.img.width) / (c.img.naturalHeight || c.img.height);
+    const want = 150;
+    const rowsOf = [];
+    let row = [];
+    for (const c of shots) {
+      row.push(c);
+      const sum = row.reduce((a, r) => a + ar(r), 0);
+      if (sum * want + gap * (row.length - 1) >= W) { rowsOf.push(row); row = []; }
+    }
+    if (row.length) rowsOf.push(row);
+    for (const r of rowsOf) {
+      const sum = r.reduce((a, c) => a + ar(c), 0);
+      const h = Math.min(200, (W - gap * (r.length - 1)) / sum);
+      if (y + h + capH > bottom) { fresh(); y += 14; }
+      let left = M;
+      for (const c of r) {
+        const w = ar(c) * h;
+        contain(p.x, c.img, left, y, w, h);
+        const names = wrap(p.x, c.name, Math.max(w, 90), f(9)).slice(0, 2);
+        names.forEach((l, q) => text(p.x, l, left, y + h + 13 + q * 11, { size: 9 }));
+        text(p.x, c.price, left, y + h + 13 + names.length * 11, { size: 8, color: GREY });
+        left += w + gap;
       }
+      y += h + capH + 14;
+    }
+    y += 22;
+  }
+
+  const COL = { what: M, choice: M + 138, code: PT_W - M - 104, price: PT_W - M };
+  const choiceW = COL.code - COL.choice - 14;
+  for (const c of d.chapters) {
+    if (y + 70 > bottom) fresh();
+    y += y === top ? 14 : 26;
+    chapterTitle(c.title);
+    for (const r of c.rows) {
+      const lines = wrap(p.x, r.choice, choiceW, f(9.5));
+      const notes = r.note ? wrap(p.x, r.note, choiceW, f(8, { italic: true })) : [];
+      const h = lines.length * 12.5 + notes.length * 10.5 + 6.5;
+      if (y + h > bottom) { fresh(); y += 14; chapterTitle(c.title); }
       text(p.x, r.what, COL.what, y, { size: 8.5, color: GREY });
-      lines.forEach((l, i) => text(p.x, l, COL.choice, y + i * 12, { size: 9 }));
-      notes.forEach((l, i) => text(p.x, l, COL.choice, y + lines.length * 12 + i * 10.5 - 1, { size: 8, color: GREY, italic: true }));
+      lines.forEach((l, i) => text(p.x, l, COL.choice, y + i * 12.5, { size: 9.5, color: r.std ? '#2a2a2a' : INK, weight: r.std ? 400 : 500 }));
+      notes.forEach((l, i) => text(p.x, l, COL.choice, y + lines.length * 12.5 + i * 10.5 - 1, { size: 8, color: GREY, italic: true }));
       if (r.code) text(p.x, r.code, COL.code, y, { size: 8, color: GREY });
-      text(p.x, r.price, COL.price, y, { size: 9, color: r.std ? GREY : INK, align: 'right' });
+      text(p.x, r.price, COL.price, y, { size: 9, color: r.std ? GREY : INK, weight: r.std ? 400 : 500, align: 'right' });
       y += h;
     }
   }
-  // the totals again, at the end of the list
-  if (y + 90 > bottom) fresh();
-  y += 30;
+  // the price again, at the end of the list, with the code
+  if (y + 96 > bottom) fresh();
+  y += 34;
+  const tx = COL.choice;
   for (const [label, value] of d.totals) {
     const total = label === 'Total';
-    text(p.x, label, COL.choice, y, { size: total ? 11 : 9, color: total ? INK : GREY, weight: total ? 600 : 400 });
-    text(p.x, value, COL.price, y, { size: total ? 11 : 9, weight: total ? 600 : 400, align: 'right' });
-    y += total ? 18 : 14;
+    if (total) y += 8;
+    text(p.x, label, tx, y, { size: total ? 11 : 9, color: total ? INK : GREY, weight: total ? 500 : 400 });
+    text(p.x, value, COL.price, y, { size: total ? 16 : 9, weight: total ? 500 : 400, align: 'right' });
+    y += total ? 20 : 15;
   }
+  for (const l of wrap(p.x, d.priceNote, PT_W - M - tx, f(7.5, { italic: true }))) { text(p.x, l, tx, y, { size: 7.5, color: GREY, italic: true }); y += 10; }
+  if (d.code) { y += 14; text(p.x, `Configuration code ${d.code}`, tx, y, { size: 8.5, color: GREY }); }
 
   pages.forEach((pg, i) => foot(pg.x, d.legal, i + 1, pages.length));
   const jpegs = await Promise.all(pages.map((pg) => new Promise((res, rej) => pg.c.toBlob((b) => (b ? b.arrayBuffer().then((a) => res(new Uint8Array(a)), rej) : rej(new Error('canvas'))), 'image/jpeg', 0.9))));

@@ -18,15 +18,21 @@
      "part": "metalli_esterni",
      "mask": "masks/metalli_esterni.png",
      "mode": "tinta"
+    },
+    {
+     "part": "fascione",
+     "mask": "masks/fascione.png",
+     "mode": "tinta",
+     "grey": true
     }
    ]
   },
   "C3": {
    "name": "Rear three-quarter",
    "studio": "E2",
-   "w": 1077,
-   "h": 606,
-   "pxcm": 10,
+   "w": 2154,
+   "h": 1212,
+   "pxcm": 20,
    "dir": "assets/img/sp/C3/",
    "zones": [
     {
@@ -52,6 +58,125 @@
     }
    ]
   },
+  "C8": {
+   "name": "Cockpit",
+   "studio": "I1",
+   "w": 946,
+   "h": 1258,
+   "pxcm": 6.65,
+   "dir": "assets/img/sp/C8/",
+   "zones": [
+    {
+     "part": "sedili",
+     "mask": "masks/sedile_intero.png",
+     "mode": "tinta",
+     "pxcm": 6.47
+    },
+    {
+     "part": "sedili_centro",
+     "mask": "masks/cuscino_seduta_1.png",
+     "mode": "tinta",
+     "inside": true,
+     "pxcm": 14
+    },
+    {
+     "part": "sedili_centro",
+     "mask": "masks/cuscino_seduta_2.png",
+     "mode": "tinta",
+     "inside": true,
+     "pxcm": 14
+    },
+    {
+     "part": "cinture",
+     "mask": "masks/cintura.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "metalli",
+     "mask": "masks/dettagli_bronzo_sedile.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/carbonio_sill.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/carbonio_dash.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/carbonio_door.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "carbonio_interno",
+     "mask": "masks/carbonio_tunnel_netto.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "volante",
+     "mask": "masks/sp_volante.png",
+     "mode": "tinta",
+     "pxcm": 6.65
+    },
+    {
+     "part": "plancia_alta",
+     "mask": "masks/sp_plancia_alta.png",
+     "mode": "tinta",
+     "pxcm": 6.65
+    },
+    {
+     "part": "plancia_bassa",
+     "mask": "masks/sp_plancia_bassa.png",
+     "mode": "tinta",
+     "pxcm": 6.65
+    },
+    {
+     "part": "pelle",
+     "mask": "masks/sp_pelle.png",
+     "mode": "tinta",
+     "pxcm": 6.65
+    },
+    {
+     "part": "porte",
+     "mask": "masks/sp_porte.png",
+     "mode": "tinta",
+     "pxcm": 6.65
+    },
+    {
+     "part": "cielo",
+     "mask": "masks/sp_cielo.png",
+     "mode": "tinta",
+     "pxcm": 6.65
+    },
+    {
+     "part": "metalli",
+     "mask": "masks/pedali.png",
+     "mode": "tinta",
+     "pxcm": 14
+    },
+    {
+     "part": "sedili_profili",
+     "mask": "masks/profili.png",
+     "mode": "tinta",
+     "inside": true
+    },
+    {
+     "part": "metalli",
+     "mask": "masks/metalli_coerenza.png",
+     "mode": "tinta"
+    }
+   ]
+  },
   "C6": {
    "name": "Dashboard",
    "studio": "I2",
@@ -61,21 +186,23 @@
    "dir": "assets/img/sp/C6/",
    "zones": [
     {
-     "part": "pelle",
-     "mask": "masks/plancia_e_corona_volante.png",
+     "part": "sedili",
+     "mask": "masks/sedile_intero.png",
      "mode": "tinta",
-     "pxcm": 30
+     "pxcm": 17.38
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/cuscino_seduta.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 30
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/cuscino_schienale_basso.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 30
     },
     {
@@ -91,6 +218,36 @@
      "pxcm": 30
     },
     {
+     "part": "volante",
+     "mask": "masks/sp_volante.png",
+     "mode": "tinta",
+     "pxcm": 14.24
+    },
+    {
+     "part": "plancia_alta",
+     "mask": "masks/sp_plancia_alta.png",
+     "mode": "tinta",
+     "pxcm": 14.24
+    },
+    {
+     "part": "plancia_bassa",
+     "mask": "masks/sp_plancia_bassa.png",
+     "mode": "tinta",
+     "pxcm": 14.24
+    },
+    {
+     "part": "pelle",
+     "mask": "masks/sp_pelle.png",
+     "mode": "tinta",
+     "pxcm": 14.24
+    },
+    {
+     "part": "cielo",
+     "mask": "masks/sp_cielo.png",
+     "mode": "tinta",
+     "pxcm": 14.24
+    },
+    {
      "part": "metalli",
      "mask": "masks/pedali.png",
      "mode": "tinta",
@@ -101,11 +258,6 @@
      "mask": "masks/profili.png",
      "mode": "tinta",
      "inside": true
-    },
-    {
-     "part": "pelle",
-     "mask": "masks/pelle_completa.png",
-     "mode": "tinta"
     },
     {
      "part": "metalli",
@@ -124,69 +276,86 @@
    "zones": [
     {
      "part": "sedili",
+     "mask": "masks/sedile_intero.png",
+     "mode": "tinta",
+     "pxcm": 10.44
+    },
+    {
+     "part": "sedili_centro",
      "mask": "masks/poggiatesta.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 11.87,
      "axis": 12
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/schienale_costola_1.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 10.44
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/schienale_costola_2.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 10.44
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/schienale_costola_3.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 10.44
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/schienale_costola_4.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 10.44
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/schienale_costola_5.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 10.44
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/schienale_costola_6.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 10.44
     },
     {
-     "part": "sedili",
+     "part": "sedili_centro",
      "mask": "masks/cuscino_seduta.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 14.24
     },
     {
-     "part": "panchetta",
+     "part": "sedili_centro",
      "mask": "masks/panchetta_schienale_1.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 6.17
     },
     {
-     "part": "panchetta",
+     "part": "sedili_centro",
      "mask": "masks/panchetta_schienale_2.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 6.17
     },
     {
-     "part": "panchetta",
+     "part": "sedili_centro",
      "mask": "masks/panchetta_schienale_3.png",
      "mode": "tinta",
+     "inside": true,
      "pxcm": 6.17
     },
     {
@@ -196,7 +365,7 @@
      "pxcm": 6.17
     },
     {
-     "part": "sedili",
+     "part": "panchetta",
      "mask": "masks/sedile_passeggero.png",
      "mode": "tinta",
      "pxcm": 7.12

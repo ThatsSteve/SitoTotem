@@ -7,6 +7,10 @@ export const CONFIG = {
   // serve only the mirrored pictures: the car then changes with the paint alone.
   remoteRenders: true,
   renderBase: 'https://cigs.elferplatz.com/BTOTEM_BG01_',
+  // Hosted with server/server.mjs, the same pictures are asked of the server, which keeps a copy of each one
+  // the first time and from then on answers at once, for every visitor (owner, 7 Dec 2026: choices felt slow).
+  // Used only when the server answers /api/health; a static copy keeps asking the service directly.
+  renderCache: 'renders/BTOTEM_BG01_',
 
   // Enquiries. With an endpoint, the form posts JSON to it; without one, it
   // opens the visitor's mail program with the configuration already written.

@@ -43,7 +43,7 @@ export const camsOf = (state) => model(state).render?.cams ?? CAMS;
 export function fitCam(state, cam) {
   const c = camsOf(state);
   if (c.out.includes(cam) || c.in.includes(cam)) return cam;
-  if (CAMS.in.includes(cam)) return c.in[0];
+  if (CAMS.in.includes(cam) || cam === 'C8') return c.in[0]; // C8: the SP's cabin from the door
   return ['C3', 'C4', 'C5'].includes(cam) && c.out.includes('C3') ? 'C3' : c.out[0];
 }
 export const group = (id) => catalogue.groupById[id];
@@ -184,7 +184,10 @@ export const PARTS = [
   { id: 'seat-centers', zone: 'sedili_centro', name: 'Seat centers', set: 'Seats', from: 'seats', cloth: true, free: true, cam: 'C7' },
   { id: 'seat-bands', zone: 'sedili_fasce', name: 'Seat side bands', set: 'Seats', from: 'seats', cam: 'C7' },
   { id: 'seat-edges', zone: 'sedili_profili', name: 'Seat edges', set: 'Seats', from: 'seats', cam: 'C7' },
-  { id: 'rear-bench', zone: 'panchetta', name: 'Rear bench', set: 'Seats', from: 'seats', cam: 'C7' },
+  // the rear bench follows the cabin, not the seats (owner, 2 Dec 2026, in the Studio); its quilted cushion
+  // follows the bench until chosen apart (owner, 4 Dec 2026)
+  { id: 'rear-bench', zone: 'panchetta', name: 'Rear bench', set: 'Seats', cam: 'C7' },
+  { id: 'rear-bench-seat', zone: 'panchetta_seduta', name: 'Rear bench cushion', set: 'Seats', from: 'rear-bench', cam: 'C7' },
   { id: 'dash-top', zone: 'plancia_alta', name: 'Upper dashboard', set: 'Dashboard', cam: 'C6' },
   { id: 'dash-low', zone: 'plancia_bassa', name: 'Lower dashboard', set: 'Dashboard', cam: 'C6' },
   { id: 'dash-stripe', zone: 'plancia_profili', name: 'Dashboard stripe', set: 'Dashboard', from: 'dash-top', cam: 'C6' },
@@ -440,6 +443,21 @@ export function cabinPasses(state, cam) {
       }
       continue;
     }
+    if (z.zone === 'volante') {
+      // the rim of the rendering's own wheel, last over the parts, in its leather, as the Studio paints it: the
+      // dashboard, door and floor masks reach a few pixels onto it, and those pixels came from the rendering
+      // of their own leather (a light outline around the rim, owner 7 Dec 2026). The Totem Design and the Bespoke
+      // are laid over the dashboard view afterwards (app.js), so there the rim is left to them.
+      if (!passes.length) continue;
+      const swg = group('steering-wheel');
+      const swo = swg && swg.models.includes(state.model) ? selected(state, swg)[0] : null;
+      if (cam === 'C6' && swo && swo.id !== 'indy') continue;
+      const swf = swo ? finishOf(state, swg, swo) : null;
+      const [L, cc] = m.render.interior.split('-');
+      const rim = (swf && leatherRef(`${swo.finishes}/${swf.id}`)) || cabin || { key: 'rendered', leather: L, rgb: eff?.[L]?.[cc] };
+      if (rim.rgb) passes.push({ id: `rim:${rim.key}`, mode: 'delta', ...pick(rim), scale: cabinTints.bScale, to: rim.rgb, mask });
+      continue;
+    }
     const p = partByZone[z.zone];
     if (!p || p.metal) continue; // the steering wheel has its own way (app.js, tinted)
     const mat = partMaterial(state, p.id);
@@ -465,6 +483,13 @@ export function cabinPasses(state, cam) {
       const cmH = Array.isArray(pl.cm) ? pl.cm[1] : cmW * (len(q[0], q[3]) + len(q[1], q[2])) / (len(q[0], q[1]) + len(q[3], q[2]));
       passes.push({ id: `${p.id}:${mat.key}:${i}`, ...base, mask: dir + pl.mask, box: pl.box, H: quadToUnit(q), rep: [cmW / cloth.trama.cm, cmH / cloth.trama.cm] });
     });
+  }
+  // the chrome gear knob mirrors the seat around it: taken from the rendering in that seat's leather (a cloth
+  // gives no sharp reflection: then the seat's leather), so it no longer keeps the starting brown on its edge
+  if (view.knob && passes.length) {
+    const kp = partByZone[view.knob.zone];
+    const km = kp ? partLeather(state, kp.id) : null;
+    if (km?.kind === 'leather' && km.rgb && km.key !== cabin?.key) passes.push({ id: `knob:${km.key}`, mode: 'delta', ...pick(km), scale: cabinTints.bScale, to: km.rgb, mask: dir + view.knob.mask });
   }
   // the patches of the client files over everything (the tunnel without the lever, the door pocket); then what
   // lies on them takes its color: the pocket, in the material of its part (the door panels unless chosen apart)
@@ -588,8 +613,12 @@ export function renderSpec(state) {
     view(cam) {
       const inside = cam === 'C6' || cam === 'C7';
       const fallback = inside ? `${dir}/int/${cabinKey}_${cam}.webp` : `${dir}/${shade.render.paint}_${cam}.webp`;
+      // the parts dressed apart, and the cloths (cabinPasses); the metal finish and the paint of the cabin are
+      // among them, laid on the mirrored picture, so the cabin is composed here, at once, and asks the rendering
+      // service only for the interior carbon (owner, 7 Dec 2026: a choice took a second or more to show)
+      const parts = inside ? cabinPasses(state, cam) : null;
       const exact = inside
-        ? trimDefault && cfi === 'CFI0-0' && cabinKey === interior && shade.id === m.defaults['paint@finish']
+        ? cfi === 'CFI0-0' && (Boolean(parts) || (trimDefault && cabinKey === interior && shade.id === m.defaults['paint@finish']))
         : outsideDefault && insideDefault;
       const remote = CONFIG.remoteRenders && !exact ? `${CONFIG.renderBase}${code}_${cam}.webp` : null;
       // the cabin moved from the rendered color to the one chosen: out = render + B * (target - rendered)
@@ -605,8 +634,6 @@ export function renderSpec(state) {
       const wheel = cam === 'C6' && swo && (swo.id !== 'indy' || rimTo)
         ? { kind: swo.id, rimTo, extras: m.render.model === 'ME', susp: m.render.model === 'ME' && selected(state, group('suspension'))[0]?.id === 'electronic' }
         : null;
-      // the parts dressed apart, and the cloths (cabinPasses)
-      const parts = inside ? cabinPasses(state, cam) : null;
       const tint = inside && eff && (to || wheel || parts)
         ? { map: `assets/img/cabin-tint/${m.render.model}/${r.leather}_${cam}.webp`, from: eff, to, scale: cabinTints.bScale, wheel, parts,
             key: [tintKey, wheel?.kind, swf?.id, wheel?.extras ? 'x' : '', wheel?.susp ? 's' : '', parts?.key ?? ''].join('|') }
@@ -645,7 +672,9 @@ function studioSpec(state, m) {
   const uo = selected(state, ug)[0];
   const leather = uo?.finishes && state.fin[ug.id] ? cabinTints.tgt[`${uo.finishes}/${state.fin[ug.id]}`] ?? null : null;
   const insideNotes = selected(state, group('sp-seats'))[0]?.id === 'dolcevita' ? ['Shown with the Corsa seat.'] : [];
-  const color = { vernice: rgbOf(shade.rgb), metalli_esterni: metal, metalli: metal, sedili: leather, panchetta: leather, pelle: leather, porte: leather };
+  // the dashboard and the rim of the wheel follow the leather, as one piece with it (the Studio's views of 7 Dec 2026
+  // part them as plancia_alta, plancia_bassa and volante; before, they were in pelle)
+  const color = { vernice: rgbOf(shade.rgb), metalli_esterni: metal, metalli: metal, sedili: leather, panchetta: leather, pelle: leather, porte: leather, plancia_alta: leather, plancia_bassa: leather, volante: leather };
   // the carbon, inside and out, in the weave chosen (tiles drawn by _tools/make_sp_weaves.py) under its lacquer:
   // glossy keeps the highlights of the render, satin softens them. A bespoke carbon is shown in the classic twill.
   const weaveOf = (gid) => {

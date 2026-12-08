@@ -248,15 +248,33 @@ details.card .card-note { padding: 0 var(--s3) var(--s3); }
 .sum-row .link { grid-column: 2; grid-row: 2; justify-self: end; padding: 0; }
 .sum-row.is-std .sum-choice { font-weight: var(--w-text); }
 .enquiry { margin-top: var(--s8); max-width: 760px; scroll-margin-top: 96px; }
-.sheet-contact .enquiry { margin-top: 0; }
 /* the name stays above the photograph, never over it while scrolling */
-.sheet-contact .sheet-head { position: static; }
 .enquiry > p { color: var(--paper-soft); max-width: 62ch; }
 .enquiry form { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .enquiry-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
 .enquiry-status { font-size: var(--fs-s); max-width: 48ch; }
 .enquiry-status a { border-bottom: 1px solid var(--paper-faint); }
 .sheet-legal { margin-top: var(--s8); color: var(--paper-soft); font-size: var(--fs-xs); max-width: 72ch; }
+/* the enquiry of a car not configured online (the T12): a scene. The car across the whole width, as large as the
+   screen allows without cutting it (the frame only loses backdrop above and below), arriving from the right and
+   settling; it fades into the sheet at its foot, where the emblem, the words and the form begin, side by side */
+@keyframes ct-in { from { opacity: 0; transform: translateX(6%) scale(1.06); } to { opacity: 1; transform: none; } }
+.sheet-contact { position: relative; padding-bottom: var(--s8); }
+.ct-stage { display: block; position: relative; height: min(100vw / var(--ar), 64svh); margin: 0; overflow: hidden; }
+@media (max-width: 699px) { .ct-stage { height: min(100vw / var(--art), 62svh); } }
+.ct-stage img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); animation: ct-in 1600ms var(--ease-out) both; }
+.ct-close { position: absolute; top: var(--s4); right: var(--gutter); z-index: 2; min-height: 44px; padding: 0 var(--s5); background: rgba(0, 0, 0, 0.32); border-color: var(--glass-line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ct-body { position: relative; max-width: 1180px; margin: calc(var(--s7) * -1) auto 0; padding: 0 var(--gutter); display: grid; gap: var(--s6); }
+.ct-body > * { animation: rise 900ms var(--ease-out) 350ms both; }
+.ct-body > form { margin-top: 0; animation-delay: 470ms; }
+.ct-name { margin: 0 0 var(--s6); }
+.ct-name img { display: block; width: auto; height: auto; max-width: min(320px, 70vw); max-height: 64px; }
+.ct-name img[src$=".svg"] { height: 64px; }
+.ct-legal { max-width: 1180px; margin: var(--s8) auto 0; padding: 0 var(--gutter); }
+@media (min-width: 1000px) {
+  .ct-body { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s8); align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-stage img, .ct-body > * { animation: none; } }
 
 @media (min-width: 760px) {
   .sum-row { grid-template-columns: 13rem minmax(0, 1fr) 4.5rem 8.5rem 3rem; gap: var(--s4); }
@@ -268,7 +286,6 @@ details.card .card-note { padding: 0 var(--s3) var(--s3); }
 }
 @media (min-width: 1000px) {
   .sum-top { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
-  .sheet-contact .sum-top { align-items: start; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 }
 
 /* ------------------------------------------------------------------ print: the specification sheet */
@@ -302,14 +319,11 @@ details.card .card-note { padding: 0 var(--s3) var(--s3); }
 /* ------------------------------------------------------------------ groups of a step */
 .sgroups { display: grid; gap: var(--s1); margin: var(--s2) calc(var(--s3) * -1) 0; }
 .sgroup, .sgroup + .sgroup { margin-top: 0; border-radius: var(--r-l); transition: background-color var(--slow) var(--ease-out); scroll-margin-top: calc(var(--stage-h, 0px) + 56px); }
-.sgroup.is-current:not(.is-single) { background: var(--tint); }
-.g-head { font: inherit; margin: 0; }
-.g-head button {
-  width: 100%; min-height: 48px; padding: var(--s2) var(--s4); border-radius: var(--r-l);
+/* a group's name is a title, not a control: only the options are touched (owner, 7 Dec 2026) */
+.g-head {
+  font: inherit; margin: 0; min-height: 48px; padding: var(--s2) var(--s3);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s4); align-items: center;
-  transition: background-color var(--quick);
 }
-.sgroup:not(.is-current) .g-head button:hover { background: var(--tint); }
 .g-title { font-weight: var(--w-title); font-size: var(--fs-m); line-height: 1.3; }
 .g-price { font-size: var(--fs-s); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .g-choice { grid-column: 1 / -1; color: var(--paper-soft); font-size: var(--fs-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -356,114 +370,186 @@ details.card .card-note { padding: 0 var(--s3) var(--s3); }
 .head-model a { opacity: 0.66; padding: var(--s3) 0; transition: opacity var(--quick); }
 .head-model a:hover { opacity: 1; }
 
-/* ------------------------------------------------------------------ the page of the cars
-   An entrance: one photograph over the whole screen and an invitation. Then the cars, one after
-   the other down the page, each a small gallery of whole photographs (the car, its cabin, its
-   details) beside its emblem, figures and price. The roster of emblems stays at the top and
-   takes the visitor to each car. Everything arrives as it is scrolled to. */
+/* ------------------------------------------------------------------ the home: the choice of the car
+   A selection screen, as in a driving game held to the brand's sobriety (owner, 7 Dec 2026). One car at a time
+   on the charcoal: its picture whole, the backdrop of the rendering darkened to the page, the emblem of the car
+   written large and in perspective behind it (the mask of the backdrop lets the car stand in front of the
+   letters), then its figures with bars measured on the range, the price and the way in. The names of all the
+   cars stay in the header; the arrows, a swipe and the keys left and right move from one car to the next, which
+   drives in from the side as the other leaves. Under the screen, more photographs of that car. */
 @keyframes tile-in { from { opacity: 0; transform: translateY(34px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes fill { from { transform: scaleX(0); } }
 body[data-view="setup"] { background: var(--page); }
-/* the home: the carbon weave, faint, over the charcoal */
-body[data-view="home"] { background: linear-gradient(rgba(34, 34, 34, 0.78), rgba(34, 34, 34, 0.78)), var(--page) url(../img/brand/carbon-totem.svg) 0 0 / 48px 48px; }
+body[data-view="home"] { background: var(--page); }
 .home { position: relative; z-index: 1; }
 
-/* the home: the header holds the wordmark and the emblems of the cars in one row of glass, at the top */
-body[data-view="home"] .head { position: sticky; top: 0; height: 64px; background: rgba(34, 34, 34, 0.62); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+/* the header: the wordmark and the names of the cars, in one row of glass (two rows on phones) */
+body[data-view="home"] { --home-head: 64px; }
+body[data-view="home"] .head { position: sticky; top: 0; height: var(--home-head); background: rgba(34, 34, 34, 0.62); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
 body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: flex-end; }
-.roster { display: flex; justify-content: safe flex-end; gap: var(--s1); min-width: 0; overflow-x: auto; scrollbar-width: none; }
-/* phones: smaller emblems; the row slides, and fades at its edge to say so */
+.picks { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+/* the emblems are drawn to the same visual weight: the wide "Sport Prototipo" lower, the compact T12 taller */
+.picks a { --h: 26px; display: grid; place-items: center; height: 48px; padding: 0 var(--s3); opacity: 0.42; transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease-out); }
+.picks a[data-car="gt-super-sp"] { --h: 13px; }
+.picks a[data-car="t12"] { --h: 30px; }
+.picks img { display: block; width: auto; height: var(--h); max-width: none; }
+.picks a:hover { opacity: 0.75; }
+.picks a[aria-current="true"] { opacity: 1; transform: scale(1.08); }
 @media (max-width: 699px) {
-  .roster { justify-content: flex-start; -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); padding-right: var(--s5); }
-  .roster a { padding: 0 var(--s2); }
-  .roster img { height: 14px; max-width: 92px; }
-  body[data-view="home"] .head { gap: var(--s3); }
+  body[data-view="home"] { --home-head: 100px; }
+  body[data-view="home"] .head { flex-wrap: wrap; align-content: center; row-gap: 0; }
+  body[data-view="home"] .head-model { flex-basis: 100%; }
+  .picks { flex: 1; justify-content: space-between; gap: 0; margin-inline: calc(var(--s2) * -1); }
+  .picks a { --h: 16px; padding: 0 var(--s2); height: 44px; }
+  .picks a[data-car="gt-super-sp"] { --h: 9px; }
+  .picks a[data-car="t12"] { --h: 19px; }
 }
-.roster::-webkit-scrollbar { display: none; }
-/* the car in view: its emblem in full light and a touch larger; the others dimmed */
-.roster a { position: relative; flex: none; display: grid; place-items: center; height: 56px; padding: 0 var(--s3); opacity: 0.34; transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease-out); }
-.roster a:hover { opacity: 0.7; }
-.roster a[aria-current="true"] { opacity: 1; transform: scale(1.12); }
-.roster img { width: auto; height: 20px; max-width: 132px; object-fit: contain; }
 
-/* phones: the photographs run from edge to edge, the words keep the margin */
-/* each car: its photograph across the screen, as tall as the screen allows; the emblem, the figures, the
-   price and the way in lie over the dark foot of the picture, under the car (never over its nose or wheels) */
-.car { display: grid; padding-bottom: var(--s8); scroll-margin-top: 64px; }
-.car-hero { position: relative; }
-.car-stage { display: block; position: relative; width: 100%; aspect-ratio: var(--art); overflow: hidden; background: var(--surface); }
-.car-stage img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.car.is-in .car-stage img { animation: car-in 2200ms var(--ease-out) both; }
-@keyframes car-in { from { transform: scale(1.06); opacity: 0.2; } to { transform: none; opacity: 1; } }
-/* phones: the emblem and the way in over the foot of the upright photograph; the line, figures and price under it */
-.car-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(to top, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0)); pointer-events: none; }
-.car-over { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); padding: var(--s5) var(--gutter) var(--s5); }
-/* the emblem and the way in share the foot of the photograph: the button has a set width and the emblem stops
-   before it, so the two never meet at any width (owner, 26 Nov 2026) */
-.car-hero { --go-w: clamp(112px, 34vw, 168px); }
-.car-name, .car-go { position: absolute; z-index: 1; top: calc(100vw / var(--art) - var(--s6) - 44px); }
-.car-name { left: var(--gutter); right: calc(var(--gutter) + var(--go-w) + var(--s3)); display: flex; align-items: center; min-height: 44px; margin: 0; }
-@media (max-width: 699px) { .car-name .car-logo { max-width: 100%; } }
-.car-go { right: var(--gutter); width: var(--go-w); min-width: 0; padding-inline: var(--s2); }
-.car-specs, .car-price { grid-column: 1 / -1; }
-.car-over > * { opacity: 0; }
-.car.is-in .car-over > * { animation: rise 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 350ms); }
-.car-over > :nth-child(2) { --i: 1; }
-.car-over > :nth-child(3) { --i: 2; }
-.car-over > :nth-child(4) { --i: 3; }
-.car-over > :nth-child(5) { --i: 4; }
-.car-logo { display: block; width: auto; height: auto; max-width: min(56vw, 300px); max-height: 44px; }
-.car-logo[src$=".svg"] { height: 40px; }
-.car-line { color: var(--paper-soft); max-width: 40ch; line-height: 1.45; }
-.car-specs { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); }
-.car-specs div { display: flex; flex-direction: column-reverse; }
-.car-specs dd { font-size: var(--fs-xl); font-weight: var(--w-title); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.car-specs dt { margin-top: var(--s1); font-size: var(--fs-xs); letter-spacing: 0.06em; color: var(--paper-soft); }
-.car-price { display: grid; font-size: var(--fs-l); line-height: 1.25; font-variant-numeric: lining-nums tabular-nums; }
-.car-price span { font-size: var(--fs-xs); color: var(--paper-soft); }
-.car-go { min-height: 44px; }
-/* more of the car: on phones a row to swipe, the photographs whole */
-.car-pics { min-width: 0; }
-/* two by two, each pair the same height and every photograph whole */
-.pics-row { display: grid; gap: 4px; padding: 4px 4px 0; }
-.pics-pair { display: flex; justify-content: center; gap: 4px; }
-.pics-pair > .tile:only-child { flex: none; width: min(100%, calc(70svh * var(--ar))); }
-.tile { flex: var(--ar) 1 0%; min-width: 0; aspect-ratio: var(--ar); margin: 0; overflow: hidden; background: var(--surface); opacity: 0; }
-.car.is-in .tile { animation: tile-in 1100ms var(--ease-out) both; animation-delay: calc(var(--n) * 110ms + 500ms); }
-.tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 700px) {
-  /* under the header (64): the first car fills the screen to its foot */
-  .car-stage { aspect-ratio: var(--ar); max-height: calc(100svh - 64px); }
-  /* everything over the foot of the photograph, in one line */
-  .car-stage::after { height: 38%; background: linear-gradient(to top, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.36) 42%, rgba(0, 0, 0, 0) 100%); }
-  .car-over { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
-  .car-over { position: absolute; inset: auto 0 0; z-index: 1; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name go" "specs price"; align-items: end; gap: var(--s4) var(--s6); padding: 0 clamp(24px, 4vw, 64px) var(--s6); }
-  .car-name { grid-area: name; }
-  .car-go { grid-area: go; justify-self: end; }
-  .car-specs { grid-area: specs; }
-  .car-price { grid-area: price; justify-self: end; text-align: right; }
-  .car-price { white-space: nowrap; }
-  .car-name, .car-go { position: static; }
-  .car-name { right: auto; }
-  .car-go { width: auto; padding-inline: var(--s6); }
-  .car-specs, .car-price { grid-column: auto; }
-  .car-logo { max-height: 64px; max-width: 300px; }
-  .car-line { color: rgba(255, 255, 255, 0.84); max-width: 34ch; }
-  .car-specs { flex-wrap: nowrap; }
-  .car-specs dt, .car-price span { color: rgba(255, 255, 255, 0.78); }
-  .car-go { min-width: 190px; min-height: 52px; }
+/* the screen: the stage of the car, then its figures under it */
+.pick { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: calc(100svh - var(--home-head)); min-height: 560px; max-height: 1100px; overflow: hidden; }
+.pick-stage { grid-area: 1 / 1; position: relative; container-type: size; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* each car: its picture as large as the stage allows, the car whole (never wider than the stage) with room
+   above it for the emblem, the foot of the picture on the foot of the stage */
+.pick-car { --room: 0.42; position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.pick-car[data-state="on"], .pick-car[data-state="in"], .pick-car[data-state="out"] { visibility: visible; }
+.pick-car[data-state="on"] { pointer-events: auto; z-index: 1; }
+.pick-frame {
+  --fw: min(100cqh / (1 - var(--top) + var(--room)) * var(--ar), 94cqw / var(--cw));
+  position: absolute; width: var(--fw); aspect-ratio: var(--ar);
+  left: calc(50cqw - var(--cx) * var(--fw));
+  top: calc(100cqh - var(--fw) / var(--ar));
 }
-@media (min-width: 1280px) {
-  .car-over { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "name specs price go"; gap: var(--s4) var(--s7); }
-  .car-specs { justify-self: end; }
+/* the picture fades into the page at its sides and foot, beyond the car and its shadow */
+.pick-photo { display: block; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent), linear-gradient(to top, transparent, #000 11%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent), linear-gradient(to top, transparent, #000 11%); mask-composite: intersect; }
+/* over the backdrop only (the mask is clear where the car is, and rises above the picture by 0.6 of its height,
+   select_assets.py): the studio wall darkened to the page, and the emblem */
+.pick-back {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 160%;
+  background: linear-gradient(to bottom, transparent 36%, var(--page) 36%, var(--page) 58%, rgba(34, 34, 34, 0) 84%);
+  -webkit-mask: var(--mask-l) 0 0 / 100% 100% no-repeat; mask: var(--mask-l) 0 0 / 100% 100% no-repeat;
 }
-@media (min-width: 1000px) {
-  /* the photographs of the car side by side across the screen, each whole, all the same height */
-  /* a row of few photographs stays about 480 px tall, centred */
-  .pics-row { display: flex; gap: 6px; padding: 6px 6px 0; width: min(100%, calc(480px * var(--sum, 9) + 24px)); margin-inline: auto; }
-  .pics-pair { display: contents; }
-  .pics-pair > .tile:only-child { flex: var(--ar) 1 0%; width: auto; }
+/* the SP and the T12 are shown whole on their own background, nothing darkened or faded (owner, 8 Dec 2026: "togli
+   quell'effetto di ombra, usa lo sfondo del render ufficiale", "lo sfondo quello là vero"): the picture covers the
+   stage, unless covering it would cut the car, and keeps the room above the car, where the emblem stands */
+.pick-car.is-full .pick-frame {
+  --cover: max(100cqw, 100cqh * var(--ar));
+  --fit: min(98cqw / var(--cw), 100cqh * var(--ar) / (var(--bottom) - var(--top) + 0.12));
+  --fw: min(var(--cover), var(--fit));
+  --gap: calc(100cqw - var(--fw));
+  --fh: calc(var(--fw) / var(--ar));
+  left: clamp(min(var(--gap), var(--gap) / 2), 50cqw - var(--cx) * var(--fw), max(0px, var(--gap) / 2));
+  top: clamp(min(100cqh - var(--fh), (100cqh - var(--fh)) / 2), 100cqh - (var(--bottom) + 0.08) * var(--fh), max(0px, (100cqh - var(--fh)) / 2));
 }
-@media (prefers-reduced-motion: reduce) { .car.is-in .car-stage img, .car.is-in .car-over > *, .car.is-in .tile { animation: none; opacity: 1; } }
+.pick-car.is-full .pick-photo { -webkit-mask-image: none; mask-image: none; }
+.pick-car.is-full .pick-back { height: 100%; background: none; }
+/* the emblem: across most of the stage, turned away as if painted on a wall, standing on the roof: the car hides
+   only its foot, so it reads whole (owner, 7 Dec 2026: "i loghi sono troppo coperti") */
+.pick-word {
+  position: absolute; left: calc(var(--cx) * 100%); top: calc((0.6 + var(--top)) / 1.6 * 100%);
+  --lift: -92%; /* how far the emblem rises above the top of the car, in its own height (GT Super: raised a little,
+                   owner, 8 Dec 2026) */
+  width: min(70%, 88cqw); height: auto; opacity: 0.88;
+  transform: translate(-50%, var(--lift)) perspective(1600px) rotateY(-16deg) rotateX(8deg);
+  transform-origin: 50% 100%;
+}
+/* on the SP and the T12 the emblem faces the viewer, standing behind the car and leaning back a little, as if it
+   were set on the ground behind it (owner, 8 Dec 2026: "in prospettiva, visto da davanti") */
+.pick-car.is-full .pick-word { top: calc(var(--top) * 100%); transform: translate(-50%, var(--lift)) perspective(1400px) rotateX(14deg); }
+.pick-car[data-car="gt-super-sp"] .pick-word { --lift: -112%; width: min(62%, 80cqw); opacity: 0.94; }
+/* the GT Electric's emblem is low and long: raised clear of the roof, so the car covers only the tails of its script
+   (owner, 7 Dec 2026: "il logo della GT Electric è troppo compenetrato nella macchina") */
+.pick-car[data-car="gt-electric"] .pick-word { --lift: -122%; }
+.pick-car[data-car="t12"] .pick-word { --lift: -100%; width: min(30%, 44cqw); }
+
+/* the SP and the T12 change without travelling: the picture settles from a touch larger, the emblem rises into place */
+.pick-car.is-full[data-state="in"] .pick-frame { transform: scale(1.04); }
+.pick-car.is-full[data-state="out"] .pick-frame { transform: none; }
+.pick-car.is-full[data-state="in"] .pick-word { transform: translate(-50%, calc(var(--lift) + 18%)) perspective(1400px) rotateX(14deg); }
+.pick-car.is-full[data-state="out"] .pick-word { transform: translate(-50%, var(--lift)) perspective(1400px) rotateX(14deg); }
+
+/* the change of car: the car on stage leaves towards one side and fades, the next comes in from the other and
+   settles, its emblem swinging in from deeper; only transform and opacity move */
+.pick-frame, .pick-word { transition: transform 1000ms var(--ease-out), opacity 700ms var(--ease-out); }
+.pick-car[data-state="on"] .pick-word { transition-delay: 120ms; }
+.pick-car[data-state="in"] .pick-frame, .pick-car[data-state="in"] .pick-word { transition: none; }
+.pick-car[data-state="in"] .pick-frame { opacity: 0; transform: translateX(calc(var(--dir, 1) * 18%)) scale(0.94); }
+.pick-car[data-state="in"] .pick-word { opacity: 0; transform: translate(calc(-50% + var(--dir, 1) * 22%), var(--lift)) perspective(1600px) rotateY(calc(-16deg - var(--dir, 1) * 34deg)) rotateX(8deg) scale(0.8); }
+.pick-car[data-state="out"] .pick-frame { opacity: 0; transform: translateX(calc(var(--dir, 1) * -14%)) scale(0.96); transition-duration: 620ms, 480ms; transition-timing-function: var(--ease), var(--ease); }
+.pick-car[data-state="out"] .pick-word { opacity: 0; transform: translate(calc(-50% - var(--dir, 1) * 16%), var(--lift)) perspective(1600px) rotateY(calc(-16deg + var(--dir, 1) * 30deg)) rotateX(8deg); transition-duration: 620ms, 380ms; }
+
+/* the arrows: at the sides of the stage */
+.pick-arrow { grid-area: 1 / 1; align-self: center; z-index: 3; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--glass-line); background: rgba(34, 34, 34, 0.4); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background-color var(--quick), border-color var(--quick); }
+.pick-arrow:hover { background: var(--tint-strong); border-color: var(--paper-faint); }
+.pick-arrow.is-prev { justify-self: start; margin-left: var(--gutter); }
+.pick-arrow.is-next { justify-self: end; margin-right: var(--gutter); }
+
+/* the figures: the emblem, three figures (the bars measure power and torque on the range), the price and the way in */
+.pick-info { grid-area: 2 / 1; position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "name specs buy"; align-items: end; gap: var(--s5) var(--s8); padding: var(--s4) clamp(24px, 4vw, 64px) var(--s6); }
+.pick-info > * { animation: rise 800ms var(--ease-out) both; }
+.pick-info > :nth-child(2) { animation-delay: 80ms; }
+.pick-info > :nth-child(3) { animation-delay: 160ms; }
+.pick-name { grid-area: name; margin: 0; display: flex; align-items: center; min-height: 52px; }
+.pick-name img { display: block; width: auto; height: auto; max-width: min(300px, 70vw); max-height: 52px; }
+.pick-name img[src$=".svg"] { height: 44px; }
+.pick-specs { grid-area: specs; display: grid; grid-template-columns: repeat(3, max-content); gap: var(--s7); justify-content: center; margin: 0; }
+.pick-specs div { display: grid; grid-template-rows: auto auto auto; align-content: end; min-width: 132px; }
+.pick-specs dt { order: 2; margin-top: var(--s1); font-size: var(--fs-xs); letter-spacing: 0.06em; color: var(--paper-soft); }
+.pick-specs dd { order: 1; margin: 0; font-size: var(--fs-xl); font-weight: var(--w-title); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.pick-specs i { order: 3; display: block; height: 2px; margin-top: var(--s2); border-radius: var(--r-pill); background: linear-gradient(to right, var(--paper) calc(var(--fill) * 100%), var(--tint-strong) 0); transform-origin: left; animation: fill 1100ms var(--ease-out) 200ms both; }
+.pick-buy { grid-area: buy; display: flex; align-items: center; gap: var(--s6); }
+.pick-price { display: grid; font-size: var(--fs-l); line-height: 1.25; text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.pick-price span { font-size: var(--fs-xs); color: var(--paper-soft); }
+.pick-go { min-width: 190px; min-height: 52px; }
+@media (max-width: 1399px) {
+  .pick-info { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name buy" "specs specs"; gap: var(--s4) var(--s6); }
+  .pick-specs { justify-content: start; }
+}
+/* phones: the stage first, the arrows either side of the emblem under it, then the figures and the way in */
+@media (max-width: 699px) {
+  .pick { height: auto; min-height: 0; max-height: none; grid-template-rows: auto auto; align-content: start; }
+  .pick-stage { height: min(86vw, 50svh); }
+  .pick-back { -webkit-mask-image: var(--mask-s); mask-image: var(--mask-s); }
+  .pick-arrow { grid-area: 2 / 1; align-self: start; width: 48px; height: 48px; margin-top: var(--s2); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pick-info { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "specs" "buy"; gap: var(--s5); padding: var(--s2) var(--gutter) var(--s6); }
+  .pick-name { justify-content: center; min-height: 48px; padding-inline: 56px; }
+  .pick-name img { max-width: 100%; max-height: 40px; }
+  .pick-name img[src$=".svg"] { height: 36px; }
+  .pick-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+  .pick-specs div { min-width: 0; }
+  .pick-specs dd { font-size: var(--fs-m); }
+  .pick-specs dt { font-size: var(--fs-xs); letter-spacing: 0.02em; }
+  .pick-buy { justify-content: space-between; gap: var(--s4); }
+  .pick-price { text-align: left; }
+  .pick-go { min-width: 0; flex: 1; max-width: 220px; }
+}
+/* the photographs of the car under the screen (owner, 8 Dec 2026): side by side in rows as wide as the page, whole,
+   square corners, a line of 4 px (--s1) between them; each photograph takes the width its proportion gives it in the
+   row (flex-grow = its proportion), so the row is exactly full and its photographs exactly as tall as one another.
+   The rows are chosen in app.js (folioRows). The opening row draws in as it comes into view: its photographs settle
+   from a touch larger inside their frames, once, tied to the scroll (transform only; off with reduced motion) */
+.pick-more { position: relative; padding: var(--s8) var(--gutter) 0; }
+.folio { display: grid; gap: var(--s1); }
+.folio-row { display: flex; gap: var(--s1); }
+.folio-shot { flex: var(--ar) 1 0; min-width: 0; aspect-ratio: var(--ar); padding: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--surface); cursor: zoom-in; }
+.folio-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.folio-shot:focus-visible { outline-offset: -4px; }
+@keyframes folio-open { from { transform: scale(1.12); } to { transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .folio-row:first-child img { animation: folio-open linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+  }
+}
+@media (max-width: 699px) {
+  /* phones: the photographs from edge to edge */
+  .pick-more { padding: var(--s7) 0 0; }
+}
+/* reduced motion: the cars change in a short dissolve, nothing travels, the figures are written at once */
+@media (prefers-reduced-motion: reduce) {
+  .pick-frame, .pick-word { transition: opacity 300ms linear !important; }
+  .pick-car[data-state] .pick-frame { transform: none; }
+  .pick-car[data-state="in"] .pick-word, .pick-car[data-state="out"] .pick-word { transform: translate(-50%, var(--lift)) perspective(1600px) rotateY(-16deg) rotateX(8deg); }
+  .pick-info > *, .pick-specs i { animation: none; }
+}
 
 .home-foot { margin-top: var(--s8); padding: 0 var(--gutter) var(--s7); display: grid; justify-items: center; gap: var(--s6); text-align: center; }
 .resume summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s4); border-radius: var(--r-pill); cursor: pointer; list-style: none; color: var(--paper-soft); transition: color var(--quick), background-color var(--quick); }
@@ -484,6 +570,9 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
 .conf[data-tone="dark"] .stage-mid { background: var(--ink); }
 .conf[data-cam="C5"] .stage-mid { background: var(--studio-dark); }
 .stage-pic { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+/* the same size in every view and at every width (7 Dec 2026, see the wide screens below): renderings 110%, the SP 104% */
+.conf:not([data-photo-car]) .stage-pic { width: min(110cqw, 100cqh * 16 / 9); }
+.conf[data-photo-car] .stage-pic { width: min(104cqw, 100cqh * 16 / 9); }
 /* the studio of the renderings carried on to both sides, at the very height of the picture */
 .stage-pic::after { content: ""; position: absolute; bottom: calc(100% - 1px); height: 100vh; left: -100vw; right: -100vw; background: var(--wall); transition: opacity var(--slow) var(--ease); }
 .conf[data-tone="dark"] .stage-pic::after { opacity: 0; }
@@ -624,7 +713,11 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
   background: var(--glass-strong); border-radius: var(--r-xl) var(--r-xl) 0 0;
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
-.total { flex: 1; min-width: 0; display: grid; line-height: 1.2; border-radius: var(--r-m); }
+.total { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s2); align-items: baseline; line-height: 1.2; border-radius: var(--r-m); }
+/* the options on request share the line of the label, so the bar keeps its height when they come (7 Dec 2026) */
+.bar-label { grid-row: 1; grid-column: 1; }
+.bar-req { grid-row: 1; grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.total strong { grid-row: 2; grid-column: 1 / -1; }
 .bar-label, .bar-req { font-size: var(--fs-xs); color: var(--paper-soft); }
 .total strong { font-size: var(--fs-xl); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .bar .btn { padding: 0 var(--s5); }
@@ -634,7 +727,7 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
 .rail-in {
   display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: var(--s1) var(--s2);
   scroll-padding-inline: var(--s7); overscroll-behavior-x: contain;
-  --fade-l: 24px; --fade-r: 32px;
+  --fade-l: 44px; --fade-r: 56px; /* wide enough to read as "more this way", not as a cut word (7 Dec 2026) */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
 }
@@ -661,8 +754,11 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
 .opt-price, .g-price { font-size: var(--fs-m); font-weight: var(--w-title); }
 
 /* ------------------------------------------------------------------ the paint card: every shade, by family */
-.paint-family { margin-top: var(--s4); }
-.paint-family h4 { font-weight: var(--w-text); font-size: var(--fs-xs); color: var(--paper-soft); margin-bottom: var(--s2); }
+/* one section per colour; its name is a title, larger and heavier than the names of the paints under it,
+   closer to its own swatches than to the section above (owner, 7 Dec 2026) */
+.paint-family { margin-top: var(--s6); }
+.paint-family:first-of-type { margin-top: var(--s4); }
+.paint-family h4 { font-weight: var(--w-title); font-size: var(--fs-l); line-height: 1.2; color: var(--paper); margin-bottom: var(--s3); }
 .paint-family .chips { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--s4) var(--s2); }
 .paint-family .chip-sw { width: 100%; max-width: 56px; border-radius: 50%; }
 .paint-family .chip { justify-items: center; text-align: center; }
@@ -694,7 +790,7 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
   .head { height: 48px; }
   .head-logo img { height: 11px; }
   .step-title { font-size: var(--fs-l); }
-  .g-head button { min-height: 56px; padding: var(--s3); }
+  .g-head { min-height: 48px; padding: var(--s3) var(--s3) var(--s2); }
   .opt { padding: var(--s3); min-height: 56px; border-radius: var(--r-m); }
   .opt-name { font-size: var(--fs-s); }
   .opt-desc, .opt-why, .opt-data { font-size: var(--fs-xs); }
@@ -750,7 +846,7 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
   .stepper { flex: none; padding: 0; background: var(--tint); }
   .stepper button { height: 44px; }
   .view-name { flex: none; min-width: 9.5em; max-width: 16em; }
-  .stage-note { display: block; grid-row: 1; grid-column: 1; align-self: center; justify-self: end; max-width: 42ch; margin: 0 var(--s5) 0 calc(var(--s6) * 7); text-align: right; font-size: var(--fs-xs); line-height: 1.3; color: var(--paper-soft); transition: color var(--slow) var(--ease); }
+  .stage-note { display: block; grid-row: 1; grid-column: 1; align-self: center; justify-self: end; max-width: 42ch; height: calc(var(--fs-xs) * 1.3 * 2); overflow: hidden; margin: 0 var(--s5) 0 calc(var(--s6) * 7); text-align: right; font-size: var(--fs-xs); line-height: 1.3; color: var(--paper-soft); transition: color var(--slow) var(--ease); }
   .conf[data-tone="light"] .stage-note { color: var(--ink-soft); }
   /* full view: a round button with the full-screen icon, always at the end of the bar */
   .immerse { display: grid; place-items: center; flex: none; width: 48px; height: 48px; margin-left: auto; border-radius: 50%; color: var(--paper); background: var(--tint); border: 1px solid var(--glass-line); transition: background-color var(--quick), border-color var(--quick); }
@@ -1218,7 +1314,8 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
   .sx-lead, .sx-resume { animation: rise 900ms var(--ease-out) 700ms backwards; }
 }
 .sx-lead { color: rgba(255, 255, 255, 0.86); font-size: var(--fs-m); line-height: 1.5; max-width: 44ch; }
-.sx-resume { min-height: 44px; display: inline-flex; align-items: center; color: var(--paper); text-decoration: underline; text-underline-offset: 4px; font-size: var(--fs-s); }
+/* the configuration in progress is a way in of its own: a button, as visible as Begin (owner, 7 Dec 2026) */
+.sx-resume { min-height: 46px; margin-top: var(--s2); padding: 0 var(--s5); background: rgba(0, 0, 0, 0.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); text-shadow: none; }
 /* phones: the panes swiped side by side at the foot of the photograph */
 .sx-list { align-self: end; display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: var(--s2); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter) var(--s5); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
 .sx-list::-webkit-scrollbar { display: none; }
@@ -1262,11 +1359,18 @@ body[data-view="home"] .head-model { flex: 1; min-width: 0; justify-content: fle
   .sx-title { grid-row: 1 / span 2; }
   .sx-lead, .sx-resume { grid-column: 2; }
   /* the sentence stands over the three setups; the starting specification comes first, on its own */
-  .sx-list { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); overflow: visible; padding: 0 clamp(24px, 4vw, 64px) var(--s6); }
-  .sx-list > .sx-card { grid-row: 1; }
-  .sx-or { grid-row: 1; grid-column: 2 / -1; align-self: end; padding: 0 var(--s1); }
-  .sx-own { margin-right: var(--s4); }
+  /* four panes side by side only where each keeps about 290 px of width; below, two by two (owner, 7 Dec 2026:
+     at 1000-1300 px the four were too narrow to read) */
+  .sx-list { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); overflow: visible; padding: 0 clamp(24px, 4vw, 64px) var(--s6); }
   .sx-card { padding: var(--s4) var(--s5) var(--s4); }
+}
+@media (min-width: 1320px) {
+  .sx-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sx-list > .sx-card { grid-row: 1; }
+  .sx-own { margin-right: var(--s4); }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .sx-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .sx-head, .sx-card, .sx-bg img { animation: none; } }
 
@@ -1466,7 +1570,12 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
   /* the cabin: centered in the room left by the bar and the readout, a little larger, its edges melting into
      the dark on every side (it sat high, cut by a hard line, a black band under it) */
   .conf[data-cam="C6"] .stage-mid, .conf[data-cam="C7"] .stage-mid { place-items: center; overflow: hidden; }
-  .conf[data-cam="C6"] .stage-pic, .conf[data-cam="C7"] .stage-pic { width: min(108cqw, 100cqh * 16 / 9); }
+  /* one size for every view, outside and in (7 Dec 2026): the car larger, and no jump of the picture when the
+     cabin is opened. Renderings: 110%, centered in the room between the head and the readout; the widest view
+     (the side, C2: the car from 10% to 90% of the picture) keeps 5% of the picture on each side, so the bodywork
+     is never cut. The SP's photographs: 104% (its rear view reaches 95% of the picture), from the top as before. */
+  .conf:not([data-photo-car]) .stage-mid { place-items: center; }
+  .conf[data-photo-car] .stage-mid { place-items: start center; }
   .conf[data-cam="C6"] .plate, .conf[data-cam="C7"] .plate {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 90%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 90%, transparent);
@@ -1488,7 +1597,7 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
    gives way (the rail above says the step) */
 @media (max-width: 420px) { .bar .total strong { font-size: var(--fs-m); } }
 @media (max-width: 360px) { .bar .total strong { font-size: var(--fs-s); } .bar-step { display: none; } }
-.bar .total { overflow: hidden; }
+.bar .total { overflow: hidden; padding-inline-start: 3px; margin-inline-start: -3px; } /* the T of Fraunces reaches past its box: not cut */
 
 /* ------------------------------------------------------------------ 27 Nov 2026
    The colors of a chosen option open at once under it: its families, then the colors; the line above them
@@ -1643,6 +1752,9 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
    instead of widening the swatch over its neighbours */
 .chip { grid-template-columns: minmax(0, 1fr); }
 .chip-name { overflow-wrap: anywhere; }
+/* the names of the colors are Italian ("Acquamarina", "Mantovana", "Catalunya"): where one is wider than its swatch it
+   is hyphenated as in print, Acqua-marina, never cut at any letter (7 Dec 2026) */
+.chip-name[lang="it"] { hyphens: auto; -webkit-hyphens: auto; }
 
 /* ------------------------------------------------------------------ 30 Nov 2026: the cars of the home, whole
    On large screens the photograph is shown whole at every size (it was cut to fill the screen, so on some
@@ -1748,3 +1860,13 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
 @keyframes ox-press { 0% { transform: scale(0.985); } 100% { transform: none; } }
 @keyframes ox-unfold { 0% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-8px); } 100% { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } }
 @keyframes ox-chip { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------------ 8 Dec 2026: the photograph beside a list stays put
+   Choosing an option made the line "Added" appear above the list; the page then scrolled to keep the chosen option
+   under the pointer and the photograph beside it moved (Travel 47 px, the gear knob more). The line keeps its
+   place, empty, in a group whose alternatives cost. The photograph stands at the top of its group instead of
+   following the list down the screen, and no longer grows and shrinks while the page scrolls (Switchgear). */
+.at-gmeta.is-priced:has(.at-gsum b:empty) { display: flex; visibility: hidden; }
+.at-gmeta.is-priced .at-gsum:has(b:empty) { display: inline; }
+@media (min-width: 1000px) { .ox-fig { position: static; } }
+@supports (animation-timeline: view()) { .ox-fig-pic img { animation: none; } }
