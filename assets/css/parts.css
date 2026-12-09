@@ -7409,3 +7409,755 @@ html{scrollbar-gutter:stable}
   .mo .p-gt-electric .li33.in .li33__w .ln>span{animation:li44-on 1.4s ease-out .55s both}
   .mo .p-gt-electric .li33.in .li33__w .ln+.ln>span{animation-delay:.85s}
 }
+
+/* 7 Dec 2026 (owner): GT Super SP, the key. Only the key on the palm (portrait, 2:3) beside the words and the film */
+.ky45 .ky27__t{justify-content:center}
+@media (min-width:1280px){.ky45{grid-template-columns:minmax(0,5.2fr) minmax(0,3.4fr) minmax(0,4.4fr)}}
+@media (min-width:900px) and (max-width:1279px){.ky45{grid-template-columns:minmax(0,4.4fr) minmax(0,4.2fr) minmax(0,3.4fr)!important}}
+@media (max-width:899px){.ky45 .ky27__a{aspect-ratio:4 / 5}.ky45 .ky27__t{padding-bottom:32px}}
+
+/* ==== 7 Dec 2026 (owner): the last round on the home (home32.opening45, motto45, house45) ====
+   1. "Sipario Totem". A black cover over the photograph with the Totem wordmark cut out of it, as wide as the screen:
+   the photograph is seen through the letters. Then the cover grows in height until the letters are as tall as the
+   screen (--sy, set by site.js from the screen) and fades: the whole photograph, the car whole, about 1.7 s after the
+   start. By time, never by scroll; transform and opacity only. Without motion, or where a mask cannot be cut out,
+   the cover is not there and the photograph shows at once. The wordmark of the first visit is not shown on the home:
+   the curtain is that moment */
+.op45__c{display:none}
+/* 7 Dec 2026, evening: the wordmark of the first visit shows on the home again (owner) */
+@media (prefers-reduced-motion:no-preference){
+  @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+    .mo .op45 .op45__c{display:block;position:absolute;inset:0;z-index:3;pointer-events:none;background:#000;transform-origin:50% 50%;
+      -webkit-mask-image:url(../img/brand/totem-wordmark.svg),linear-gradient(#000,#000);mask-image:url(../img/brand/totem-wordmark.svg),linear-gradient(#000,#000);
+      -webkit-mask-size:92vw auto,100% 100%;mask-size:92vw auto,100% 100%;
+      -webkit-mask-position:50% 50%,0 0;mask-position:50% 50%,0 0;
+      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+      -webkit-mask-composite:xor;mask-composite:exclude}
+    .mo .op45.is-go .op45__c{transform:scaleY(var(--sy,24));opacity:0;transition:transform 1.15s cubic-bezier(.7,0,.2,1) .45s,opacity .5s ease 1.2s}
+    .mo .op45 .op44__m{opacity:1;filter:none;transform:scale(1.05)}
+    .mo .op45.is-go .op44__m{opacity:1;filter:none;transform:none;transition:transform 3s cubic-bezier(.16,.84,.24,1) .45s}
+    .mo .op45.is-go .op44__logo img{transition:clip-path 1.1s cubic-bezier(.65,0,.2,1) 1.45s}
+    .mo .op45.is-go .op44__h .ln>span{transition:transform .9s var(--ease) 1.6s}
+    .mo .op45.is-go .op44__h .ln:nth-child(2)>span{transition-delay:1.7s}
+    .mo .op45.is-go .op44__b>*{transition:opacity .6s ease 1.95s,transform .7s var(--settle) 1.95s}
+  }
+}
+.op45 .op44__b{align-self:end}
+
+/* 2. The motto. The photograph whole and still at every moment; the motto across it on a diagonal, the car between
+   its two lines. Each line is uncovered from its own side on arrival, once (only the words move) */
+.mt45{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#000;color:#fff}
+.mt45__m{position:absolute;inset:0}
+.mt45__m>.bg{position:absolute;inset:0}
+.mt45::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.5),rgba(0,0,0,.14) 28%,transparent 44%,transparent 60%,rgba(0,0,0,.55))}
+.mt45__t{position:absolute;inset:0;z-index:2;margin:0;display:flex;flex-direction:column;justify-content:space-between;
+  padding:clamp(44px,10svh,112px) var(--er) clamp(44px,10svh,112px) var(--edge);font-style:italic;font-weight:300;font-size:clamp(1.9rem,3.6vw,4.3rem);line-height:1.08;pointer-events:none}
+.mt45__l{display:block}
+.mt45__l--b{align-self:flex-end;text-align:right}
+.mt45__l>span{display:inline-block}
+@media (max-width:799px){.mt45__t{font-size:clamp(1.8rem,8.4vw,2.5rem);padding:clamp(40px,9svh,72px) var(--pad) max(clamp(40px,9svh,72px),calc(var(--foot,0px) + 24px))}}
+@media (prefers-reduced-motion:no-preference){
+  .mo .mt45 .mt45__l>span{clip-path:inset(-10% 100% -25% -5%);transform:translateX(-.35em)}
+  .mo .mt45 .mt45__l--b>span{clip-path:inset(-10% -5% -25% 100%);transform:translateX(.35em)}
+  .mo .mt45.in .mt45__l>span{clip-path:inset(-10% -5% -25% -5%);transform:none;transition:clip-path 1.1s cubic-bezier(.65,0,.2,1) .15s,transform 1.1s var(--settle) .15s}
+  .mo .mt45.in .mt45__l--b>span{transition-delay:.45s}
+}
+
+/* 3. The house: a page of a magazine on black. Twelve columns: the statement on seven, the copper GT Super tall on the
+   last four and out to the edge of the screen, the two chapters in two narrow columns under the statement; then the
+   cabin on four columns and the atelier in italic with the way in to a commission. Near: a text and what belongs to
+   it; far: one block from the next (about 1 : 2) */
+.h45{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:start;background:#000;color:#fff;
+  padding:clamp(72px,14svh,160px) 0 clamp(72px,14svh,160px) var(--edge)}
+.h45__s{grid-column:1 / 8;grid-row:1;margin:0;font-size:clamp(1.5rem,3vw,3.3rem);line-height:1.18;font-weight:300;font-variation-settings:"opsz" 144}
+.h45__f{margin:0;overflow:hidden;aspect-ratio:var(--ar)}
+.h45__f img{display:block;width:100%;height:100%;object-fit:cover}
+.h45__f--a{grid-column:9 / 13;grid-row:1 / 3}
+.h45__w{grid-column:1 / 8;grid-row:2;align-self:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:inherit;margin-top:clamp(28px,5svh,56px)}
+.h45__w p{margin:0;max-width:36ch;font-size:1rem;line-height:1.6;color:var(--fg-2)}
+.h45__f--b{grid-column:1 / 5;grid-row:3;margin-top:clamp(56px,10svh,112px)}
+.h45__e{grid-column:6 / 12;grid-row:3;align-self:center;margin-top:clamp(56px,10svh,112px)}
+.h45__i{margin:0 0 clamp(20px,3svh,32px);max-width:24em;font-style:italic;font-weight:300;font-size:clamp(1.35rem,2vw,2.1rem);line-height:1.28}
+@media (max-width:799px){
+  .h45{grid-template-columns:minmax(0,1fr);padding:clamp(56px,10svh,88px) var(--pad)}
+  .h45>*{grid-column:1!important;grid-row:auto!important}
+  .h45__f--a{margin:28px calc(var(--pad) * -1) 0}
+  .h45__w{grid-template-columns:minmax(0,1fr);row-gap:1em;margin-top:28px}
+  .h45__f--b{width:72%;justify-self:end;margin-top:56px}
+  .h45__e{margin-top:28px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .h45 :is(.h45__s,.h45__w,.h45__e){opacity:0;transform:translateY(10px);transition:opacity .4s ease .05s,transform .6s var(--settle) .05s}
+  .mo .h45 .h45__w{transition-delay:.15s}
+  .mo .h45.in :is(.h45__s,.h45__w,.h45__e){opacity:1;transform:none}
+}
+
+/* ==== 7 Dec 2026 (owner): GT Super SP, the chapters of close photographs open with their own title (model21.chap45):
+   the title large on the left, its line on the right, on black; close to the photographs it introduces, far from
+   what comes before */
+.ch45{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:end;background:#000;color:#fff;
+  padding:clamp(88px,16svh,176px) var(--er) clamp(28px,5svh,56px) var(--edge)}
+.ch45__h{grid-column:1 / 8;margin:0}
+.ch45__l{grid-column:8 / 13;margin:0;max-width:34em}
+@media (max-width:799px){.ch45{grid-template-columns:minmax(0,1fr);row-gap:16px;padding:clamp(64px,11svh,96px) var(--pad) 28px}.ch45>*{grid-column:1}}
+
+/* ==== 7 Dec 2026 (owner): GT Super, Gloria in one screen (model21.heart_gloria, gl45 over gl32). Left: the top of the
+   engine, the line about its portholes laid over the foot of the photograph. Right: the name and the words, and under
+   them the engine and its two curves on white. Before: three parts, about two and a half screens */
+.gl45 .gl32__p{position:relative}
+.gl45__cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:clamp(56px,12svh,112px) clamp(20px,2.4vw,40px) clamp(20px,3svh,32px);
+  background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.45) 55%,transparent);font-style:italic;font-size:clamp(1rem,1.25vw,1.25rem);line-height:1.35;color:#fff}
+.gl45 .gl32__e{width:min(60%,260px);justify-self:center}
+@media (min-width:900px){
+  .gl45{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:max(640px,100svh)}
+  .gl45 .gl32__p{height:auto!important;min-height:100%}
+  .gl45__r{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+  .gl45 .gl32__w{align-self:center;padding:calc(var(--hd) + 16px) calc(var(--er) + 48px) 28px clamp(32px,4vw,72px)}
+  .gl45 .gl32__a{font-size:clamp(2.6rem,4.6vw,5.4rem)}
+  .gl45 .gl32__k{font-size:clamp(1.5rem,2.2vw,2.6rem)}
+  .gl45 .gl32__w .w__b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,2.4vw,40px)}
+  .gl45 .gl32__w .w__b p{margin:0}
+  .gl45 .gl32__b{grid-template-columns:minmax(0,3fr) minmax(0,8fr)!important;gap:clamp(20px,2.4vw,40px)!important;
+    padding:clamp(20px,3.2svh,40px) calc(var(--er) + 48px) clamp(20px,3.2svh,40px) clamp(32px,4vw,72px)!important}
+  .gl45 .gl32__e{width:auto;justify-self:stretch}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .gl45 .gl45__cap{opacity:0;transform:translateY(12px);transition:opacity .5s ease 1s,transform .7s var(--settle) 1s}
+  .mo .gl45.in .gl45__cap{opacity:1;transform:none}
+}
+
+/* ==== 7 Dec 2026 (owner): the Atelier, its first sections. The opening: the carbon wall and the title alone, very
+   large (the one bold choice of the page). The craft (at45 over at40): title and a tall bodyshell on the left, the
+   words on the right, the first of them larger; one way in */
+@media (min-width:800px){.op38--atl .op38__h{font-size:clamp(3rem,10.5vw,12rem);line-height:.86}}
+.at45 .at45__f{margin:clamp(28px,5svh,56px) 0 0;overflow:hidden}
+.at45 .at45__f img{display:block;width:100%;height:100%;object-fit:cover}
+.at45 .at45__s{margin:0 0 clamp(20px,3svh,32px);font-size:clamp(1.3rem,1.9vw,2rem);line-height:1.25;font-weight:300;color:var(--fg)}
+.at45 .btns{margin-top:clamp(20px,3svh,32px)}
+@media (min-width:900px){.at45{align-items:start}.at45 .at40__b{position:sticky;top:calc(var(--hd) + 32px)}}
+@media (prefers-reduced-motion:no-preference){
+  .mo .at45.in .at40__b>:nth-child(4){transition-delay:1.05s}.mo .at45.in .at40__b>:nth-child(5){transition-delay:1.2s}
+}
+
+/* ==== 7 Dec 2026 (owner: "the arrows are banal; one control, coherent, distinctive, easy to use"). One control on the
+   whole site, for the strips (st36__b) and the gallery of the commissions (ar): no box and no chevron in a square; a
+   fine line with its point, like the long stroke that closes the Totem wordmark. It is short at rest and runs out to
+   its full length under the pointer or the keyboard; the one for "previous" is the same, mirrored. Target 64 by 48 px
+   (at least 44 px, WCAG 2.5.8 and the platform guidelines); disabled: faint */
+.st36__b,.ar{width:64px!important;height:48px!important;padding:0!important;border:0!important;background:none!important;color:var(--fg,#fff);cursor:pointer;transition:opacity .3s!important}
+:is(.st36__b,.ar) i{position:absolute!important;left:8px!important;right:8px!important;top:50%!important;width:auto!important;height:1px!important;border:0!important;background:none!important;transform:none!important}
+:is(.st36__b,.ar) i::before{content:"";position:absolute;inset:0;background:currentColor;transform:scaleX(.6);transform-origin:0 50%;transition:transform .4s var(--settle)}
+:is(.st36__b,.ar) i::after{content:"";position:absolute;right:0;top:50%;width:9px;height:9px;margin-top:-5px;border-top:1px solid currentColor;border-right:1px solid currentColor;rotate:45deg;translate:-19px 0;transition:translate .4s var(--settle)}
+:is(.st36__b,.ar):is(:hover,:focus-visible):not(:disabled,[disabled]) i::before{transform:scaleX(1)}
+:is(.st36__b,.ar):is(:hover,:focus-visible):not(:disabled,[disabled]) i::after{translate:0 0}
+:is(.st36__b,.ar):focus-visible{outline:1px solid currentColor;outline-offset:2px}
+:is(.st36__b,.ar):is(:disabled,[disabled]){opacity:.3!important;cursor:default}
+.st36__b,.ar{position:relative}
+.ex22__nav .ar{position:relative}
+@media (prefers-reduced-motion:reduce){:is(.st36__b,.ar) i::before,:is(.st36__b,.ar) i::after{transition:none}}
+.st36__b--p,.ar--p{scale:-1 1}
+.st36__nav{gap:4px}
+
+/* ==== 7 Dec 2026 (clean-context review) ====
+   T12, "Soon, more to see": the words take their colour from the band (--ff, white on the dark studio of the new
+   render; before: #111 on #3f4245, about 1.9 : 1; WCAG 1.4.3 asks 4.5 : 1) */
+.fz34,.fz34 .fz34__h,.fz34 .fz34__b p,.fz34 .fz34__l a{color:var(--ff,#111)}
+.fz34 .fz34__l a:focus-visible{outline-color:var(--ff,#111)}
+/* Gloria: the line about the portholes under the photograph, not over it (brand rule: a caption sits below) */
+.gl45 .gl32__p{display:flex;flex-direction:column}
+.gl45 .gl32__p>:not(.gl45__cap){flex:1 1 auto;min-height:0}
+.gl45__cap{position:static;background:none;padding:12px var(--pad) 0;color:inherit}
+@media (min-width:900px){.gl45__cap{padding:12px clamp(20px,2.4vw,40px) clamp(16px,2.4svh,24px)}}
+.gl45__cap{position:relative;z-index:1;background-color:inherit;color:#fff}
+/* Gloria, the two curves: the figures on their axes were about 6 px tall on a 1440 px screen (chart 189 px wide).
+   The engine beside them takes less room and the figures are drawn larger: about 11 px (criterion: no text under 11 px) */
+@media (min-width:900px){
+  .gl45 .gl32__b{grid-template-columns:minmax(0,2fr) minmax(0,9fr)!important}
+  .gl45 .gc__grid{max-width:none;width:100%}
+  .gl45 .gl32__b .gc__l{font-size:26px}
+}
+/* phones: the opening statement of the house and of the Atelier keeps its larger size (it fell back to the size of
+   the running text, so the hierarchy was lost); same values as on wide screens */
+@media (max-width:899px){
+  /* same weight as the general phone rule (main p … 16px!important), which these two statements are exceptions to */
+  main p.h45__s:not(.oo9h__w):not(.an__fig):not(.ft27__motto):not(.gl31__k):not(.it31):not(.h32b__s){font-size:clamp(1.5rem,3vw,3.3rem)!important;line-height:1.18!important}
+  main p.at45__s:not(.oo9h__w):not(.an__fig):not(.ft27__motto):not(.gl31__k):not(.it31):not(.h32b__s){font-size:clamp(1.3rem,1.9vw,2rem)!important;line-height:1.25!important}
+}
+/* Atelier, the craft: title and words on the left, the bodyshell tall on the right (before: photograph left and words
+   right, the same scheme as "First, on paper" right after it; two sections in a row never share a scheme) */
+@media (min-width:900px){
+  .at45 .at40__h{display:contents}
+  .at45 .at40__h .t1{grid-column:1 / span 6;grid-row:1}
+  .at45 .at40__b{grid-column:1 / span 6;grid-row:2;position:static;margin-top:clamp(28px,5svh,56px)}
+  .at45 .at45__f{grid-column:8 / -1;grid-row:1 / span 2;margin:0;align-self:start}
+}
+
+/* ==== 7 Dec 2026, evening (owner: "the y of Totem Indy is cut: this must happen at no size") ====
+   The line of a title is clipped so that it can rise from below; the clip was only .08em under the line, less than
+   the tail of an italic y, g or j (Fraunces descends about .26em) and nothing at the sides, where italics lean out.
+   Now the clip leaves room on every side, and the hidden line starts further down so that it still cannot be seen */
+.ln{padding:.06em .16em .3em;margin:-.06em -.16em -.3em}
+.mo .rise .ln>span{transform:translateY(150%)}
+.mo .wh34__i[data-rv] .wh34__n .ln>span{transform:translateY(150%)}
+.mo .op39 .op39__h .ln>span,.mo .op40 .op40__h .ln>span,.mo .op41 .op41__h .ln>span,.mo .op42 .op42__h .ln>span,.mo .op43 .op43__h .ln>span,.mo .op44 .op44__h .ln>span{transform:translateY(150%)}
+.mo .gl40 .gl40__t .ln>span{transform:translateY(150%)}
+/* In the hands, On the road (owner: quicker, with more snap): about half the time, the words close behind the wheel */
+.mo .wh34__i[data-rv].on .wh34__m img{transition:opacity .6s ease,transform .85s var(--settle)}
+.mo .wh34__i[data-rv].on .wh34__n .ln>span{transition:transform .65s var(--ease) .12s}
+.mo .wh34__i[data-rv].on .wh34__w p{transition:opacity .45s ease .32s,transform .6s var(--settle) .32s}
+
+/* ==== 7 Dec 2026, evening (owner): the home.
+   The four models: emblem, line and way in at the foot of every photograph (home32.H44C), the emblems larger */
+.h44c__w .au7__mk .mk{--mkw:clamp(13rem,20vw,24rem)}
+@media (orientation:portrait),(max-width:799px){.h44c__w .au7__mk .mk{--mkw:min(64vw,18rem)}}
+/* T12: the profile render, in a lower frame, so the chassis reads smaller than the cars above it */
+@media (orientation:landscape) and (min-width:800px){.h44c--t12 .h44c__f{min-height:max(440px,min(74svh,46vw))}}
+@media (orientation:portrait),(max-width:799px){
+  .h44c--t12.h44c--mb .h44c__f{justify-content:flex-start}
+  .h44c--t12 .h44c__m{order:0;margin-top:0;margin-bottom:-22vw}
+  .h44c--t12 .h44c__w{order:2}
+  .h44c--t12 .h44c__m>.bg img{-webkit-mask-image:linear-gradient(to top,transparent,#000 18%);mask-image:linear-gradient(to top,transparent,#000 18%)}
+  .h44c--t12 .h44c__f::after{display:none}
+}
+/* Recognised: that the prizes can be slid is said before the photograph, not under it: the marks of the two plates and
+   the two arrows stand beside the title (under it on phones), in view as soon as the chapter is (before: under a
+   photograph 72svh tall, below the fold on most screens) */
+.h38r__s{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.h38r__s>.h38r__h{grid-column:1;grid-row:1}
+.h38r__s>.h38r__nav{grid-column:2;grid-row:1;padding:0 var(--er) clamp(16px,3svh,28px) 0;gap:clamp(12px,2vw,28px)}
+.h38r__s>.h38r__v{grid-column:1 / -1;grid-row:2}
+@media (max-width:799px){
+  .h38r__s{grid-template-columns:minmax(0,1fr)}
+  .h38r__s>.h38r__nav{grid-column:1;grid-row:2;padding:0 var(--pad) 12px;justify-content:space-between}
+  .h38r__s>.h38r__v{grid-row:3}
+}
+
+/* ==== 7 Dec 2026, evening (owner): Gloria on one white screen (model21.heart_gloria, gl46).
+   Twelve columns: the name and the words on five; the engine on three; the portholes tall on the last four, out to
+   the edge, their line under them; the two curves wide under the words and the engine, their figures legible
+   (criterion: no text under 11 px). Phones: name, words, engine, curves on white, then the portholes as the ground
+   of their own line */
+.gl46{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);row-gap:clamp(24px,4svh,48px);align-items:start;
+  padding:calc(var(--hd) + clamp(24px,4svh,48px)) 0 clamp(40px,7svh,80px) var(--edge)}
+.gl46__w{grid-column:1 / span 5;grid-row:1}
+.gl46__h{margin:0 0 clamp(16px,3svh,28px);font-weight:400;text-transform:uppercase;font-size:clamp(2.6rem,5vw,5.6rem);line-height:.95;color:#111}
+.gl46__k{display:block;margin-top:.12em;font-style:italic;font-weight:300;text-transform:none;font-size:.46em;line-height:1.1}
+.gl46__x p{margin:0 0 1rem;max-width:34em;color:#111}
+.gl46__x p+p{color:#474747}
+.gl46__e{grid-column:6 / span 3;grid-row:1;margin:0;align-self:center}
+.gl46__e img{display:block;width:100%;height:auto}
+.gl46__c{grid-column:1 / span 8;grid-row:2}
+.gl46__c .gc__l{font-size:17px}
+.gl46__p{grid-column:9 / -1;grid-row:1 / span 2;margin:0;align-self:stretch;display:flex;flex-direction:column;background:none!important}
+.gl46__p img{display:block;width:100%;flex:1 1 0;min-height:0;height:0;object-fit:cover}
+.gl46__cap{padding:12px var(--er) 0 0;font-style:italic;font-size:clamp(1rem,1.15vw,1.2rem);line-height:1.35;color:#111}
+@media (min-width:900px){.gl46{min-height:max(640px,100svh);grid-template-rows:auto minmax(0,1fr)}.gl46__c{align-self:end}}
+@media (max-width:899px){
+  .gl46{grid-template-columns:minmax(0,1fr);padding:clamp(56px,10svh,88px) 0 0}
+  .gl46>*{grid-column:1;grid-row:auto}
+  .gl46__w,.gl46__c{padding:0 var(--pad)}
+  .gl46__e{width:min(70vw,360px);justify-self:center}
+  .gl46__c .gc__l{font-size:19px}
+  .gl46__p{position:relative;display:block;min-height:min(120vw,78svh);overflow:hidden}
+  .gl46__p img{position:absolute;inset:0;width:100%;height:100%}
+  .gl46__cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(72px,18svh,140px) var(--pad) 28px;color:#fff;font-size:1.25rem;line-height:1.3;
+    background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.45) 55%,transparent)}
+}
+@media (max-width:519px){.gl46__c .gc__grid{grid-template-columns:1fr;gap:28px}.gl46__c .gc__l{font-size:17px}}
+@media (prefers-reduced-motion:no-preference){
+  .mo .gl46 :is(.gl46__k,.gl46__x,.gl46__e,.gl46__p){opacity:0;transform:translateY(12px)}
+  .mo .gl46.in :is(.gl46__k,.gl46__x,.gl46__e,.gl46__p){opacity:1;transform:none;transition:opacity .6s ease .25s,transform .8s var(--settle) .25s}
+  .mo .gl46.in .gl46__e{transition-delay:.4s}.mo .gl46.in .gl46__p{transition-delay:.5s}
+}
+
+/* ==== 7 Dec 2026, evening (owner): Personalisation.
+   A photograph that can be enlarged (data-zm, site.js): the pointer says so; the dialog shows it whole on black */
+[data-zm]{cursor:zoom-in}
+[data-zm]:focus-visible{outline:1px solid #fff;outline-offset:3px}
+.zm46{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(16px,3vw,48px);border:0;background:rgba(0,0,0,.94);cursor:zoom-out}
+.zm46[open]{display:grid;place-items:center}
+.zm46::backdrop{background:#000}
+.zm46 img{display:block;max-width:100%;max-height:calc(100dvh - 2 * clamp(16px,3vw,48px));width:auto;height:auto;object-fit:contain}
+.zm46__x{position:absolute;top:clamp(12px,2vw,24px);right:clamp(12px,2vw,24px)}
+/* Seats: three seats, one photograph each, of one size, with room between them (before: five photographs in columns
+   of unequal width, a strip to slide on phones). Under each, its name and what sets it apart. Phones: one under the other */
+.se46__l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(32px,5vw,96px);margin:0;padding:0 var(--er) 0 var(--edge);list-style:none;align-items:start}
+.se46__m{margin:0 0 clamp(20px,3svh,32px);aspect-ratio:4 / 5;overflow:hidden;background:#111}
+.se46__m img{display:block;width:100%;height:100%;object-fit:cover}
+.se46 .se46__t{max-width:28em;font-size:1rem}
+.mo .se46 .se46__k{opacity:0;transform:translateY(18px)}
+.mo .se46.in .se46__k{opacity:1;transform:none;transition:opacity .7s ease calc(.2s + var(--i) * .14s),transform .9s var(--settle) calc(.2s + var(--i) * .14s)}
+@media (max-width:799px){
+  .se46__l{grid-template-columns:minmax(0,1fr);row-gap:56px;padding:0 var(--pad)}
+  .se46 .se40__n{font-size:2.4rem}
+}
+/* Galvanic jewellery: the photographs under the tray show as soon as the chapter is reached, one after the other and
+   unhurried (before: only when their own block was a fifth in view, well after the title) */
+.mo #galvanic.in .gv29 figure,.mo .gv29[data-rv].on figure{opacity:1;transform:none;transition:opacity 1.2s ease calc(.5s + var(--i) * .3s),transform 1.5s var(--settle) calc(.5s + var(--i) * .3s)}
+/* The gate, the knob: four tall plates across the page, each cut on its knob; the one pointed at opens wider */
+.gt46{position:relative;isolation:isolate;background:#0b0b0b url(../img/brand/carbon-totem.svg) 0 0 / 44px 44px;padding:clamp(72px,12svh,150px) 0 clamp(56px,9svh,110px)}
+.gt46::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.4))}
+.gt46__w{padding:0 var(--er) 0 var(--edge);margin-bottom:clamp(32px,6svh,72px);max-width:calc(46rem + var(--edge))}
+.gt46__k{display:flex;gap:4px;margin:0;padding:0;list-style:none;height:min(78svh,820px)}
+.gt46__k li{flex:1 1 0;min-width:0;transition:flex-grow .7s var(--settle)}
+.gt46__m{position:relative;margin:0;height:100%;overflow:hidden}
+.gt46__m img{display:block;width:100%;height:100%;object-fit:cover}
+.gt46__c{position:absolute;left:0;right:0;bottom:0;padding:clamp(48px,10svh,96px) clamp(14px,1.6vw,28px) clamp(14px,2svh,24px);font-style:italic;font-size:clamp(1.1rem,1.5vw,1.6rem);color:#fff;
+  background:linear-gradient(to top,rgba(0,0,0,.7),transparent)}
+@media (hover:hover) and (min-width:800px){.gt46__k li:is(:hover,:focus-within){flex-grow:2.2}}
+@media (max-width:799px){
+  .gt46{padding:64px 0 48px}
+  .gt46__w{padding:0 var(--pad)}
+  .gt46__k{display:grid;grid-template-columns:1fr 1fr;height:auto}
+  .gt46__m{aspect-ratio:3 / 4;height:auto}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .gt46 .gt46__k li{opacity:0;transform:translateY(24px)}
+  .mo .gt46.in .gt46__k li{opacity:1;transform:none;transition:opacity .8s ease calc(.3s + var(--i) * .12s),transform 1s var(--settle) calc(.3s + var(--i) * .12s),flex-grow .7s var(--settle)}
+}
+@media (prefers-reduced-motion:reduce){.gt46__k li{transition:none}}
+.gt46__w h2{margin:0 0 clamp(16px,3svh,28px)}
+
+/* ==== 7 Dec 2026, evening (owner): T12, Discover Tiziano. Each render as large as the screen, whole; its words in
+   a band at its foot, clear of the chassis; a touch enlarges the render ==== */
+.tz46h{background:#000;padding:clamp(72px,12svh,150px) var(--er) clamp(24px,4svh,48px) var(--edge)}
+.tz46h .tz34__h{margin:0}
+.tz46{background:#000}
+.tz46+.tz46{margin-top:4px}
+.tz46 .tz46__f{min-height:max(560px,100svh);justify-content:flex-end}
+.tz46 .tz46__f::after{background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.42) 22%,transparent 42%)}
+.tz46__w{position:relative;z-index:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:end;padding:clamp(26px,5svh,52px) var(--er) clamp(26px,5svh,52px) var(--edge);pointer-events:none}
+.tz46__n{grid-column:1 / span 6;margin:0;font-weight:400;text-transform:uppercase;font-size:clamp(1.8rem,3.4vw,3.8rem);line-height:.98;color:#fff}
+.tz46__w p{grid-column:8 / -1;margin:0;max-width:30em;font-size:clamp(1rem,1.15vw,1.2rem);color:rgba(255,255,255,.9)}
+.tz46--r .tz46__n{grid-column:7 / -1;grid-row:1;text-align:right}
+.tz46--r .tz46__w p{grid-column:1 / span 5;grid-row:1}
+@media (orientation:portrait),(max-width:799px){
+  .tz46 .tz46__f{min-height:min(140vw,100svh)}
+  .tz46__w{grid-template-columns:minmax(0,1fr);row-gap:10px;padding:20px var(--pad)}
+  .tz46__w>*{grid-column:1!important;grid-row:auto!important;text-align:left!important}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .tz46 .tz46__w p{opacity:0;transform:translateY(10px)}
+  .mo .tz46.in .tz46__w p{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .8s var(--settle) .35s}
+  .mo .tz46 .tz46__n .ln>span{transform:translateY(150%)}
+  .mo .tz46.in .tz46__n .ln>span{transform:none;transition:transform .8s var(--ease) .15s}
+}
+
+/* ==== 7 Dec 2026, evening (owner): Our Automobili. The emblem, the line, the figures and the way in at the foot of
+   each photograph, large: the emblem and its line on the left, the figures across the middle, the button on the right ==== */
+.lu44 .lu29__mk .mk{--mkw:clamp(13rem,21vw,25rem)!important}
+.lu44 .lu29__f b{font-size:clamp(2rem,3.1vw,3.6rem)}
+.lu44 .lu29__f span{font-size:clamp(.8125rem,.9vw,1rem)}
+.lu44 .lu29__f{gap:clamp(24px,4vw,72px)}
+.lu44 .lu29__l{font-size:clamp(1rem,1.2vw,1.3rem)}
+.lu44--b .lu29__w{padding-bottom:clamp(26px,5svh,56px)}
+.lu44--b .lu29__h::after{background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.44) 24%,transparent 46%)}
+@media (min-width:1200px){.lu44 .lu29__w{grid-template-columns:minmax(13rem,25rem) minmax(0,1fr) auto!important}}
+@media (max-width:799px){
+  .lu44 .lu29__mk .mk{--mkw:min(64vw,19rem)!important}
+  .lu44 .lu29__f b{font-size:2rem}
+}
+@media (min-width:1200px){.lu44 .lu29__f{flex-wrap:nowrap;gap:clamp(20px,2.6vw,48px)}.lu44 .lu29__f b{font-size:clamp(2rem,2.7vw,3.4rem)}.lu44 .lu29__mk .mk{--mkw:clamp(13rem,19vw,24rem)!important}.lu44 .lu29__w{grid-template-columns:minmax(13rem,23rem) minmax(0,1fr) auto!important}}
+
+/* ==== 7 Dec 2026, evening (owner): Commissions. The title, its line and the way in on the opening photograph, on the
+   first screen; the film beside a photograph that stands behind the words; the registry in two columns, each car
+   with its own photographs under its cover ==== */
+.cm47h{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#000}
+.cm47h__m,.cm47h__m .bg{position:absolute;inset:0}
+.cm47h::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.4) 26%,transparent 50%)}
+.cm47h__w{position:absolute;z-index:2;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(24px,4vw,72px);align-items:end;padding:0 var(--er) clamp(28px,6svh,64px) var(--edge)}
+.cm47h__w .t1{margin:0;color:#fff}
+.cm47h__b .lead{margin:0;font-style:italic;color:#fff}
+.cm47h__b .btns{margin-top:clamp(16px,2.6svh,26px)}
+.cm47f{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;height:min(100svh,62vw);min-height:480px;overflow:hidden;background:#000}
+.cm47f__p,.cm47f__p .bg{position:absolute;inset:0}
+.cm47f::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.42) 34%,rgba(0,0,0,.12) 62%)}
+.cm47f__w{position:relative;z-index:2;grid-column:1;align-self:end;padding:0 clamp(24px,4vw,72px) clamp(28px,6svh,64px) var(--edge)}
+.cm47f__w .t1{margin:0;font-size:clamp(2.4rem,4.8vw,5.2rem);color:#fff}
+.cm47f__w p{max-width:32em;margin:.8rem 0 clamp(20px,4svh,40px);color:#fff}
+.cm47f__f{position:relative;z-index:2;grid-column:2;height:100%;aspect-ratio:9 / 16;overflow:hidden}
+.cm47f__f .bg{position:absolute;inset:0}
+.cm47f .cm16__chips{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:clamp(10px,2vw,40px);max-width:52rem;padding:0;margin:0}
+.cm47f .chip--mk{padding:0 .2rem;justify-content:center;min-height:44px}
+.cm47f .chip--mk .mk{--mkw:clamp(4.6rem,9vw,8rem);max-width:100%}
+.cm47f .chip--mk .mk img{max-width:100%;height:auto}
+.cm47{background:var(--ink);padding:clamp(48px,9svh,120px) var(--er) clamp(48px,9svh,120px) var(--edge)}
+.cm47 .cm47__l{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,72px);row-gap:clamp(48px,9svh,112px);align-items:start;margin:0;padding:0;list-style:none}
+.cm47 .cm47__c{margin:0;min-width:0}
+.cm47 .cm47__c:nth-child(even){margin-top:clamp(40px,9svh,120px)}
+.cm47__b{display:block;width:100%;padding:0;border:0;background:none;overflow:hidden;cursor:zoom-in}
+.cm47__b img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--settle),opacity .3s}
+.cm47__m{aspect-ratio:var(--ar)}
+.cm47__b:is(:hover,:focus-visible) img{transform:scale(1.025)}
+.cm47__b:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+.cm47__t{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:clamp(12px,1.8svh,20px) 0 clamp(10px,1.6svh,16px)}
+.cm47__n{margin:0;font-weight:400;font-style:italic;font-size:clamp(1.6rem,2.4vw,2.6rem);line-height:1.05}
+.cm47__d{margin:0;color:var(--fg-2);font-size:clamp(.9375rem,1vw,1.05rem);text-align:right}
+.cm47__s{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.cm47 .cm47__s li{flex:var(--ar) 1 0;aspect-ratio:var(--ar);min-width:0;margin:0}
+.cm47 .cm47__s:has(li:only-child){max-width:25%}
+.cm47 .cm47__s:has(li:nth-child(2):last-child){max-width:50%}
+.cm47 .cm47__s:has(li:nth-child(3):last-child){max-width:75%}
+.lb47 .lb22__p,.lb47 .lb22__n{display:block}
+.lb47--one .lb22__p,.lb47--one .lb22__n{display:none}
+.lb47 img{max-height:calc(100svh - 150px)}
+.lb47 .lb22__a{left:var(--pad);right:var(--pad);max-width:none;text-align:center}
+@media (max-width:899px),(orientation:portrait){
+  .cm47h__w{grid-template-columns:minmax(0,1fr);row-gap:14px;padding:0 var(--pad) 28px}
+  .cm47h__b .btns .btn{width:100%}
+  .cm47f{display:block;height:auto;min-height:0}
+  .cm47f::after{content:none}
+  .cm47f__w{position:relative;min-height:min(120vw,78svh);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--hd) + 16px) var(--pad) 24px;overflow:hidden}
+  .cm47f__p{inset:0 0 auto 0;height:min(120vw,78svh)}
+  .cm47f__p::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.44) 40%,rgba(0,0,0,.1) 70%)}
+  .cm47f__f{width:100%;height:auto;aspect-ratio:4 / 5}
+  .cm47f .cm16__chips{gap:10px 16px}
+  .cm47{padding:40px var(--pad) 56px}
+  .cm47 .cm47__l{grid-template-columns:minmax(0,1fr);row-gap:44px}
+  .cm47 .cm47__c:nth-child(even){margin-top:0}
+  .lb47 .ar{top:auto;bottom:56px;transform:none}
+  .lb47 img{max-height:calc(100svh - 190px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .cm47h .cm47h__b{opacity:0;transform:translateY(12px)}
+  .mo .cm47h.in .cm47h__b{opacity:1;transform:none;transition:opacity .9s ease .45s,transform 1.1s var(--settle) .45s}
+}
+.cm47__m{width:min(100%,calc(84svh * var(--ar)))}
+.cm47 .cm47__c:has(.cm47__m){display:grid;grid-template-columns:minmax(0,1fr)}
+/* wide screens: the cars stand low in the opening photograph, so the words stand in its sky, under the header */
+@media (min-width:900px) and (orientation:landscape){
+  .cm47h__w{bottom:auto;top:calc(var(--hd) + clamp(12px,3svh,40px));padding-bottom:0;align-items:start}
+  .cm47h__b{padding-top:.6rem}
+  .cm47h::after{background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.3) 26%,transparent 46%)}
+}
+
+/* ==== 7 Dec 2026, evening (owner): Newsroom and its releases. The title clear on the opening photograph; the words of
+   a release in two columns across the page instead of one narrow column with empty sides; its photographs larger,
+   and a touch enlarges them ==== */
+@media (min-width:900px) and (orientation:landscape){.nw37h{height:min(100svh,62vw)}}
+.nw37h::after{background:linear-gradient(to bottom,rgba(0,0,0,.78),rgba(0,0,0,.5) 24%,rgba(0,0,0,.14) 44%,transparent 56%)}
+.na40p--full figure{width:min(100%,calc(100svh * var(--ar)))}
+.na40g{max-width:none;padding-left:var(--edge);padding-right:var(--er)}
+@media (min-width:1100px){
+  .na40__x{display:block;columns:2;column-gap:clamp(40px,5vw,96px);max-width:none;padding-left:var(--edge);padding-right:var(--er);font-size:clamp(1.0625rem,1.25vw,1.3rem)}
+  .na40__x>*{grid-column:auto}
+  .na40__x>.na40__s{position:static;column-span:all;margin:0 0 clamp(18px,3svh,32px);padding:0;max-width:22em}
+  .na40__x>p{margin:0 0 1.1em;break-inside:avoid-column}
+  .na40__x>ul{break-inside:avoid-column}
+  .na40p--pair{max-width:none;padding-left:var(--edge);padding-right:var(--er);margin:0}
+  .na40p--pair figure:first-child{grid-column:1/8}
+  .na40p--pair figure:last-child{grid-column:8/13}
+  .na40__w{max-width:none;padding-left:var(--edge);padding-right:var(--er)}
+}
+
+/* T12, Discover Tiziano, second pass: the words stand in a band of their own under each render, never on it; the
+   render fills the rest of the screen */
+.tz46 .tz46__f{display:flex;flex-direction:column;height:max(560px,100svh);min-height:0;background:#000}
+.tz46 .tz46__f::after{content:none}
+.tz46 .tz46__m{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:var(--bgc,#000);cursor:zoom-in}
+.tz46 .tz46__m .bg{position:absolute;inset:0}
+.tz46 .tz46__w{flex:none;background:#000;pointer-events:auto;padding-top:clamp(20px,3.4svh,36px);padding-bottom:clamp(22px,4svh,44px)}
+@media (orientation:portrait),(max-width:799px){
+  .tz46 .tz46__f{height:auto}
+  .tz46 .tz46__m{flex:none;aspect-ratio:var(--arm)}
+}
+
+/* 7 Dec 2026, evening, after the clean review: the title of Discover Tiziano white on its black ground; the registry
+   of Commissions as wide as the page; the names of the knobs under their photographs, not over them */
+.tz46h .tz34__h{color:#fff}
+.cm47{padding-left:var(--pad);padding-right:var(--pad)}
+.cm47 .cm47__l{column-gap:clamp(20px,2.4vw,44px)}
+.cm47 .cm47__c:nth-child(even){margin-top:clamp(32px,6svh,72px)}
+.gt46__m{display:flex;flex-direction:column;overflow:visible}
+.gt46__m img{flex:1 1 0;min-height:0;height:auto}
+.gt46__c{position:static;flex:none;padding:clamp(10px,1.4svh,16px) clamp(14px,1.6vw,28px) 0;background:none}
+@media (max-width:799px){.gt46__m{aspect-ratio:auto}.gt46__m img{flex:none;aspect-ratio:3 / 4}.gt46__c{padding-bottom:14px}}
+.cm47 .cm47__l{padding:0!important;max-width:none!important}
+
+/* ==== 8 Dec 2026 (owner: "the opening is too slow", "the menu button from the start"). The home opening in about
+   1.2 s instead of 1.9 s after the wordmark of the first visit (which also hands over earlier, site.js); on the first
+   screen of the home the header shows its menu button, not its wordmark, which the photograph already carries ==== */
+@media (prefers-reduced-motion:no-preference){
+  .mo .op44.is-go .op44__m{transition:opacity .5s ease,transform 1.4s cubic-bezier(.16,.84,.24,1),filter .9s ease}
+  .mo .op44.is-go .op44__logo img{transition:clip-path .7s cubic-bezier(.65,0,.2,1) .12s}
+  .mo .op44.is-go .op44__h .ln>span{transition:transform .7s var(--ease) .35s}
+  .mo .op44.is-go .op44__h .ln:nth-child(2)>span{transition-delay:.43s}
+  .mo .op44.is-go .op44__b>*{transition:opacity .5s ease .6s,transform .6s var(--settle) .6s}
+  .mo .op44.is-go .op44__b>*+*{transition-delay:.68s}
+}
+.hd-home0 .hd__brand{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+.hd__brand{transition:opacity .4s ease}
+.hd-home0 .p-index :is(.sp,.ix){opacity:0;visibility:hidden}
+
+/* ==== 8 Dec 2026 (owner: "a larger font for the subtitle", on Our Automobili and on the cars of the home): the line
+   under each emblem at the size of the lead of the openings, the same on both pages; the figures in lining tabular
+   numerals so that they keep their width while they count ==== */
+.lu44 .lu29__l,.h44c__w .au7__l{font-size:clamp(1.2rem,1.55vw,1.65rem);line-height:1.3;max-width:22em;color:#fff}
+@media (max-width:799px){.lu44 .lu29__l,.h44c__w .au7__l{font-size:1.125rem!important}}
+.lu29__f b{font-variant-numeric:lining-nums tabular-nums}
+
+/* ==== 8 Dec 2026 (owner): the atelier of the home on five photographs of the work, one after another. Each fades in
+   over the last in 1.6 s and settles from 106 % to its size while it shows; the shade keeps the words legible ==== */
+.mb48__s{background:#000}
+.mb48__i{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+.mb48__i.is-on{opacity:1}
+.mb48__i .bg{position:absolute;inset:0}
+.mb48 .mb__f::after{z-index:1}
+@media (prefers-reduced-motion:no-preference){
+  .mo .mb48__i img{transform:scale(1.06);transition:transform 0s linear 1.6s}
+  .mo .mb48.in .mb48__i.is-on img{transform:none;transition:transform 6.8s cubic-bezier(.2,.6,.3,1)}
+}
+.mb48 .mb__f::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.72),rgba(0,0,0,.5) 75%)!important}
+
+/* ---- 9 Dec 2026 · the motto is uncovered more slowly (owner: "slower, stylish, elegant"): each line opens from its own side
+   in 2.6s on a long ease-out while it clears from a soft blur-free fade; the second line waits for the first to be half open ---- */
+@media (prefers-reduced-motion:no-preference){
+  .mo .mt45 .mt45__l>span{opacity:0}
+  .mo .mt45.in .mt45__l>span{opacity:1;transition:clip-path 2.6s cubic-bezier(.22,.7,.12,1) .35s,transform 2.9s cubic-bezier(.16,.8,.2,1) .35s,opacity 1.6s ease .35s}
+  .mo .mt45.in .mt45__l--b>span{transition-delay:1.35s}
+}
+
+/* ---- 9 Dec 2026 · the house in one screen, pictures edge to edge (home32.house49). P4 hierarchy of space: no empty black
+   between the pictures; criterion: section height ≤ 1 screen on landscape screens (was 1.68), pictures touch the edges ---- */
+.h49{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(300px,1fr);height:max(100svh,700px);background:#000;color:#fff;overflow:hidden}
+.h49__m{position:relative;overflow:hidden}
+.h49__m>.bg{position:absolute;inset:0}
+.h49__a{position:relative;display:flex;align-items:flex-end;min-height:0}
+.h49__a>.h49__m{position:absolute;inset:0}
+.h49__a::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.78),rgba(0,0,0,.5) 34%,transparent 58%),linear-gradient(to top,rgba(0,0,0,.5),transparent 40%)}
+.h49 .h49__s{position:relative;z-index:1;margin:0;padding:0 var(--pad) clamp(24px,5svh,48px);max-width:calc(21em + var(--pad));font-size:clamp(1.35rem,2.15vw,2.5rem)!important;line-height:1.2!important}
+.h49__b{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);align-items:center;column-gap:clamp(24px,4vw,64px);min-height:0;padding-right:var(--pad)}
+.h49__c{align-self:stretch}
+.h49 .h49__w{display:block;margin:0;grid-column:auto;grid-row:auto}
+.h49 .h49__w p{max-width:38ch}
+.h49 .h49__w p+p{margin-top:1em}
+.h49__e .h45__i{font-size:clamp(1.2rem,1.6vw,1.75rem);margin-bottom:clamp(16px,2.5svh,24px)}
+@media (orientation:portrait),(max-width:799px){
+  .h49{display:block;height:auto}
+  .h49__a{display:block}
+  .h49__a>.h49__m{position:relative;inset:auto;aspect-ratio:5 / 4}
+  .h49__a::after{display:none}
+  .h49 .h49__s{max-width:none;padding:clamp(28px,5svh,40px) var(--pad) 0}
+  .h49__b{display:flex;flex-direction:column;align-items:stretch;padding:0}
+  .h49 .h49__w{order:1;padding:20px var(--pad) clamp(28px,5svh,40px)}
+  .h49__c{order:2;aspect-ratio:5 / 4}
+  .h49__e{order:3;padding:clamp(28px,5svh,40px) var(--pad) clamp(40px,7svh,64px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .h49 .h49__m .bg{opacity:0;transform:scale(1.05)}
+  .mo .h49.in .h49__m .bg{opacity:1;transform:none;transition:opacity 1.2s ease,transform 2.2s var(--settle)}
+  .mo .h49.in .h49__c .bg{transition-delay:.25s}
+  .mo .h49 :is(.h49__s,.h49__w,.h49__e){opacity:0;transform:translateY(12px)}
+  .mo .h49.in :is(.h49__s,.h49__w,.h49__e){opacity:1;transform:none;transition:opacity .9s ease .35s,transform 1.1s var(--settle) .35s}
+  .mo .h49.in .h49__w{transition-delay:.55s}
+  .mo .h49.in .h49__e{transition-delay:.7s}
+}
+
+/* ---- 9 Dec 2026 · the models of the home as one stage held on the screen (home32.automobili, site.js data-md49).
+   P6 movement tied to a gesture: the car changes with the scroll; criterion: each car fills exactly one screen at
+   every size, the page rests on a car. Without .is-live (no script, reduced motion) nothing here applies. ---- */
+.md49.is-live{position:relative;height:calc(var(--n,4) * 100svh)}
+.md49.is-live .md49__st{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
+.p-index .md49.is-live .h44c{position:absolute;inset:0;margin:0!important;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
+.p-index .md49.is-live .h44c.is-on{opacity:1;visibility:visible;z-index:1;transition:opacity 1s ease,visibility 0s}
+.md49.is-live .h44c__f{height:100%;min-height:0!important}
+.md49.is-live .h44c__m{opacity:1!important}
+.md49.is-live .h44c__m>.bg{transform:scale(1.07);transition:transform 0s linear .8s}
+.md49.is-live .h44c.is-on .h44c__m>.bg{transform:none;transition:transform 2.6s var(--settle)}
+@media (orientation:portrait),(max-width:799px){
+  .md49.is-live .h44c--t12 .h44c__f{justify-content:center!important}
+}
+
+/* ---- 9 Dec 2026 · the Atelier as a run of plates as large as the screen, the words on them (model23.atelier, pa49).
+   P4: no black bands between or beside the pictures (criterion: every plate 100 % of the width and one screen high);
+   P6: one movement tied to the scroll (each plate held while the next comes up over it), pictures arrive by light. ---- */
+.pa49{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000;color:#fff;display:flex;align-items:flex-end}
+.pa49__p{position:absolute;inset:0;display:flex;gap:4px}
+.pa49__m{position:relative;flex:1 1 0;min-width:0;overflow:hidden}
+.pa49__m>.bg{position:absolute;inset:0}
+.pa49::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.5) 26%,transparent 56%)}
+.pa49__w{position:relative;z-index:1;width:min(100%,calc(34em + 2 * var(--pad)));padding:0 var(--pad) max(clamp(36px,8svh,80px),calc(var(--foot,0px) + 24px))}
+.pa49__w>*{margin:0}
+.pa49__w>p{margin-top:clamp(12px,2svh,20px);font-size:clamp(1.05rem,1.25vw,1.3rem);line-height:1.5;max-width:34em;color:#fff}
+.pa49__w>.btns{margin-top:clamp(18px,3svh,28px)}
+.pa49--r{justify-content:flex-end}
+@media (orientation:landscape) and (min-width:800px){
+  .pa49{position:sticky;top:0}
+  .pa49--one.pa49--l::after{background:linear-gradient(to right,rgba(0,0,0,.7),rgba(0,0,0,.35) 34%,transparent 60%),linear-gradient(to top,rgba(0,0,0,.6),transparent 46%)}
+  .pa49--one.pa49--r::after{background:linear-gradient(to left,rgba(0,0,0,.7),rgba(0,0,0,.35) 34%,transparent 60%),linear-gradient(to top,rgba(0,0,0,.6),transparent 46%)}
+}
+@media (orientation:portrait),(max-width:799px){
+  .pa49--two{height:auto;display:block}
+  .pa49--two .pa49__p{position:relative;inset:auto;display:block}
+  .pa49--two .pa49__m{height:86svh;min-height:480px}
+  .pa49--two .pa49__m+.pa49__m{margin-top:4px;height:70svh}
+  .pa49--two::after{display:none}
+  .pa49--two .pa49__m:first-child::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.5) 30%,transparent 60%)}
+  .pa49--two .pa49__w{position:absolute;left:0;top:0;height:86svh;min-height:480px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(28px,6svh,48px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .pa49 .pa49__m .bg{opacity:0;transform:scale(1.06)}
+  .mo .pa49.in .pa49__m .bg{opacity:1;transform:none;transition:opacity 1.1s ease,transform 2.4s var(--settle)}
+  .mo .pa49.in .pa49__m+.pa49__m .bg{transition-delay:.22s}
+  .mo .pa49 .pa49__w>:is(p,.btns){opacity:0;transform:translateY(12px)}
+  .mo .pa49.in .pa49__w>:is(p,.btns){opacity:1;transform:none;transition:opacity .8s ease .55s,transform 1s var(--settle) .55s}
+  .mo .pa49.in .pa49__w>.btns{transition-delay:.7s}
+}
+main>.pa49{z-index:auto!important}
+
+/* ---- 9 Dec 2026 · the model pages (owner: "the pictures appear soberly, yet the site is alive"). One way for every
+   photograph of the plates, by light and settling from a little closer (the cut from below of the twenty-first round
+   was the last "window" left, against the note of 7 Dec); the second picture of a pair follows the first; the renders
+   of the T12 arrive the same way before their words. Scelta di gusto within P6 (one movement, tied to arriving). ---- */
+@media (prefers-reduced-motion:no-preference){
+  .mo .pl21 .pl21__c{clip-path:none!important}
+  @media (min-width:800px){
+    .mo .pl21 .pl21__c>:is(.bg,picture,img,video){opacity:0;transform:scale(1.05)}
+    .mo .pl21.in .pl21__c>:is(.bg,picture,img,video){opacity:1;transform:none;transition:opacity 1.1s ease,transform 2.3s var(--settle)}
+    .mo .pl21.in .pl21__c+.pl21__c>:is(.bg,picture,img,video){transition-delay:.2s}
+  }
+  .mo .tz46 .tz46__m{opacity:0;transform:scale(1.035)}
+  .mo .tz46.in .tz46__m{opacity:1;transform:none;transition:opacity 1.1s ease,transform 2.3s var(--settle)}
+}
+/* 9 Dec 2026 · the models stage on upright screens: a 4:5 photograph cut to the height of a phone lost the nose or the
+   tail of the car (brand rule: the body is never cut). The photograph keeps its proportions, the words stand under it
+   and the pair is centred on the screen, as the T12 already did. Criterion: the safe box of each car whole at 390×844. */
+@media (orientation:portrait),(max-width:799px){
+  .md49.is-live .h44c:not(.h44c--t12) .h44c__f{justify-content:center!important;background:#000}
+  .md49.is-live .h44c:not(.h44c--t12) .h44c__m{position:relative;inset:auto;order:0;flex:0 1 125vw;min-height:0;width:100%}
+  .md49.is-live .h44c:not(.h44c--t12) .h44c__w{order:1;flex:none}
+  .md49.is-live .h44c:not(.h44c--t12) .h44c__f::after{display:none}
+}
+/* 9 Dec 2026, after the independent review: on upright screens the finished car alone keeps the proportions of its
+   photograph (cut to the height of a phone it lost tail and nose); the T12 of the models stage on black like the
+   other three; the company section takes the height its words need (the second paragraph touched the foot at 1440×810). */
+@media (orientation:portrait),(max-width:799px){
+  .pa49--bare{height:auto;min-height:0;aspect-ratio:3 / 2}
+  .pa49--bare::after{display:none}
+  .md49.is-live .h44c--t12 .h44c__f{background:#000}
+}
+@media (orientation:landscape) and (min-width:800px){
+  .h49{grid-template-rows:minmax(0,1fr) auto}
+  .h49__b{min-height:max(300px,34svh);padding-block:clamp(20px,3.2svh,36px)}
+  .h49__c{margin-block:calc(-1 * clamp(20px,3.2svh,36px))}
+}
+.gc30__w .lead+.lead{margin-top:1em}
+@media (max-width:799px){.p-index [data-pin49] [data-sync-i]:last-child{margin-right:28px}}
+
+/* ---- 9 Dec 2026, evening · the models stage (owner: slower, elegant, not only a dissolve; the words a little at a
+   time). The next car is uncovered over the one before (from the foot going down, from the top going up) while the
+   two photographs travel in opposite ways; then emblem, line and way in. P6: one movement tied to the scroll. ---- */
+.p-index .md49.is-live .h44c{opacity:1;visibility:hidden;clip-path:inset(100% 0 0 0);transition:none}
+.p-index .md49.is-live.is-up .h44c{clip-path:inset(0 0 100% 0)}
+.p-index .md49.is-live .h44c.was-on{visibility:visible;clip-path:inset(0);z-index:1}
+.p-index .md49.is-live .h44c.is-on{visibility:visible;clip-path:inset(0);z-index:2;transition:clip-path 1.25s cubic-bezier(.76,0,.24,1)}
+.md49.is-live .h44c__m{overflow:hidden}
+.md49.is-live .h44c__m>.bg{transform:translateY(9%) scale(1.05);transition:none}
+.md49.is-live.is-up .h44c__m>.bg{transform:translateY(-9%) scale(1.05)}
+.md49.is-live .h44c.is-on .h44c__m>.bg{transform:none;transition:transform 1.9s cubic-bezier(.22,.7,.2,1)}
+.md49.is-live .h44c.was-on .h44c__m>.bg{transform:translateY(-5%);transition:transform 1.25s cubic-bezier(.76,0,.24,1)}
+.md49.is-live.is-up .h44c.was-on .h44c__m>.bg{transform:translateY(5%)}
+@media (prefers-reduced-motion:no-preference){
+  .mo .md49.is-live .h44c.in .au7__mk .mk{transition:clip-path 1s var(--settle) .6s}
+  .mo .md49.is-live .h44c.in :is(.au7__l,.au7__go){transition:opacity .7s ease .95s,transform .8s var(--settle) .95s}
+  .mo .md49.is-live .h44c.in .au7__go{transition-delay:1.12s}
+}
+/* The render of the T12 is framed tight (the chassis reaches the sides of the picture): on screens less wide than
+   16:9 a picture cut to fill lost the nose and the tail. There it is shown whole, from the top, and the ground of the
+   frame carries on the studio backdrop (the colours of the first and last rows of the render). Home stage and Models.
+   Criterion: the whole width of the render inside the frame at 1366×768, 1440×810, 1536×864, 1578×980, 1180×820. */
+@media (orientation:landscape) and (min-width:800px) and (max-aspect-ratio:16/9){
+  .lu29--t12.lu44 .lu29__h,.md49 .h44c--t12 .h44c__f{background:linear-gradient(#14181c,#14181c 8%,#a5a7a8 92%,#a5a7a8)!important}
+  .lu29--t12.lu44 .lu29__h>.bg,.md49 .h44c--t12 .h44c__m>.bg{background:none!important}
+  .lu29--t12.lu44 .lu29__h>.bg img,.md49 .h44c--t12 .h44c__m>.bg img{object-fit:contain!important;object-position:50% 0!important;-webkit-mask-image:linear-gradient(to bottom,#000 88%,transparent);mask-image:linear-gradient(to bottom,#000 88%,transparent)}
+}
+/* 9 Dec 2026, evening · Every Totem has a name: each photograph leads to its car among the commissions */
+.h38n__a{display:block;width:100%;height:100%;overflow:hidden}
+.h38n__a img{transition:transform 1.2s var(--settle)}
+@media (hover:hover){.h38n__f.is-on .h38n__a:hover img{transform:scale(1.035)}}
+.h38n__a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+
+/* ---- 9 Dec 2026, evening · Models page: each scene arrives by light and settles slowly, its words one after the
+   other once the scene is on the screen (in2). Scelta di gusto within P6 (one movement on arriving, nothing loops). ---- */
+@keyframes lu49{from{transform:scale(1.06)}to{transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .mo .lu44 .lu29__h>.bg{opacity:0}
+  .mo .lu44.in .lu29__h>.bg{opacity:1;transition:opacity 1.3s ease;animation:lu49 7s cubic-bezier(.2,.6,.2,1) both}
+  .mo .lu44.lu29 .lu29__w>*{opacity:0;transform:translateY(18px);transition:none}
+  .mo .lu44.lu29 .lu29__w>.lu29__f{opacity:1;transform:none}
+  .mo .lu44.lu29 .lu29__f li{opacity:0;transform:translateY(14px)}
+  .mo .lu44.lu29.in2 .lu29__w>*{opacity:1;transform:none;transition:opacity .8s ease,transform 1s var(--settle)}
+  .mo .lu44.lu29.in2 .lu29__w>.lu29__l{transition-delay:.18s}
+  .mo .lu44.lu29.in2 .lu29__f li{opacity:1;transform:none;transition:opacity .7s ease,transform .9s var(--settle);transition-delay:.36s}
+  .mo .lu44.lu29.in2 .lu29__f li:nth-child(2){transition-delay:.48s}
+  .mo .lu44.lu29.in2 .lu29__f li:nth-child(3){transition-delay:.6s}
+  .mo .lu44.lu29.in2 .lu29__w>.lu29__go{transition-delay:.78s}
+}
+/* Built to commission: the film darker under its words (owner, 9 Dec 2026) */
+#commission .bg--v video{filter:brightness(.6)}
+
+/* ---- 9 Dec 2026, evening · Atelier: the craft as a page of a magazine on black (ck49), the steps of the work as a
+   row carried sideways by the scroll (jr49). P3 (two neighbouring sections never share a layout), P6. ---- */
+.ck49{background:#000;color:#fff;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:end;padding:clamp(72px,14svh,160px) var(--pad) clamp(64px,12svh,140px)}
+.ck49__w{grid-column:1 / span 5;align-self:center}
+.ck49__w>*{margin:0}
+.ck49__w>p{margin-top:clamp(14px,2.2svh,22px);max-width:34em;color:rgba(255,255,255,.82)}
+.ck49__w>.ck49__s{margin-top:clamp(20px,3.5svh,36px);font-size:clamp(1.2rem,1.6vw,1.7rem);line-height:1.35;color:#fff}
+.ck49__w>.btns{margin-top:clamp(22px,4svh,40px)}
+.ck49__f{margin:0;overflow:hidden}
+.ck49__f img{display:block;width:100%;height:100%;object-fit:cover}
+.ck49__f--a{grid-column:7 / span 3;aspect-ratio:2 / 3}
+.ck49__f--b{grid-column:10 / span 3;aspect-ratio:3 / 2;margin-bottom:clamp(40px,10svh,120px)}
+.jr49{background:#000;color:#fff;overflow:hidden}
+.jr49__pin{display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4svh,44px);min-height:100svh;padding:calc(var(--hd,64px) + 16px) 0 clamp(28px,5svh,56px)}
+.jr49__h{padding:0 var(--pad)}
+.jr49__h>*{margin:0}
+.jr49__v{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--pad);scrollbar-width:none}
+.jr49__v::-webkit-scrollbar{display:none}
+.jr49__r{display:flex;gap:clamp(16px,2.4vw,40px);margin:0;padding:0 var(--pad);list-style:none;width:max-content}
+.jr49__i{flex:none;width:clamp(240px,min(27vw,44svh),440px);scroll-snap-align:start}
+.jr49__i:nth-child(even){margin-top:clamp(20px,6svh,64px)}
+.jr49__f{margin:0;aspect-ratio:4 / 5;overflow:hidden}
+.jr49__f img{display:block;width:100%;height:100%;object-fit:cover}
+.jr49__i h3{margin:clamp(14px,2.2svh,22px) 0 0}
+.jr49__i p{margin:8px 0 0;max-width:30em;color:rgba(255,255,255,.8)}
+.jr49__bar{margin:0 var(--pad);height:1px;background:rgba(255,255,255,.18);display:none}
+.jr49__bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.jr49.is-live .jr49__pin{height:100svh;min-height:0}
+.jr49.is-live .jr49__v{overflow:hidden;scroll-snap-type:none}
+.jr49.is-live .jr49__r{will-change:transform}
+.jr49.is-live .jr49__bar{display:block}
+@media (orientation:portrait),(max-width:799px){
+  .ck49{display:block;padding:clamp(56px,10svh,96px) 0 clamp(40px,8svh,72px)}
+  .ck49__w{padding:0 var(--pad)}
+  .ck49__f--a{margin-top:clamp(32px,6svh,56px);aspect-ratio:4 / 5}
+  .ck49__f--b{margin:4px 0 0;aspect-ratio:3 / 2}
+  .jr49__pin{min-height:0;padding:clamp(56px,10svh,96px) 0}
+  .jr49__i{width:78vw}
+  .jr49__i:nth-child(even){margin-top:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .ck49__f img{opacity:0;transform:scale(1.06)}
+  .mo .ck49__f.on img{opacity:1;transform:none;transition:opacity 1.1s ease,transform 2.4s var(--settle)}
+  .mo .ck49__f--b.on img{transition-delay:.25s}
+  .mo .ck49 .ck49__w>:is(p,.btns){opacity:0;transform:translateY(12px)}
+  .mo .ck49.in .ck49__w>:is(p,.btns){opacity:1;transform:none;transition:opacity .8s ease .45s,transform 1s var(--settle) .45s}
+  .mo .ck49.in .ck49__w>p+p{transition-delay:.6s}
+  .mo .ck49.in .ck49__w>.btns{transition-delay:.75s}
+  .mo .jr49__i .jr49__f img{opacity:0;transform:scale(1.07)}
+  .mo .jr49__i.on .jr49__f img{opacity:1;transform:none;transition:opacity 1s ease,transform 2.2s var(--settle)}
+  .mo .jr49__i :is(h3,p){opacity:0;transform:translateY(12px)}
+  .mo .jr49__i.on :is(h3,p){opacity:1;transform:none;transition:opacity .7s ease .35s,transform .9s var(--settle) .35s}
+  .mo .jr49__i.on p{transition-delay:.5s}
+}
+/* jr49, after the first look at 1440×810: the names of the steps were as large as a chapter title and ran past the
+   foot of the held screen. Square pictures sized on the height of the screen, the names one line, everything inside
+   one screen (criterion: the foot of the last line above the bar at 1366×768 and 1440×810) */
+@media (orientation:landscape) and (min-width:800px){
+  .jr49__i{width:clamp(220px,min(30vw,42svh),460px)}
+  .jr49__f{aspect-ratio:1 / 1}
+  .jr49__i:nth-child(even){margin-top:clamp(16px,4svh,44px)}
+  .jr49__pin{gap:clamp(14px,2.6svh,28px)}
+}
+.jr49__i h3{font-size:clamp(1.1rem,1.35vw,1.45rem);line-height:1.2}
+.jr49__i p{font-size:clamp(.9rem,1vw,1.05rem);line-height:1.45}

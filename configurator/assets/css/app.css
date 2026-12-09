@@ -1870,3 +1870,44 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
 .at-gmeta.is-priced .at-gsum:has(b:empty) { display: inline; }
 @media (min-width: 1000px) { .ox-fig { position: static; } }
 @supports (animation-timeline: view()) { .ox-fig-pic img { animation: none; } }
+
+/* 8 Dec 2026, evening: the opening photograph of an atelier page fills the screen from side to side (owner: no
+   sides without photograph beside the title; before, on screens wider than the photograph, its blurred copy
+   filled them). The opening is as tall as the photograph at the width of the screen, never taller than the screen
+   leaves: the photograph is cut only at its top and foot, where it is ground or sky, and each page says where. */
+@media (min-width: 900px) {
+  .at-hero.is-wide:not(.is-trio), .atp-engine .at-hero.is-wide:not(.is-trio) { min-height: 0; height: min(calc(100vw / var(--ar)), calc(100svh - 210px)); }
+  .at-hero.is-wide .at-hero-pic::before { content: none; }
+  .at-hero.is-wide:not(.is-trio) .at-hero-pic img { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; margin: 0; object-fit: cover; object-position: var(--pos, 50% 50%); }
+  .atp-extras .at-hero-pic { --pos: 50% 82%; }
+}
+/* the second photograph of a page, under its opening one, whole and across the screen, a thread of 4 px apart */
+.at-below { margin: calc(var(--s6) - clamp(96px, 15vh, 176px)) calc(50% - 50vw) 0; }
+.at-below-pic { display: block; width: 100%; aspect-ratio: var(--ar); padding: 0; border: 0; border-radius: 0; background: var(--surface); cursor: zoom-in; overflow: hidden; }
+.at-below-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) { .at-below { margin-top: calc(var(--s1) - clamp(96px, 15vh, 176px)); } }
+
+/* 8 Dec 2026, evening: the choice of the car (owner). Under the car only its figures move, counting up as it
+   arrives (app.js, countUp): the strip no longer rises into place and the figures have no bars. On a computer the
+   choice is one screen and nothing scrolls under it: the photographs of the car and the foot are left to phones. */
+.pick-info > * { animation: none; }
+.pick-specs i { display: none; }
+@media (min-width: 700px) {
+  body[data-view="home"] { height: 100svh; overflow: hidden; overscroll-behavior: none; }
+  body[data-view="home"] .pick { height: calc(100svh - var(--home-head)); min-height: 0; max-height: none; }
+  body[data-view="home"] .pick-more, body[data-view="home"] .home-foot { display: none; }
+}
+
+/* 9 Dec 2026 (owner: "scrolling down I no longer see the photo gallery of the models"): the choice of the car is still
+   exactly one screen on a computer, and under it the page scrolls again to the photographs of the car in hand and the
+   foot (the block of 8 Dec above had left them to phones only). */
+@media (min-width: 700px) {
+  body[data-view="home"] { height: auto; overflow: visible; overscroll-behavior: auto; }
+  body[data-view="home"] .pick-more { display: block; padding-top: var(--s1); }
+  body[data-view="home"] .home-foot { display: grid; }
+}
+
+/* 9 Dec 2026 (owner: a GT Super seen from the front, with the Totem shield, in place of the bronze car from behind):
+   the green GT Super before the boathouse. It stands a little right of the middle of its photograph, so the picture is
+   held there: the body is never cut by the side of the screen. */
+@media (min-width: 700px) { .sx-bg img[src*="op46-gts"] { object-position: 60% 40%; } }

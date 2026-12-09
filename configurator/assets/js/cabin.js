@@ -21,6 +21,8 @@ export function paintParts(canvas, parts) {
   const job = async () => {
     if (off) return false;
     try {
+      // a context the browser took back (memory, on phones) draws nothing: the engine is made again (9 Dec 2026)
+      if (engine?.gl.isContextLost()) engine = null;
       engine ??= new Engine(document.createElement('canvas'));
     } catch (e) {
       off = true;
@@ -39,7 +41,7 @@ export function paintParts(canvas, parts) {
       for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
       engine.tex.set('mem:base', t);
       const ok = await engine.render({ w: parts.w, h: parts.h }, [{ mode: 'copia', src: 'mem:base' }, ...parts.passes]);
-      if (!ok) return false;
+      if (!ok || gl.isContextLost()) return false;
       canvas.getContext('2d').drawImage(engine.canvas, 0, 0, canvas.width, canvas.height);
       return true;
     } catch (e) {

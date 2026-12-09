@@ -111,48 +111,87 @@ export async function configurationPdf(d) {
   };
   // the renderings: 16:9 across the sheet, the car whole
   const RH = (PT_W * 9) / 16;
+  const ratio = (img) => (img.naturalWidth || img.width) / (img.naturalHeight || img.height);
 
-  // ---- 1: the car
+  // ---- 1: the car in its three pictures, edge to edge, and its name (9 Dec 2026, owner: "the pictures laid out
+  //         beautifully, a little artistic, no space wasted"): the car across the sheet, under it the tail and the
+  //         cabin side by side in one row, each whole in its own proportions (an upright cabin stands narrow and
+  //         tall beside a wide tail), then the name, what it wears and its three facts
   {
     const p = page();
     const { x } = p;
-    if (d.wordmark) x.drawImage(d.wordmark, M, M - 6, 112, (112 * 58) / 703);
-    text(x, d.date, PT_W - M, M + 2, { size: 8.5, color: GREY, align: 'right' });
-    const top = 92;
+    if (d.wordmark) x.drawImage(d.wordmark, M, 30, 104, (104 * 58) / 703);
+    text(x, d.date, PT_W - M, 37, { size: 8.5, color: GREY, align: 'right' });
+    const top = 58;
     cover(x, d.pictures[0], 0, top, PT_W, RH);
-    let y = top + RH + 62;
-    const name = d.title.toUpperCase();
-    const size = fitSize(x, name, W, 34, { weight: 500, spacing: 2 });
-    text(x, name, M - 1, y, { size, weight: 500, spacing: 2 });
-    if (d.lead) {
-      y += 26;
-      for (const l of wrap(x, d.lead, W * 0.78, f(13, { italic: true }))) { text(x, l, M, y, { size: 13, italic: true, color: '#3a3a3a' }); y += 17; }
-      y -= 17;
+    let y = top + RH;
+    const row = d.pictures.slice(1).filter(Boolean);
+    if (row.length) {
+      const gap = 3;
+      const sum = row.reduce((n, im) => n + ratio(im), 0);
+      const h = Math.min(250, (PT_W - gap * (row.length - 1)) / sum);
+      const full = sum * h + gap * (row.length - 1);
+      let left = (PT_W - full) / 2;
+      y += gap;
+      for (const im of row) { const w = ratio(im) * h; cover(x, im, left, y, w, h); left += w + gap; }
+      y += h;
     }
-    // what the car is, in three facts of the catalogue
-    if (d.specs?.length) {
-      y += 40;
-      const cw = W / 3;
-      d.specs.slice(0, 3).forEach(([k, v], i) => {
-        text(x, v, M + i * cw, y, { size: 14 });
-        text(x, k, M + i * cw, y + 15, { size: 8, color: GREY });
+    y += 44;
+    const name = d.title.toUpperCase();
+    const size = fitSize(x, name, W, 30, { weight: 500, spacing: 2 });
+    text(x, name, M - 1, y, { size, weight: 500, spacing: 2 });
+    // the three facts of the catalogue, on the line of the name when there is room beside it, under it otherwise
+    x.font = f(size, { weight: 500 });
+    const nameW = x.measureText(name).width + 2 * name.length;
+    const facts = (d.specs ?? []).slice(0, 3);
+    const beside = facts.length && nameW + 40 + facts.length * 86 <= W;
+    if (beside) {
+      facts.forEach(([k, v], i) => {
+        const fx = PT_W - M - (facts.length - 1 - i) * 92;
+        text(x, v, fx, y - 12, { size: 12.5, align: 'right' });
+        text(x, k, fx, y, { size: 7.5, color: GREY, align: 'right' });
       });
     }
-    // at the foot: the way back on the left, the price on the right, the motto under them
+    if (d.lead) {
+      y += 22;
+      for (const l of wrap(x, d.lead, W * 0.8, f(12, { italic: true }))) { text(x, l, M, y, { size: 12, italic: true, color: '#3a3a3a' }); y += 16; }
+      y -= 16;
+    }
+    if (facts.length && !beside) {
+      y += 30;
+      const cw = W / 3;
+      facts.forEach(([k, v], i) => {
+        text(x, v, M + i * cw, y, { size: 13 });
+        text(x, k, M + i * cw, y + 13, { size: 7.5, color: GREY });
+      });
+    }
+    pages.push(p);
+  }
+
+  // ---- 2…: the way back and the price, then the choices in photographs and the specification, in one flow
+  let p = null;
+  let y = 0;
+  const top = M + 34;
+  const bottom = PT_H - 68;
+  const fresh = () => { p = page(); pages.push(p); head(p); y = top; };
+  const chapterTitle = (t) => { text(p.x, t.toUpperCase(), M, y, { size: 11.5, weight: 500, spacing: 1.4 }); y += 22; };
+  fresh();
+  {
+    const { x } = p;
     const half = (W - 24) / 2;
     const tx = M + half + 24;
-    const rows = d.totals.length;
-    let ty = PT_H - 132 - (rows - 1) * 16 - 10;
+    const y0 = y + 16;
+    let ty = y0;
     for (const [label, value] of d.totals) {
       const total = label === 'Total';
-      if (total) ty += 10;
+      if (total) ty += 12;
       text(x, label, tx, ty, { size: total ? 11 : 8.5, color: total ? INK : GREY, weight: total ? 500 : 400 });
       text(x, value, PT_W - M, ty, { size: total ? 18 : 9, weight: total ? 500 : 400, align: 'right' });
       ty += 16;
     }
-    let ny = ty + 2;
-    for (const l of wrap(x, d.priceNote, half, f(7.5, { italic: true }))) { text(x, l, tx, ny, { size: 7.5, color: GREY, italic: true }); ny += 10; }
-    let ly = PT_H - 132 - (rows - 1) * 16 - 10;
+    ty += 2;
+    for (const l of wrap(x, d.priceNote, half, f(7.5, { italic: true }))) { text(x, l, tx, ty, { size: 7.5, color: GREY, italic: true }); ty += 10; }
+    let ly = y0;
     if (d.code) {
       text(x, 'Configuration code', M, ly, { size: 8.5, color: GREY });
       ly += 26;
@@ -171,44 +210,17 @@ export async function configurationPdf(d) {
       ? (d.code ? 'Open the link, or enter the code in the configurator, to return to this configuration.' : 'Open the link to return to this configuration.')
       : 'Enter this code in the Totem configurator to return to this configuration.';
     if (d.link || d.code) for (const l of wrap(x, tip, half, f(8, { italic: true }))) { text(x, l, M, ly, { size: 8, color: GREY, italic: true }); ly += 10.5; }
-    if (d.motto) text(x, d.motto, M, PT_H - 62, { size: 10.5, italic: true });
-    pages.push(p);
+    y = Math.max(ty, ly) + 26;
   }
-
-  // ---- 2: the tail and the cabin, each across the sheet
-  const views = d.pictures.slice(1).filter(Boolean);
-  if (views.length) {
-    const p = page();
-    head(p);
-    const top = M + 34;
-    const room = PT_H - 64 - top;
-    const gap = 10;
-    if (views.length === 2 && 2 * RH + gap <= room) {
-      const y0 = top + (room - 2 * RH - gap) / 2;
-      cover(p.x, views[0], 0, y0, PT_W, RH);
-      cover(p.x, views[1], 0, y0 + RH + gap, PT_W, RH);
-    } else cover(p.x, views[0], 0, top + (room - RH) / 2, PT_W, RH);
-    pages.push(p);
-  }
-
-  // ---- 3…: the choices in photographs, then the specification, in one flow
-  let p = null;
-  let y = 0;
-  const top = M + 34;
-  const bottom = PT_H - 68;
-  const fresh = () => { p = page(); pages.push(p); head(p); y = top; };
-  const chapterTitle = (t) => { text(p.x, t.toUpperCase(), M, y, { size: 11.5, weight: 500, spacing: 1.4 }); y += 22; };
-  fresh();
 
   const shots = (d.choices ?? []).filter((c) => c.img);
   if (shots.length) {
-    y += 14;
     chapterTitle('Your choices');
     // rows of one height filling the measure; a short last row keeps the height of the others
-    const gap = 8;
+    const gap = 4;
     const capH = 34;
     const ar = (c) => (c.img.naturalWidth || c.img.width) / (c.img.naturalHeight || c.img.height);
-    const want = 150;
+    const want = 165;
     const rowsOf = [];
     let row = [];
     for (const c of shots) {
@@ -238,7 +250,7 @@ export async function configurationPdf(d) {
   const COL = { what: M, choice: M + 138, code: PT_W - M - 104, price: PT_W - M };
   const choiceW = COL.code - COL.choice - 14;
   for (const c of d.chapters) {
-    if (y + 70 > bottom) fresh();
+    if (y + 58 > bottom) fresh();
     y += y === top ? 14 : 26;
     chapterTitle(c.title);
     for (const r of c.rows) {
@@ -254,19 +266,8 @@ export async function configurationPdf(d) {
       y += h;
     }
   }
-  // the price again, at the end of the list, with the code
-  if (y + 96 > bottom) fresh();
-  y += 34;
-  const tx = COL.choice;
-  for (const [label, value] of d.totals) {
-    const total = label === 'Total';
-    if (total) y += 8;
-    text(p.x, label, tx, y, { size: total ? 11 : 9, color: total ? INK : GREY, weight: total ? 500 : 400 });
-    text(p.x, value, COL.price, y, { size: total ? 16 : 9, weight: total ? 500 : 400, align: 'right' });
-    y += total ? 20 : 15;
-  }
-  for (const l of wrap(p.x, d.priceNote, PT_W - M - tx, f(7.5, { italic: true }))) { text(p.x, l, tx, y, { size: 7.5, color: GREY, italic: true }); y += 10; }
-  if (d.code) { y += 14; text(p.x, `Configuration code ${d.code}`, tx, y, { size: 8.5, color: GREY }); }
+  // the motto closes the list (the price and the code are at the head of this flow, said once)
+  if (d.motto && y + 44 <= bottom) text(p.x, d.motto, M, y + 40, { size: 10.5, italic: true });
 
   pages.forEach((pg, i) => foot(pg.x, d.legal, i + 1, pages.length));
   const jpegs = await Promise.all(pages.map((pg) => new Promise((res, rej) => pg.c.toBlob((b) => (b ? b.arrayBuffer().then((a) => res(new Uint8Array(a)), rej) : rej(new Error('canvas'))), 'image/jpeg', 0.9))));

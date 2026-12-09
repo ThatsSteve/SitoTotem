@@ -28,10 +28,11 @@
     /* the figure keeps the width of its final value while it counts, so nothing around it moves */
     el.style.minWidth = Math.ceil(el.getBoundingClientRect().width) + 'px'; el.style.display = 'inline-block';
     var dec = (txt.split('.')[1] || '').length, comma = /,/.test(txt), end = parseFloat(txt.replace(/,/g, '')), o = { v: 0 };
-    gsap.to(o, { v: end, duration: 1.8, delay: 0.5, ease: 'power3.out', onUpdate: function () {
-      var s = o.v.toFixed(dec);
-      node.nodeValue = comma ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s;
-    } });
+    function put() { var s = o.v.toFixed(dec); node.nodeValue = comma ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
+    /* 8 Dec 2026 (owner: "the figures that appear are buggy"): the figure stood at its final value while it faded in,
+       then fell back to a low one and climbed again. Now it is at zero before it shows and climbs while it fades in */
+    put();
+    gsap.to(o, { v: end, duration: 1.5, delay: 0.25, ease: 'power3.out', onUpdate: put, onComplete: function () { node.nodeValue = txt; } });
   }
   function arrive(el) {
     if (el.classList.contains('in')) return;
@@ -137,6 +138,21 @@
     }, { threshold: 0.18 });
     arriving.forEach(function (p) { io.observe(p); });
   } else arriving.forEach(arrive);
+
+  /* 9 Dec 2026, evening (owner: "entering Models everything is already there, too still"): the words of each car of the
+     Models page stand at the foot of a scene one screen high, and had finished arriving before they could be seen.
+     They now wait until more than half of their scene is on the screen (in2), then come one after the other */
+  if ('IntersectionObserver' in window) {
+    var io49 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in2'); io49.unobserve(e.target); } });
+    }, { threshold: 0.55 });
+    $('.lu44').forEach(function (el) { io49.observe(el); });
+    /* the steps of the work on the Atelier page arrive one by one as the row brings them in */
+    var io49b = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io49b.unobserve(e.target); } });
+    }, { threshold: 0.25 });
+    $('.jr49__i, .ck49__f').forEach(function (el) { io49b.observe(el); });
+  } else $('.lu44').forEach(function (el) { el.classList.add('in2'); });
 
   /* 30 Nov 2026 (owner): Gloria and its engine start as soon as they begin to come into view, a little before the
      section reaches the screen, never after the visitor has been waiting on a black page */
@@ -256,9 +272,13 @@
   function hdState() {
     var y = scrollY, down = y > lastY + 6, up = y < lastY - 6;
     hd.classList.toggle('is-solid', !opensOnPicture || y > 40);
+    root.classList.toggle('hd-home0', homeTop && y < innerHeight * 0.6);
     if (homeTop && up) hdUp = true;
     if (homeTop && down) hdUp = false;
     if (menuOpen || root.classList.contains('ix-open') || hd.contains(d.activeElement)) hdHide(false);
+    /* 8 Dec 2026 (owner: the menu button from the very start): on the first screen of the home the header stays, its
+       wordmark hidden (the large one of the photograph is there); further down it comes back when scrolling up */
+    else if (homeTop && y < innerHeight * 0.6) hdHide(false);
     else if (homeTop) hdHide(!hdUp);
     else if (y < 140) hdHide(false);
     else if (down) hdHide(true);
@@ -827,6 +847,60 @@
     dlg.addEventListener('close', function () { if (opener) opener.focus(); });
   });
 
+  /* ---- 7 Dec 2026, evening (owner): Commissions. Each car opens its own photographs, in order (front, rear, cabin,
+     the rest): the arrows, the keyboard arrows and a swipe move among them; the caption tells which of how many */
+  $('[data-gal47]').forEach(function (g) {
+    var data = {}; try { data = JSON.parse(d.getElementById('gal47-data').textContent); } catch (e) {}
+    var dlg = g.querySelector('.lb47'), im = dlg.querySelector('img'), cap = dlg.querySelector('.lb22__a'), list = [], cur = 0, opener = null, x0 = null;
+    function show(i) {
+      if (!list.length) return;
+      cur = (i + list.length) % list.length; im.src = list[cur][0]; im.alt = list[cur][1];
+      cap.textContent = list[cur][1] + (list.length > 1 ? ' (' + (cur + 1) + ' of ' + list.length + ')' : '');
+      if (list.length > 1) { new Image().src = list[(cur + 1) % list.length][0]; }
+    }
+    $('.cm47__b', g).forEach(function (b) {
+      b.addEventListener('click', function () {
+        list = data[b.dataset.k] || []; opener = b; dlg.classList.toggle('lb47--one', list.length < 2);
+        show(+b.dataset.i || 0); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      });
+    });
+    dlg.querySelector('.lb22__p').addEventListener('click', function () { show(cur - 1); });
+    dlg.querySelector('.lb22__n').addEventListener('click', function () { show(cur + 1); });
+    dlg.querySelector('.lb22__x').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+    dlg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 48) show(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
+    dlg.addEventListener('close', function () { if (opener) opener.focus(); });
+  });
+
+  /* ---- 7 Dec 2026, evening (owner: "if I click on those photographs they are enlarged"): any figure marked data-zm
+     opens its photograph as large as the screen, whole; a click, Escape or the Close button shuts it. One dialog for
+     the page, made here; the figure is a button for the keyboard too */
+  (function () {
+    var figs = $('[data-zm]'); if (!figs.length) return;
+    var dlg = d.createElement('dialog'); dlg.className = 'zm46'; dlg.setAttribute('aria-label', 'Photograph, enlarged');
+    dlg.innerHTML = '<img alt=""><button type="button" class="btn btn--o zm46__x">Close</button>';
+    d.body.appendChild(dlg);
+    var big = dlg.querySelector('img'), opener = null;
+    function open(f) {
+      var im = f.querySelector('img'); if (!im) return;
+      var set = (im.getAttribute('srcset') || '').split(',').map(function (x) { return x.trim().split(' '); }).filter(function (x) { return x[0]; });
+      set.sort(function (a, b) { return parseInt(b[1], 10) - parseInt(a[1], 10); });
+      big.src = set.length ? set[0][0] : (im.currentSrc || im.src); big.alt = im.alt; opener = f;
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    }
+    figs.forEach(function (f) {
+      if (!f.hasAttribute('tabindex')) f.tabIndex = 0;
+      f.setAttribute('role', 'button');
+      var im = f.querySelector('img'); f.setAttribute('aria-label', 'Enlarge: ' + (im && im.alt || 'photograph'));
+      f.addEventListener('click', function () { open(f); });
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(f); } });
+    });
+    dlg.addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('close', function () { big.removeAttribute('src'); if (opener) opener.focus(); });
+  })();
+
   /* ---- twenty-eighth round: the first screen of the home, the best photographs one after another */
   $('[data-hs28]').forEach(function (h) {
     var sl = $('.hs28__s', h), cur = 0, t = null;
@@ -914,7 +988,11 @@
     if (!mo) { h.classList.add('is-go'); return; }
     var nums = $('[data-to]', h);
     nums.forEach(function (b) { b.textContent = '0'; });
-    var wait = root.classList.contains('ld-on') ? 1500 : 150;
+    /* 7 Dec 2026, "Sipario Totem": how tall the letters of the wordmark must grow to be the whole screen (the cover is
+       92vw wide, the wordmark 703 by 58); the home shows no wordmark of the first visit, the curtain is that moment */
+    var cv = h.querySelector('.op45__c');
+    if (cv) cv.style.setProperty('--sy', (innerHeight / (innerWidth * 0.92 * 58 / 703) * 1.15).toFixed(2));
+    var wait = root.classList.contains('ld-on') && !cv ? 1050 : 60;   /* 8 Dec 2026: starts as the wordmark of the first visit fades */
     setTimeout(function () {
       h.classList.add('is-go');
       nums.forEach(function (b, i) {
@@ -926,9 +1004,23 @@
             b.textContent = Math.round(to * k);
             if (k < 1) requestAnimationFrame(step);
           });
-        }, 1600 + i * 140);
+        }, 700 + i * 100);
       });
     }, wait);
+  });
+  /* 8 Dec 2026 (owner): the atelier of the home, five photographs that follow one another slowly while it is in view */
+  $('[data-mb48]').forEach(function (h) {
+    var sl = $('.mb48__i', h), cur = 0, t = null;
+    if (sl.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function show(k) {
+      sl[cur].classList.remove('is-on'); sl[cur].setAttribute('aria-hidden', 'true');
+      cur = k; sl[cur].classList.add('is-on'); sl[cur].setAttribute('aria-hidden', 'false');
+      var nx = sl[(cur + 1) % sl.length].querySelector('img'); if (nx && nx.loading === 'lazy') nx.loading = 'eager';
+    }
+    function run(on) { if (on && !t) t = setInterval(function () { show((cur + 1) % sl.length); }, 5200); else if (!on && t) { clearInterval(t); t = null; } }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { run(es[0].isIntersecting && !d.hidden); }, { threshold: 0.3 }).observe(h);
+    else run(true);
+    d.addEventListener('visibilitychange', function () { if (d.hidden) run(false); });
   });
   /* Recognised, 27 Nov 2026: the prizes follow one another by themselves, slowly, while the stage is in view; a dot
      chooses one and the run waits a while */
@@ -957,10 +1049,20 @@
       var cs = getComputedStyle(el);
       return !el.closest('.op44, .lu28, [data-op39], .mn, figure, .sr-only') && cs.opacity === '1' && cs.transform === 'none' && el.getBoundingClientRect().top > innerHeight;
     });
+    /* 7 Dec 2026: the line itself is clipped away until it is written, and a browser counts a fully clipped element
+       as out of view: so its parent is watched (the block that holds the title and the line), never the line */
     var ink = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ink-on'); ink.unobserve(e.target); } });
-    }, { threshold: 0.35 });
-    inks.forEach(function (el) { el.classList.add('ink'); ink.observe(el); });
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        (e.target.__ink || []).forEach(function (el) { el.classList.add('ink-on'); });
+        ink.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -18% 0px', threshold: 0 });
+    inks.forEach(function (el) {
+      var box = el.parentElement; el.classList.add('ink');
+      if (!box.__ink) { box.__ink = []; ink.observe(box); }
+      box.__ink.push(el);
+    });
   }
   /* ---- 27 Nov 2026: a block marked data-in gets .in when it is reached, so its movement starts by itself there */
   if ('IntersectionObserver' in window) {
@@ -1296,13 +1398,15 @@
 
   $('.h32b__f').forEach(function (f, i) {
     var im = f.querySelector('img'), st = { trigger: f, start: 'top 92%', once: true };
-    gsap.fromTo(f, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power4.out', delay: i * 0.1, scrollTrigger: st, onComplete: done });
-    if (im) gsap.fromTo(im, { scale: 1.28 }, { scale: 1, duration: 1.3, ease: 'power3.out', delay: i * 0.1, scrollTrigger: st, onComplete: done });
+    /* 7 Dec 2026, evening (owner: no more photographs opening like a window or a slide, across or down: not elegant).
+       Every photograph of the site now arrives the same quiet way: by light, settling from a little closer */
+    gsap.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power1.out', delay: i * 0.1, scrollTrigger: st, onComplete: done });
+    if (im) gsap.fromTo(im, { scale: 1.05 }, { scale: 1, duration: 1.2, ease: 'power2.out', delay: i * 0.1, scrollTrigger: st, onComplete: done });
   });
 
   $('.h44c').forEach(function (s, i) {
     var m = s.querySelector('.h44c__m'); if (!m) return;
-    gsap.fromTo(m, { clipPath: i % 2 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.inOut',
+    gsap.fromTo(m, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: 'power1.out',
       scrollTrigger: { trigger: s, start: 'top 85%', once: true }, onComplete: done });
   });
 
@@ -1316,9 +1420,129 @@
   });
 
   var nf = $('.h38n__f');
-  if (nf.length) gsap.fromTo(nf, { clipPath: 'inset(0% 0% 0% 100%)', xPercent: 18 }, { clipPath: 'inset(0% 0% 0% 0%)', xPercent: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08,
-    scrollTrigger: { trigger: '.h38n__v', start: 'top 82%', once: true }, onComplete: function () { gsap.set(nf, { clearProps: 'clipPath,transform' }); } });
+  if (nf.length) gsap.fromTo(nf, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.07,
+    scrollTrigger: { trigger: '.h38n__v', start: 'top 82%', once: true }, onComplete: function () { gsap.set(nf, { clearProps: 'clipPath,transform,opacity' }); } });
 
   var yi = d.querySelector('.h32y__f img');
   if (yi) gsap.fromTo(yi, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.h32y__f', start: 'top bottom', end: 'top 15%', scrub: 0.3 } });
+  /* 9 Dec 2026 (owner): the models of the home as one stage. The four scenes share the screen; the page going down
+     through the stage changes the car (the photograph settles, the emblem is uncovered, the words follow) and, when the
+     hand stops, the page comes to rest exactly on a car, in the direction it was going. Leaving is free: past the last
+     car going down, above the first going up. Never with reduced motion (the scenes then stand one under the other). */
+  (function () {
+    var w = d.querySelector('[data-md49]');
+    if (!w || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var st = w.querySelector('.md49__st'), sl = $('.h44c', w), n = sl.length, cur = -1;
+    if (!st || n < 2) return;
+    w.style.setProperty('--n', n);
+    w.classList.add('is-live');
+    /* 9 Dec 2026, evening (owner: "not only a dissolve: slower, elegant, the words a little at a time; locked only
+       going down, free going up"): the next car is uncovered over the one before it, from the foot going down and
+       from the top going up, while both photographs travel a little; the emblem, the line and the way in follow.
+       The page comes to rest on a car only while it goes down. */
+    var offT = null;
+    function show(k) {
+      if (k === cur) return;
+      var prev = cur; cur = k;
+      w.classList.toggle('is-up', prev > k);
+      clearTimeout(offT);
+      sl.forEach(function (s, i) {
+        var on = i === k;
+        s.classList.toggle('was-on', i === prev);
+        s.classList.toggle('is-on', on); s.inert = !on;
+        if (on) { s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
+      });
+      offT = setTimeout(function () { sl.forEach(function (s, i) { s.classList.remove('was-on'); if (i !== cur) s.classList.remove('in'); }); }, 1500);
+    }
+    show(0);
+    function vh() { return st.offsetHeight || innerHeight; }
+    ScrollTrigger.create({
+      trigger: w, start: 'top bottom', end: 'bottom top',
+      onUpdate: function (self) { var rel = self.scroll() - self.start - vh(); show(Math.max(0, Math.min(n - 1, Math.round(rel / vh())))); },
+      snap: {
+        snapTo: function (v, self) {
+          if (self.direction < 0) return v;                       /* going up the page is free */
+          var total = self.end - self.start, h = vh(), rel = v * total - h;
+          if (rel < -0.6 * h || rel > (n - 1) * h + 0.04 * h) return v;   /* past the last car the page goes on */
+          var k = Math.ceil(rel / h - 0.06);
+          if (k < 0 || k > n - 1) return v;
+          return (k * h + h) / total;
+        },
+        duration: { min: 0.35, max: 0.9 }, delay: 0.06, ease: 'power2.inOut'
+      }
+    });
+    window.dispatchEvent(new Event('resize'));
+  })();
+
+  /* 9 Dec 2026 (owner: "going down, Recognised first takes me sideways to the other prize, or one could miss that it
+     slides"): the chapter is held on the screen while the page goes down and the prizes pass, one for each stretch of
+     the way; then the page goes on. Never with reduced motion (the prizes are then moved by hand, as before). */
+  (function () {
+    var s = d.querySelector('[data-pin49]');
+    if (!s || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* 9 Dec 2026, evening (owner: "the more I scroll the more it slides, seamless, and as soon as it has finished I can
+       go on down"): the row follows the page point for point (no steps, no buttons pressed for the visitor); the
+       chapter is released at the very point where the last prize has arrived. While it is held the row does not snap. */
+    var v = s.querySelector('[data-strip-v]');
+    if (!v) return;
+    function max() { return Math.max(0, v.scrollWidth - v.clientWidth); }
+    if (max() < 8) return;
+    ScrollTrigger.create({
+      trigger: s, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+      start: function () {   /* clear of the header when there is room, its foot on the foot of the screen otherwise */
+        var hd = (parseFloat(getComputedStyle(root).getPropertyValue('--hd')) || 64) + 12, h = s.offsetHeight;
+        return h + hd > innerHeight ? 'bottom bottom' : 'top ' + Math.round(Math.max(hd, (innerHeight - h) / 2)) + 'px';
+      },
+      end: function () { return '+=' + Math.round(Math.max(innerHeight * 0.55, Math.min(max(), innerHeight * 0.9))); },
+      onToggle: function (self) { v.style.scrollSnapType = self.isActive ? 'none' : ''; },
+      onUpdate: function (self) { if (v.style.scrollSnapType !== 'none') v.style.scrollSnapType = 'none'; v.scrollLeft = self.progress * max(); },
+      onLeave: function () { v.scrollLeft = max(); v.style.scrollSnapType = ''; },
+      onLeaveBack: function () { v.scrollLeft = 0; v.style.scrollSnapType = ''; }
+    });
+  })();
+})();
+
+(function () {
+  var d = document, root = d.documentElement;
+  if (!d.body.classList.contains('p-gt-super') || !root.classList.contains('mo') || !window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  var $ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
+  var done = function () { gsap.set(this.targets(), { clearProps: 'clipPath,transform,opacity' }); };
+  /* 7 Dec 2026 (owner: the GT Super more engaging as the page goes down; movement of photographs now allowed on this
+     page too). Two gestures, each for one kind of picture, never the same on every block: the pair that opens the
+     design is drawn open from its two outer edges; the four details under it rise one after the other. Once each */
+    $('.rs32 .g22__i').forEach(function (f, i) {
+      gsap.fromTo(f, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: i * 0.12,
+        scrollTrigger: { trigger: f, start: 'top 85%', once: true }, onComplete: done });
+    });
+    $('.g25 .g22__i').forEach(function (f, i) {
+      gsap.fromTo(f, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: i * 0.09,
+        scrollTrigger: { trigger: f.parentElement, start: 'top 88%', once: true }, onComplete: done });
+    });
+})();
+
+/* 9 Dec 2026, evening (owner: "a guided scroll now and then, to give life"): the steps of the work on the Atelier page
+   are one row; on wide screens the chapter is held and the page, going down, carries the row sideways point for point,
+   then goes on. On upright screens, with reduced motion or without GSAP the row is moved by hand. */
+(function () {
+  var d = document, s = d.querySelector('[data-jr49]');
+  if (!s || !window.gsap || !window.ScrollTrigger || !d.documentElement.classList.contains('mo')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var pin = s.querySelector('.jr49__pin'), v = s.querySelector('[data-jr49-v]'), row = s.querySelector('.jr49__r'), bar = s.querySelector('.jr49__bar i');
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.matchMedia({
+    '(orientation: landscape) and (min-width: 800px)': function () {
+      s.classList.add('is-live');
+      function max() { return Math.max(0, row.scrollWidth - v.clientWidth); }
+      var st = ScrollTrigger.create({
+        trigger: pin, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+        start: 'top top', end: function () { return '+=' + Math.round(max()); },
+        onUpdate: function (self) {
+          row.style.transform = 'translate3d(' + (-self.progress * max()).toFixed(1) + 'px,0,0)';
+          if (bar) bar.style.transform = 'scaleX(' + self.progress.toFixed(4) + ')';
+        }
+      });
+      return function () { st.kill(); s.classList.remove('is-live'); row.style.transform = ''; };
+    }
+  });
 })();

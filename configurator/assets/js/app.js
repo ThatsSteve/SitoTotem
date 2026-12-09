@@ -182,18 +182,17 @@ let select = {}; // where the car lies in each picture (assets/img/select/select
 const loadSelect = () => fetch('assets/img/select/select.json').then((r) => r.json()).then((j) => { select = j; }).catch(() => {});
 const shortName = (m) => m.name.replace(/^Totem\s+/, '');
 const wordOf = (id) => (id === 't12' ? 'assets/img/brand/t12.svg' : `assets/img/select/name-${id}.webp`);
-/** A figure as a number, for its bar: "Over 700 hp" gives 700; words give none. */
-const figure = (v) => { const n = /^(?:over\s+)?([\d,.]+)\s*(?:hp|nm)$/i.exec(String(v).trim()); return n ? Number(n[1].replace(/,/g, '')) : null; };
+/** A figure as a number, to count up to: "740 hp" gives 740, "7,800 rpm" 7800; words and times give none. */
+const figure = (v) => { const n = /^(?:over\s+)?([\d,]+)\s*(?:hp|nm|rpm)$/i.exec(String(v).trim()); return n ? Number(n[1].replace(/,/g, '')) : null; };
 const chevron = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d < 0 ? 'M15 4.5 7.5 12l7.5 7.5' : 'M9 4.5l7.5 7.5L9 19.5'}" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;
 let pick = 0; // the car on the stage
 let pickAt = 0; // when it last changed, so one swipe moves one car
 
+// under the car only its figures move, counting up as it arrives: no bars (owner, 8 Dec 2026, evening)
 function pickInfo(m) {
-  const top = {}; // the highest figure of each kind in the range: the full bar
-  for (const c of homeCars()) for (const [k, v] of c.specs ?? []) if (figure(v)) top[k] = Math.max(top[k] ?? 0, figure(v));
   const spec = ([k, v]) => {
     const n = figure(v);
-    return `<div${n ? ` style="--fill:${(n / top[k]).toFixed(3)}"` : ''}><dt>${esc(k)}</dt><dd${n ? ` data-count="${n}"` : ''}>${esc(v).replace(/(\d) (hp|Nm)$/, '$1\u00a0$2')}</dd>${n ? '<i aria-hidden="true"></i>' : ''}</div>`;
+    return `<div><dt>${esc(k)}</dt><dd${n ? ` data-count="${n}"` : ''}>${esc(v).replace(/(\d) (hp|Nm|rpm)$/, '$1\u00a0$2')}</dd></div>`;
   };
   return `
     <h2 class="pick-name"><img src="${m.logo}" alt="${esc(m.name)}"></h2>
@@ -266,7 +265,7 @@ function layFolio(force) {
 }
 addEventListener('resize', () => { clearTimeout(layFolio.t); layFolio.t = setTimeout(() => layFolio(false), 150); });
 
-/** The figures count up as the car arrives, the bars fill (app.css). */
+/** The figures count up as the car arrives, the only movement of the strip under it. */
 function countUp(box) {
   if (reducedMotion.matches || document.hidden) return;
   for (const dd of box.querySelectorAll('[data-count]')) {
@@ -693,7 +692,14 @@ function renderPanel(dir = 0) {
 
 // ================================================================== the atelier
 /** The opening photographs of an atelier page. */
-const stepPicsOf = (step) => (S.catalogue.stepPics?.[step.id] ?? []).filter((id) => S.photoSizes[id]);
+const stepPicsOf = (step) => (S.catalogue.stepPicsModel?.[S.model(state).id]?.[step.id] ?? S.catalogue.stepPics?.[step.id] ?? []).filter((id) => S.photoSizes[id]);
+
+/** A second photograph under the opening one, whole and across the page (the extras: every car under its cover). */
+function belowHtml(step) {
+  const id = S.catalogue.stepBelow?.[step.id];
+  const p = id && S.photoSizes[id];
+  return p ? `<figure class="at-below" style="--ar:${(p.w / p.h).toFixed(4)}"><button type="button" class="at-below-pic" data-atfig="${id}" data-name="${esc(step.title)}" aria-label="Every Totem under its own cover, full screen">${photo(id, { sizes: '100vw', alt: 'Totem cars under their Goodwool covers in a garden courtyard' })}</button></figure>` : '';
+}
 
 /**
  * A reel of photographs, large and whole, side by side at one height: it runs past the edge of the page
@@ -778,6 +784,7 @@ function atelierHtml(step, dir) {
   return `
     <article class="at-page atp-${step.id}${dir ? ' is-entering' : ''}${plain ? ' is-plain' : ''}" style="--dir:${dir}">
       ${plain ? `<header class="at-hero is-plain"><div class="at-intro"><h2 class="step-title at-title" id="step-title" tabindex="-1">${esc(step.title)}</h2></div></header>` : heroHtml(step, at, list.length)}
+      ${plain ? '' : belowHtml(step)}
       ${engine ? `<section class="sgroup at-group at-group-wide is-open" data-group="engine"><div id="opts-engine">${engineHtml(engine)}</div></section>` : ''}
       ${step.groups.filter((g) => g !== engine && !(SEAT_PARTS.has(g.id) && step.groups.some((x) => x.id === 'seats'))).map((g, i) => `
         <section class="sgroup at-group is-open${g.id === 'seats' ? ' at-group-stage' : ''}${g.feature ? ' at-feature' : ''}${i % 2 ? ' is-flip' : ''}" data-group="${g.id}"${g.feature ? ` style="--fbg:url('${photoUrl(g.feature.bg)}')"` : ''}>
@@ -2129,12 +2136,23 @@ function composed(src, t) {
       c.width = pic.naturalWidth;
       c.height = pic.naturalHeight;
       c.getContext('2d', { willReadFrequently: true }).drawImage(pic, 0, 0);
-      if (!(await paintParts(c, t.parts))) return src;
+      // a picture that could not be painted is never kept as if it were: the next request tries again (9 Dec 2026)
+      if (!(await paintParts(c, t.parts))) { tintedPics.delete(key); return src; }
       const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
       return URL.createObjectURL(blob);
     })());
   }
   return tintedPics.get(key);
+}
+/** The same view painted now, on a canvas, for the PDF: nothing kept from before, and null when the paint could
+ *  not be laid (the PDF then says so instead of showing the car in the color of the photograph). */
+async function composedNow(src, t) {
+  const pic = await imageOf(src, true);
+  const c = document.createElement('canvas');
+  c.width = pic.naturalWidth;
+  c.height = pic.naturalHeight;
+  c.getContext('2d', { willReadFrequently: true }).drawImage(pic, 0, 0);
+  return (await paintParts(c, t.parts)) || (await paintParts(c, t.parts)) ? c : null;
 }
 
 // ------------------------------------------------------------------ the cabin in the exact color of the leather
@@ -2645,7 +2663,10 @@ async function savePdf(btn) {
     const link = CONFIG.publicBase ? here.replace(/^[^?#]*/, CONFIG.publicBase) : local ? '' : here;
     const spec = S.renderSpec(state);
     // a rendering the canvas may read: the remote one when its server allows it, the local one otherwise
+    // (9 Dec 2026) the views of the SP are painted anew for the document, one after the other, and a view whose
+    // paint could not be laid is left out rather than shown in the color of its photograph
     const pic = (v) => (!v ? Promise.resolve(null)
+      : v.tint?.sp ? composedNow(v.src, v.tint).catch(() => null)
       : (v.tint ? tinted(v.src, v.tint).catch(() => tinted(v.fallback, v.tint)) : Promise.resolve(v.src))
         .then((src) => imageOf(src, true))
         .catch(() => imageOf(v.fallback).catch(() => null)));
@@ -2656,11 +2677,11 @@ async function savePdf(btn) {
     for (const g of S.visibleGroups(state)) for (const o of S.selected(state, g)) {
       if (o.photo && S.photoSizes[o.photo] && o.price?.type !== 'standard' && !chosen.some((c) => c.o.photo === o.photo)) chosen.push({ g, o });
     }
-    const [wordmark, ext0, rear0, cabin0, emb, emb3, ...shots] = await Promise.all([
+    const ext0 = await pic(spec?.view('C1'));
+    const rear0 = await pic(spec?.view('C3'));
+    const cabin0 = await pic(spec?.view('C6'));
+    const [wordmark, emb, emb3, ...shots] = await Promise.all([
       imageOf('assets/img/brand/totem-wordmark-black.svg').catch(() => null),
-      pic(spec?.view('C1')),
-      pic(spec?.view('C3')),
-      pic(spec?.view('C6')),
       embC1 ? imageOf(embC1).catch(() => null) : null,
       embC3 ? imageOf(embC3).catch(() => null) : null,
       ...chosen.slice(0, 12).map(({ o }) => imageOf(`assets/img/photo/${o.photo}-${S.photoSizes[o.photo].s[1]}.webp`).catch(() => null)),
@@ -2669,8 +2690,8 @@ async function savePdf(btn) {
     const over = (img, draw) => {
       if (!img) return img;
       const c = document.createElement('canvas');
-      c.width = img.naturalWidth || 1600;
-      c.height = img.naturalHeight || 900;
+      c.width = img.naturalWidth || img.width || 1600;
+      c.height = img.naturalHeight || img.height || 900;
       const x = c.getContext('2d');
       x.drawImage(img, 0, 0, c.width, c.height);
       draw(x, c.width, c.height);
