@@ -116,7 +116,10 @@ async function openCode(code) {
 }
 
 function go(url) {
-  const run = () => { history.pushState(null, '', url); route(); scrollTo(0, 0); };
+  // 15 Dec 2026 (owner: "the back arrow of the browser must take me back to the site I came from, not one step back
+  // inside the configurator"): the screens of the configurator take the place of one another in the history, they do
+  // not pile up in it; going back inside the configurator is done with its own controls
+  const run = () => { history.replaceState(null, '', url); route(); scrollTo(0, 0); };
   // the transition waits for the photograph of the car to be ready in its new place
   if (document.startViewTransition && !reducedMotion.matches) document.startViewTransition(run);
   else run();
@@ -135,6 +138,27 @@ function linkNow() {
 }
 
 addEventListener('popstate', route);
+
+/**
+ * "Back to the website": the page of the site the visitor came from (a model page, say), kept for the visit; else the
+ * home of the site. Works with the configurator in a folder of the site or on a domain of its own (CONFIG.back, CONFIG.site).
+ */
+(function backLink() {
+  const link = $('#head-back');
+  if (!link) return;
+  const here = new URL('./', location.href);
+  const inFolder = here.pathname.replace(/\/$/, '').split('/').filter(Boolean).length > 0;
+  const home = CONFIG.back || (inFolder ? new URL('../', here).href : CONFIG.site);
+  let from = '';
+  try { from = sessionStorage.getItem('totem-from') || ''; } catch { /* private mode */ }
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    const siteHost = new URL(CONFIG.site).host.replace(/^www\./, '');
+    const ofSite = ref && (ref.origin === location.origin || ref.host.replace(/^www\./, '') === siteHost);
+    if (ofSite && !ref.href.startsWith(here.href)) { from = ref.href; try { sessionStorage.setItem('totem-from', from); } catch { /* private mode */ } }
+  } catch { /* no referrer */ }
+  link.href = from || home;
+})();
 document.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey) return;
   const home = e.target.closest('[data-home]');
@@ -318,17 +342,23 @@ function renderHome() {
   const asked = cars.findIndex((m) => `#car-${m.id}` === location.hash);
   pick = asked >= 0 ? asked : Math.min(pick, cars.length - 1);
   // every car in the header by its own emblem, on phones too (owner, 7 Dec 2026)
-  $('#head-model').innerHTML = `<nav class="picks" aria-label="Cars">${cars.map((m, i) => `<a href="#car-${m.id}" data-pick="${i}" data-car="${m.id}"${i === pick ? ' aria-current="true"' : ''}><img src="${m.logo}" alt="${esc(m.name)}"></a>`).join('')}</nav>`;
+  // 9 Dec 2026, night (owner: "the logos at the top are not right"): the cars by name, in the type of the house, upper
+  // case as the names of the models are everywhere; on phones the T12 Series reads "T12"
+  const label = (m) => m.name.replace(/^Totem /, '');
+  $('#head-model').innerHTML = `<nav class="picks picks--names" aria-label="Cars">${cars.map((m, i) => `<a href="#car-${m.id}" data-pick="${i}" data-car="${m.id}"${i === pick ? ' aria-current="true"' : ''}><span class="pk-l">${esc(label(m))}</span>${m.id === 't12' ? '<span class="pk-s" aria-hidden="true">T12</span>' : ''}</a>`).join('')}</nav>`;
   const stageCar = (m, i) => {
     const s = select[m.id] ?? { w: 1600, h: 900, car: [0.1, 0.2, 0.9, 0.9] };
     const [x0, y0, x1, y1] = s.car;
     const base = `assets/img/select/${m.id}`;
+    // 14 Dec 2026 (owner: "the mask under the cars shows its pixels"): the renders with the studio already turned to
+    // black and a soft edge (tools/select_black.py); the SP and the T12 keep their own pictures
+    const pic = s.full ? base : `${base}-k`;
     const url = (w) => `url('${new URL(`${base}-mask-${w}.png`, location.href).href}')`;
     return `
       <div class="pick-car${s.full ? ' is-full' : ''}" data-state="${i === pick ? 'on' : 'off'}" data-car="${m.id}"${i === pick ? '' : ' aria-hidden="true"'}
         style="--ar:${(s.w / s.h).toFixed(4)}; --cx:${((x0 + x1) / 2).toFixed(4)}; --cw:${(x1 - x0).toFixed(4)}; --top:${y0}; --bottom:${y1}; --mask-s:${url(800)}; --mask-l:${url(1600)}">
         <div class="pick-frame">
-          <img class="pick-photo" src="${base}-1600.webp" srcset="${base}-800.webp 800w, ${base}-1600.webp 1600w" sizes="(max-width: 699px) 130vw, 100vw" width="${s.w}" height="${s.h}" alt="${esc(m.name)}" decoding="async"${i === pick ? ' fetchpriority="high"' : ''}>
+          <img class="pick-photo" src="${pic}-1600.webp" srcset="${pic}-800.webp 800w, ${pic}-1600.webp 1600w" sizes="(max-width: 699px) 130vw, 100vw" width="${s.w}" height="${s.h}" alt="${esc(m.name)}" decoding="async"${i === pick ? ' fetchpriority="high"' : ''}>
           <div class="pick-back"><img class="pick-word" src="${wordOf(m.id)}" alt=""></div>
         </div>
       </div>`;
@@ -345,17 +375,7 @@ function renderHome() {
     </section>
     <section class="pick-more"></section>
     <div class="home-foot">
-      <details class="resume">
-        <summary>Open a saved configuration</summary>
-        <form id="resume-form" novalidate>
-          <label for="resume-link">Enter its code, or paste its link</label>
-          <div class="field-row">
-            <input id="resume-link" name="link" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="resume-error">
-            <button class="btn" type="submit">Open</button>
-          </div>
-          <p class="field-error" id="resume-error" hidden>Enter the code of twelve letters and digits written on the PDF, or the link of the configuration.</p>
-        </form>
-      </details>
+      ${resumeHtml()}
       ${legal()}
     </div>`;
   pickMore(cars[pick]);
@@ -374,6 +394,22 @@ function renderHome() {
   });
   stage.addEventListener('pointercancel', () => { from = null; });
 
+  resumeForm();
+}
+/** The form that opens a saved configuration by its code or link (the choice of the car, and the setups). */
+const resumeHtml = (label = 'Open a saved configuration') => `
+      <details class="resume">
+        <summary>${label}</summary>
+        <form id="resume-form" novalidate>
+          <label for="resume-link">Enter its code, or paste its link</label>
+          <div class="field-row">
+            <input id="resume-link" name="link" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="resume-error">
+            <button class="btn" type="submit">Open</button>
+          </div>
+          <p class="field-error" id="resume-error" hidden>Enter the code of twelve letters and digits written on the PDF, or the link of the configuration.</p>
+        </form>
+      </details>`;
+function resumeForm() {
   $('#resume-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = $('#resume-link').value;
@@ -437,22 +473,34 @@ function renderSetups(m) {
       </article>`;
   };
   const kept = SV.draftOf(m.id)?.token;
-  const pic = m.setupPic ?? { wide: m.hero.wide, tall: m.hero.tall, size: m.hero.size, tallSize: m.hero.tallSize };
-  main.className = 'setups';
+  // 14 Dec 2026 (owner: "no photograph behind the GT Super and the Electric: the emblem, then the title How will you
+  // drive, under it Begin from the starting specification, centred, with the way to start from a configuration
+  // already made; the section on carbon")
+  // 15 Dec 2026 (owner: the title speaks of the character of the car, not of how it is driven; under it one single
+  // sentence, to begin here or from a saved configuration)
+  main.className = 'setups setups--c';
   main.innerHTML = `
-    <picture class="sx-bg">
-      <source media="(max-width: 699px)" srcset="${heroSet(pic.tall)}" sizes="100vw">
-      <img src="${heroPath(pic.wide, 1600)}" srcset="${heroSet(pic.wide)}${pic.xl ? `, ${heroPath(pic.wide, pic.xl)} ${pic.xl}w` : ''}" sizes="(min-width: 1000px) 215vh, 100vw" width="${pic.size[0]}" height="${pic.size[1]}" alt="${esc(m.name)}" fetchpriority="high" decoding="async">
-    </picture>
     <div class="sx-head">
-      <h1 class="sx-title rise-words" aria-label="How will you drive your ${esc(m.short)}?"><span aria-hidden="true">${risingWords(`How will you drive your ${m.short.replace(/ /g, ' ')}?`)}</span></h1>
-      <p class="sx-lead">Begin from the starting specification, or from a setup, and change every detail choice by choice.</p>
-      ${kept ? `<a class="btn sx-resume" href="?model=${m.id}#c=${kept}" data-model="${m.id}">Continue where you left off</a>` : ''}
+      <img class="sx-emb" src="${m.logo}" alt="${esc(m.name)}">
+      <h1 class="sx-title rise-words" aria-label="Choose its character"><span aria-hidden="true">${risingWords('Choose its character')}</span></h1>
+      <p class="sx-lead">Begin from one of these four${kept ? `, <a class="sx-in" href="?model=${m.id}#c=${kept}" data-model="${m.id}">continue where you left off</a>` : ''}, or <button type="button" class="sx-in" data-resume-open aria-expanded="false">open a saved configuration</button></p>
+      <div class="sx-ways">
+        ${resumeHtml('Open a saved configuration')}
+      </div>
+    </div>
     </div>
     <div class="sx-list">
       ${card(ways[0], 0)}
       ${ways.slice(1).map((w, i) => card(w, i + 1)).join('')}
     </div>`;
+  resumeForm();
+  // the sentence under the title opens the field for the code or link
+  $('[data-resume-open]').addEventListener('click', (e) => {
+    const box = $('.setups .resume');
+    box.open = !box.open;
+    e.currentTarget.setAttribute('aria-expanded', String(box.open));
+    if (box.open) $('#resume-link').focus();
+  });
 }
 
 // ================================================================== configurator

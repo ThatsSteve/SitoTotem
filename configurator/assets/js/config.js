@@ -22,6 +22,10 @@ export const CONFIG = {
   api: 'api',
 
   site: 'https://www.totemautomobili.com',
+  // "Back to the website" in the header (15 Dec 2026). Empty: worked out by itself, the page of the site the visitor
+  // came from, else the home of the site ('../' while the configurator lives in a folder of the site, `site` when it
+  // is on a domain of its own, e.g. configurator.<domain>). Set a full address here to force it.
+  back: '',
   // Where the configurator is published (e.g. 'https://configurator.totemautomobili.com/'): the links written
   // in the PDF start from here. Empty: the address of the page, unless it is a local one (then the code only).
   publicBase: '',

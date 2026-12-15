@@ -1911,3 +1911,111 @@ details.card .fams { margin: var(--s3) 0 0; padding: 0; }
    the green GT Super before the boathouse. It stands a little right of the middle of its photograph, so the picture is
    held there: the body is never cut by the side of the screen. */
 @media (min-width: 700px) { .sx-bg img[src*="op46-gts"] { object-position: 60% 40%; } }
+
+/* ------------------------------------------------------------------ 9 Dec 2026, night: the choice of the car, again
+   Owner: "the logos at the start and the grey background are not right, find another layout; the GT Super logo behind
+   the cars is too large; the Sport Prototipo is too zoomed". The choice now stands on black: the studio of the render
+   goes to black everywhere but a pool of light under the wheels, so the car is grounded and no grey box is seen; the
+   emblem behind the car is a third smaller; the SP, a photograph in its own place, is shown whole and smaller on the
+   black with its emblem over it, instead of filling the stage; the header names the cars in words. Criterion: no grey
+   edge of the render visible at 1440 and 390 px; the emblem never wider than half the stage; the SP whole with black
+   all round. */
+body[data-view="home"] { background: #000; }
+body[data-view="home"] .head { background: rgba(0, 0, 0, 0.66); }
+body[data-view="home"] .pick-info { background: #000; }
+.pick-car:not(.is-full) .pick-back { background: linear-gradient(to bottom, #000 0, #000 84%, rgba(0, 0, 0, 0.55) 93%, rgba(0, 0, 0, 0.86) 100%); }
+.pick-car:not(.is-full) .pick-word { width: min(46%, 62cqw); opacity: 0.8; }
+.pick-car[data-car="gt-electric"] .pick-word { width: min(50%, 66cqw); }
+.pick-car[data-car="gt-super-sp"] .pick-frame {
+  --fw: min(100cqh * var(--ar) * 0.74, 80cqw);
+  left: calc(50cqw - var(--fw) / 2);
+  top: calc(100cqh - var(--fw) / var(--ar) - 3cqh);
+}
+.pick-car[data-car="gt-super-sp"] .pick-word { --lift: -150%; width: min(46%, 60cqw); top: 0; }
+@media (max-width: 699px) {
+  .pick-car[data-car="gt-super-sp"] .pick-frame { --fw: min(100cqh * var(--ar) * 0.78, 92cqw); }
+}
+/* the header: the cars by name */
+.picks--names a { --h: auto; height: 48px; padding: 0 var(--s3); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: var(--paper); }
+.picks--names a[aria-current="true"] { transform: none; }
+.picks--names .pk-s { display: none; }
+@media (max-width: 699px) {
+  .picks--names a { padding: 0 var(--s1); height: 44px; letter-spacing: 0.04em; }
+  .picks--names a[data-car="t12"] .pk-l { display: none; }
+  .picks--names .pk-s { display: inline; }
+}
+/* the SP's emblem stands over its photograph, on the black: no mask of the backdrop around it */
+.pick-car[data-car="gt-super-sp"] .pick-back { -webkit-mask: none; mask: none; overflow: visible; }
+
+/* ------------------------------------------------------------------ 14 Dec 2026: the choice of the car, again
+   Owner: "the mask under the cars shows its pixels; the Sport Prototipo whole photograph is not what I asked: the car
+   alone, or at least a different frame, maybe a light background for the prototype, to keep the models apart; the T12
+   emblem a little smaller". The GT Super and GT Electric renders now carry their black studio in the picture itself
+   (tools/select_black.py, soft edge), so nothing is darkened through the mask any more; the mask still hides the foot
+   of the emblem behind the roof. The SP stands on the light wall of the studio (--wall), its photograph framed in it
+   like a print, its emblem in black above. Criterion: no stepped edge at 1440 and 390 px; the SP the only light stage. */
+.pick-car:not(.is-full) .pick-back { background: none; }
+.pick-car[data-car="gt-super-sp"] { background: var(--wall); }
+.pick-car[data-car="gt-super-sp"] .pick-frame { --fw: min(100cqh * var(--ar) * 0.7, 76cqw); top: calc(100cqh - var(--fw) / var(--ar) - 6cqh); }
+.pick-car[data-car="gt-super-sp"] .pick-word { filter: invert(1); opacity: 0.9; --lift: -165%; }
+@media (max-width: 699px) {
+  .pick-car[data-car="gt-super-sp"] .pick-frame { --fw: min(100cqh * var(--ar) * 0.7, 86cqw); top: calc(100cqh - var(--fw) / var(--ar) - 5cqh); }
+}
+.pick-car[data-car="t12"] .pick-word { width: min(24%, 36cqw); }
+/* 14 Dec 2026 (owner, Enquire on the T12 Series: "not from the side; the photograph comes up from below"): the car of
+   the contact sheet rises into place from under the fold of its stage, no longer arriving from the right */
+@keyframes ct-up { from { opacity: 0; transform: translateY(12%); } to { opacity: 1; transform: none; } }
+.ct-stage img { animation-name: ct-up; }
+
+/* 14 Dec 2026: the setups of the GT Super and GT Electric on carbon, no photograph (owner): the emblem, the question,
+   its line and the ways to begin, centred over the four panes. The panes keep their glass on the carbon. */
+.setups--c { background: linear-gradient(rgba(34, 34, 34, 0.78), rgba(34, 34, 34, 0.78)), var(--page) url(../img/brand/carbon-totem.svg) 0 0 / 48px 48px; grid-template-rows: auto auto; align-content: center; gap: var(--s7); padding-block: var(--s7); }
+.setups--c .sx-head { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--s4); padding: 0 var(--gutter); text-shadow: none; }
+.setups--c .sx-title { grid-row: auto; max-width: none; }
+.setups--c .sx-lead, .setups--c .sx-resume { grid-column: auto; }
+.setups--c .sx-lead { display: block; font-style: italic; }
+.setups--c .sx-emb { display: block; width: auto; height: auto; max-width: min(300px, 64vw); max-height: 56px; }
+.setups--c .sx-emb[src$=".svg"] { height: 56px; }
+.setups--c .sx-ways { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: var(--s3); }
+.setups--c .resume { display: grid; justify-items: center; }
+.setups--c .resume summary { min-height: 46px; border: 1px solid var(--glass-line); color: var(--paper); }
+.setups--c .sx-list { align-self: start; }
+@media (max-width: 999px) {
+  .setups--c { display: block; padding-block: var(--s6) var(--s7); }
+  .setups--c .sx-head { position: static; padding-bottom: var(--s6); }
+  .setups--c .sx-list { margin-top: 0; }
+}
+@media (min-width: 1000px) { .setups--c { gap: var(--s5); padding-block: var(--s5); } .setups--c .sx-head { gap: var(--s3); } }
+
+/* 14 Dec 2026, later (owner: "changing car with the arrows I see a white background until the photograph changes;
+   the Sport Prototipo's photograph much larger, its background white with the carbon weave"). The light wall was the
+   background of the SP's whole scene, which is visible while it enters and leaves: it showed behind the other cars.
+   Now it is a layer of its own that fades with the scene, and it carries the Totem weave turned light. */
+.pick-car[data-car="gt-super-sp"] { background: none; }
+.pick-car[data-car="gt-super-sp"]::before { content: ""; position: absolute; inset: 0; background: #222 url(../img/brand/carbon-totem.svg) 0 0 / 48px 48px; filter: invert(1) brightness(1.04); opacity: 0; transition: opacity 500ms var(--ease); }
+.pick-car[data-car="gt-super-sp"][data-state="on"]::before { opacity: 1; }
+.pick-car[data-car="gt-super-sp"][data-state="in"]::before { transition: none; }
+.pick-car[data-car="gt-super-sp"] .pick-frame { --fw: min(100cqh * var(--ar) * 0.9, 90cqw); top: calc((100cqh - var(--fw) / var(--ar)) / 2); }
+.pick-car[data-car="gt-super-sp"] .pick-word { filter: none; opacity: 0.94; --lift: 55%; width: min(40%, 56cqw); }
+@media (max-width: 699px) { .pick-car[data-car="gt-super-sp"] .pick-frame { --fw: min(100cqh * var(--ar) * 0.9, 94cqw); top: calc((100cqh - var(--fw) / var(--ar)) / 2); } }
+@media (prefers-reduced-motion: reduce) { .pick-car[data-car="gt-super-sp"]::before { transition: none; } }
+
+/* 14 Dec 2026 (owner): the performance figures in the typeface of the GT Electric app, D-DIN (SIL OFL); the rest
+   of the configurator stays Fraunces. Documented exception in brand/00-regole-vigenti.md. */
+@font-face { font-family: "D-DIN"; src: url(../fonts/d-din.ttf) format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+.pick-specs dd, .at-eng-data b { font-family: "D-DIN", var(--font); font-weight: 400; font-variation-settings: normal; letter-spacing: 0.01em; }
+
+/* 15 Dec 2026: the setups, one sentence under the title; its ways in are words of the sentence, underlined */
+.setups--c .sx-in { font: inherit; color: var(--paper); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.setups--c .sx-in:hover { text-decoration-thickness: 2px; }
+.setups--c .sx-lead { max-width: none; }
+.setups--c .resume summary { display: none; }
+.setups--c .resume:not([open]) { display: none; }
+.setups--c .sx-ways:has(.resume:not([open])) { display: none; }
+
+/* 15 Dec 2026 (owner): the T12 emblem a little smaller again; "Back to the website" in the header, beside the wordmark */
+.pick-car[data-car="t12"] .pick-word { width: min(20%, 30cqw); }
+.head-back { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; padding: 0 var(--s2); font-size: var(--fs-xs); letter-spacing: 0.06em; white-space: nowrap; color: var(--paper); opacity: 0.72; transition: opacity var(--quick), color var(--slow) var(--ease); }
+.head-back:hover, .head-back:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 0.22em; }
+body[data-view="configurator"][data-tone="light"] .head-back { color: var(--ink); }
+@media print { .head-back { display: none; } }

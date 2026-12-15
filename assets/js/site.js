@@ -160,7 +160,8 @@
     var early = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); early.unobserve(e.target); } });
     }, { threshold: 0, rootMargin: '0px 0px 15% 0px' });
-    $('.gl32, .gl32__b, .gl40').forEach(function (el) { early.observe(el); });
+    /* 9 Dec 2026, night (owner): the motto starts as soon as its photograph comes on the screen */
+    $('.gl32, .gl32__b, .gl40, .mt45').forEach(function (el) { early.observe(el); });
   }
 
   var rvs = $('[data-rv]');
@@ -764,7 +765,7 @@
     c.addEventListener('click', function () {
       chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c); });
       var f = c.dataset.filter, n = 0;
-      $('.reg li').forEach(function (li) { var on = f === 'all' || li.dataset.model === f; li.hidden = !on; if (on) n++; });
+      $('.reg > li').forEach(function (li) { var on = f === 'all' || li.dataset.model === f; li.hidden = !on; if (on) n++; });
       var s = d.getElementById('filter-status'); if (s) s.textContent = n + ' cars shown';
       if (mo) ScrollTrigger.refresh();
     });
@@ -1097,9 +1098,19 @@
       if (k === cur) return; cur = k;
       items.forEach(function (f, i) { f.classList.toggle('is-on', i === k); });
       bs.forEach(function (b, i) { b.classList.toggle('is-on', i === k); b.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+      /* 15 Dec 2026: with every name in the list, on phones the list runs sideways: the lit name is brought into view
+         (the list alone moves, never the page) */
+      var b = bs[k], l = b && b.closest('ol,ul');
+      if (l && l.scrollWidth > l.clientWidth + 2) l.scrollTo({ left: b.getBoundingClientRect().left - l.getBoundingClientRect().left + l.scrollLeft - (parseFloat(getComputedStyle(l).paddingLeft) || 0), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
+    /* a name chosen by touch stays lit while its plate is in view, also when the row cannot bring it to the left edge
+       (the last plates of a long row); moving the row by hand gives the choice back to the row */
+    var hold = -1;
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (ev) { v.addEventListener(ev, function () { hold = -1; }, { passive: true }); });
+    $('[data-strip-p],[data-strip-n]', s).forEach(function (a) { a.addEventListener('click', function () { hold = -1; }); });
     function near() {
       q = 0;
+      if (hold >= 0) { set(hold); return; }
       var at = v.scrollLeft + pad(), best = 0, bd = Infinity;
       items.forEach(function (f, i) { var dd = Math.abs(x(f) - at); if (dd < bd) { bd = dd; best = i; } });
       if (v.scrollLeft >= v.scrollWidth - v.clientWidth - 2) best = items.length - 1;
@@ -1108,7 +1119,7 @@
     v.addEventListener('scroll', function () { if (!q) { q = 1; requestAnimationFrame(near); } }, { passive: true });
     if ('onscrollend' in v) v.addEventListener('scrollend', near);
     bs.forEach(function (b, i) {
-      b.addEventListener('click', function () { set(i); v.scrollTo({ left: x(items[i]) - pad(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+      b.addEventListener('click', function () { hold = i; set(i); v.scrollTo({ left: x(items[i]) - pad(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
     });
     near();
     /* 30 Nov 2026 (owner): data-auto, the plates move on by themselves while in view; a touch, a drag, the wheel or the
@@ -1441,7 +1452,30 @@
        from the top going up, while both photographs travel a little; the emblem, the line and the way in follow.
        The page comes to rest on a car only while it goes down. */
     var offT = null;
+    /* 9 Dec 2026, night (owner: "no blinds: the picture must come from nothing, already loaded, not uncovered over the
+       one before; surprise me"): every picture of the stage is fetched and decoded as soon as the stage is near, and
+       a car only enters once its picture is decoded (never drawn while it arrives). The car on the screen goes out into
+       the black; the next one is born from a line of light across the middle of the screen that opens into the picture
+       (parts.css, md50). */
+    var pics = sl.map(function (s) { return s.querySelector('img'); });
+    function ready(i) { var im = pics[i]; return !im || (im.complete && im.naturalWidth > 0); }
+    function load() { pics.forEach(function (im) { if (!im) return; im.loading = 'eager'; if (im.decode) im.decode().catch(function () {}); }); }
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { load(); near.disconnect(); } }, { rootMargin: '150% 0px' });
+      near.observe(w);
+    } else load();
+    var want = -1;
     function show(k) {
+      want = k;
+      if (k !== cur && !ready(k)) {   /* wait for the picture (at most 900 ms), then enter if it is still the one wanted */
+        var im = pics[k], go = function () { if (want === k) show2(k); };
+        if (im.decode) im.decode().then(go, go); else im.addEventListener('load', go, { once: true });
+        setTimeout(go, 900);
+        return;
+      }
+      show2(k);
+    }
+    function show2(k) {
       if (k === cur) return;
       var prev = cur; cur = k;
       w.classList.toggle('is-up', prev > k);
@@ -1496,7 +1530,18 @@
       end: function () { return '+=' + Math.round(Math.max(innerHeight * 0.55, Math.min(max(), innerHeight * 0.9))); },
       onToggle: function (self) { v.style.scrollSnapType = self.isActive ? 'none' : ''; },
       onUpdate: function (self) { if (v.style.scrollSnapType !== 'none') v.style.scrollSnapType = 'none'; v.scrollLeft = self.progress * max(); },
-      onLeave: function () { v.scrollLeft = max(); v.style.scrollSnapType = ''; },
+      /* 9 Dec 2026, night (owner: "going back up it must not take me back to the first prize, it must go to the screen
+         above, that's all"): once the last prize has arrived the hold is undone for good; the page is moved by the
+         same length at the same instant, so nothing on the screen jumps. Going up, Recognised is an ordinary screen
+         that shows the prize it reached, and the row can still be moved by hand. */
+      onLeave: function (self) {
+        var len = self.end - self.start;
+        v.style.scrollSnapType = '';
+        self.kill(true);
+        window.scrollTo(0, Math.max(0, (window.scrollY || pageYOffset) - len));
+        v.scrollLeft = max();
+        requestAnimationFrame(function () { v.scrollLeft = max(); ScrollTrigger.refresh(); });
+      },
       onLeaveBack: function () { v.scrollLeft = 0; v.style.scrollSnapType = ''; }
     });
   })();
@@ -1543,6 +1588,56 @@
         }
       });
       return function () { st.kill(); s.classList.remove('is-live'); row.style.transform = ''; };
+    }
+  });
+})();
+
+/* 9 Dec 2026, night (owner: "the arrivals of Models must be scenic, the picture already loaded, surprise me"): on the
+   Models page each car opens like a window that widens to the edges of the screen while the page goes down into it
+   (tied to the gesture, so it never plays on its own and never twice the same way); its picture is shown only once
+   decoded. The words follow when the scene is more than half on the screen (in2). Not with reduced motion. */
+(function () {
+  var d = document, ss = [].slice.call(d.querySelectorAll('.lu44'));
+  if (!ss.length || !window.gsap || !window.ScrollTrigger || !d.documentElement.classList.contains('mo')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  gsap.registerPlugin(ScrollTrigger);
+  ss.forEach(function (s) {
+    var im = s.querySelector('.lu29__h img');
+    function ld() { s.classList.add('is-dec'); }
+    if (!im || (im.complete && im.naturalWidth)) ld();
+    else if (im.decode) im.decode().then(ld, ld); else im.addEventListener('load', ld, { once: true });
+    if ('IntersectionObserver' in window && im) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { im.loading = 'eager'; o.disconnect(); } }, { rootMargin: '120% 0px' }).observe(s);
+    s.classList.add('rv');
+    // 14 Dec 2026 (owner: "the animation should play by itself when I reach the car, not advance only while I
+    // scroll"): the window opens once, in its own time, when the scene has come a quarter into the screen; it is set
+    // again only when the scene has gone back under the screen
+    ScrollTrigger.create({ trigger: s, start: 'top 74%', onEnter: function () { s.classList.add('rv-on'); } });
+    ScrollTrigger.create({ trigger: s, start: 'top bottom', onLeaveBack: function () { s.classList.remove('rv-on'); } });
+  });
+})();
+
+/* 9 Dec 2026, night · the house on the home (home32.house50): the GT Super in the hills opens from a window to the
+   whole screen. On wide screens the picture is held while the page goes down 70 % of a screen; on upright screens it
+   opens as it rises, unheld. The cabin at the end settles from closer as it comes up. Not with reduced motion. */
+(function () {
+  var d = document, b = d.querySelector('[data-h50]');
+  if (!b || !window.gsap || !window.ScrollTrigger || !d.documentElement.classList.contains('mo')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  gsap.registerPlugin(ScrollTrigger);
+  var w = b.querySelector('.h50__bw'), pic = w.querySelector('.bg'), cab = d.querySelector('.h50__dm .bg');
+  ScrollTrigger.matchMedia({
+    '(orientation: landscape) and (min-width: 800px)': function () {
+      var tl = gsap.timeline({ scrollTrigger: { trigger: b, start: 'top top', end: '+=70%', pin: true, scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true } });
+      tl.fromTo(w, { clipPath: 'inset(24% 31% 24% 31%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut' }, 0)
+        .fromTo(pic, { scale: 1.32 }, { scale: 1, ease: 'power2.out' }, 0);
+      var t2 = cab && gsap.fromTo(cab, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: cab.parentNode, start: 'top bottom', end: 'top top', scrub: 0.4 } });
+      return function () { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); t2 && t2.scrollTrigger && t2.scrollTrigger.kill(); t2 && t2.kill(); gsap.set([w, pic, cab], { clearProps: 'all' }); };
+    },
+    '(orientation: portrait), (max-width: 799px)': function () {
+      var t = gsap.timeline({ scrollTrigger: { trigger: b, start: 'top bottom', end: 'center 55%', scrub: 0.4 } });
+      t.fromTo(w, { clipPath: 'inset(14% 18% 14% 18%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out' }, 0)
+       .fromTo(pic, { scale: 1.25 }, { scale: 1, ease: 'power2.out' }, 0);
+      return function () { t.scrollTrigger && t.scrollTrigger.kill(); t.kill(); gsap.set([w, pic], { clearProps: 'all' }); };
     }
   });
 })();
