@@ -2019,3 +2019,208 @@ body[data-view="home"] .pick-info { background: #000; }
 .head-back:hover, .head-back:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 0.22em; }
 body[data-view="configurator"][data-tone="light"] .head-back { color: var(--ink); }
 @media print { .head-back { display: none; } }
+
+/* ================================================================== 15 Dec 2026, third round (owner, mostly phones)
+   Every rule of this round is here, item by item. "Stacked" below is the layout of phones held upright and of upright
+   tablets: every screen that is not the side-by-side layout (the same condition as `wide` in app.js, turned round). */
+
+/* 1. Phones, the choice of the car: the emblem of the model stands only in the bar between the two arrows, no longer
+   behind the car as well. The room kept above the car for the emblem goes too, so the car sits higher and the figures
+   come into the first screen. Wider screens keep the emblem above the car and its movement. */
+@media (max-width: 699px) {
+  .pick-word { display: none; }
+  .pick-car { --room: 0.1; }
+  .pick-stage { height: min(62vw, 50svh); }
+}
+
+/* 2. GT Super SP, the choice of the car, every screen: the photograph is the scene (owner: "larger, so the photograph
+   itself is the background, without the white carbon behind it"). It covers the stage unless that would cut the car:
+   then it stops at the car with a margin and the black of the page shows beyond it. The car keeps a small margin under
+   its wheels, so the room left over is above the roof, where the emblem stands. The emblem is placed on the stage, not
+   on the photograph (the top of the photograph may be out of sight), upright and white, over a veil that darkens the
+   sea behind it only there. --fleft and --ftop say where the photograph lies on the stage. */
+.pick-car[data-car="gt-super-sp"]::before { content: none; }
+.pick-car[data-car="gt-super-sp"] .pick-frame {
+  --fit: min(100cqw / (var(--cw) + 0.04), 100cqh * var(--ar) / (var(--bottom) - var(--top) + 0.1));
+  --fw: min(max(100cqw, 100cqh * var(--ar)), var(--fit));
+  --fh: calc(var(--fw) / var(--ar));
+  --gap: calc(100cqw - var(--fw));
+  --vgap: calc(100cqh - var(--fh));
+  --fleft: clamp(min(var(--gap), var(--gap) / 2), 50cqw - var(--cx) * var(--fw), max(0px, var(--gap) / 2));
+  --ftop: clamp(min(var(--vgap), var(--vgap) / 2), 100cqh - (var(--bottom) + 0.03) * var(--fh), max(0px, var(--vgap) / 2));
+  left: var(--fleft); top: var(--ftop);
+}
+.pick-car[data-car="gt-super-sp"] .pick-back { top: 0; bottom: 0; height: auto; }
+.pick-car[data-car="gt-super-sp"] .pick-word {
+  --lift: 0%;
+  left: calc(50cqw - var(--fleft)); top: calc(max(0px, var(--ftop)) - var(--ftop) + var(--s5));
+  width: min(26cqw, 380px); opacity: 1; filter: none;
+  transform: translate(-50%, 0);
+}
+.pick-car[data-car="gt-super-sp"][data-state="in"] .pick-word { transform: translate(-50%, 60%); }
+.pick-car[data-car="gt-super-sp"][data-state="out"] .pick-word { transform: translate(-50%, 0); }
+@media (min-width: 700px) {
+  .pick-car[data-car="gt-super-sp"] .pick-frame::before { content: ""; position: absolute; left: 0; right: 0; top: calc(max(0px, var(--ftop)) - var(--ftop)); height: 24cqh; background: linear-gradient(to bottom, var(--glass), rgba(10, 10, 10, 0)); pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick-car[data-car="gt-super-sp"][data-state] .pick-word { transform: translate(-50%, 0); }
+}
+
+/* 3. "Back to the website": further from the wordmark, smaller and closer set; on phones at the right end of the row
+   and in one word. Its colour followed the light studio wall on every screen, but on stacked screens the header is
+   always dark: there it stays white (it was black on black). */
+.head-back { margin-left: var(--s5); min-height: 44px; padding: 0 var(--s1); font-size: calc(var(--fs-xs) - 1px); letter-spacing: 0.02em; opacity: 0.66; }
+.head-back .hb-s { display: none; }
+@media (max-width: 699px) {
+  .head { gap: var(--s3); }
+  .head-back { margin-left: auto; margin-right: 0; }
+  .head-back .hb-l { display: none; }
+  .head-back .hb-s { display: inline; }
+}
+@media (max-width: 999px) and (orientation: portrait), (max-width: 639px), (max-width: 999px) and (min-height: 541px) {
+  body[data-view="configurator"][data-tone="light"] .head-back { color: var(--paper); }
+}
+
+/* 4. Enquire (T12 Series, GT Super SP): the sheet scrolled slowly and its opening stuttered, above all on phones.
+   Causes: the sheet is the box that scrolls and it blurred the whole page behind it (backdrop-filter, 30 px) on every
+   frame; the photograph was faded with a mask while it moved; the "Close" button blurred the photograph under it; the
+   sheet itself rose while the photograph rose inside it. Now the sheet of the enquiry is opaque, the photograph fades
+   under a gradient laid over it, and the sheet only appears while the photograph rises. On phones every sheet (the
+   review too) is opaque for the same reason. (The keyboard called at once on touch screens: app.js, openContact.) */
+.sheet:has(.sheet-contact) { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sheet[open]:has(.sheet-contact) { animation-name: appear; }
+.ct-stage img { -webkit-mask-image: none; mask-image: none; }
+.ct-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 30%; background: linear-gradient(to bottom, rgba(0, 0, 0, 0), var(--ink)); pointer-events: none; }
+.ct-close { background: var(--glass-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 999px) {
+  .sheet { background: var(--glass-sheen), var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sheet:has(.sheet-contact) { background: var(--ink); }
+}
+
+/* 5. "open a saved configuration" (and "continue where you left off"): plainly underlined, a line that reads as one
+   on a phone too; the words carry it as well as the button, whatever the browser does with a button's own text. */
+.setups--c .sx-in, .setups--c .sx-in > span { text-decoration-line: underline; text-decoration-thickness: max(1.5px, 0.07em); text-underline-offset: 0.2em; text-decoration-skip-ink: none; }
+.setups--c .sx-in:hover, .setups--c .sx-in:hover > span { text-decoration-thickness: max(2px, 0.1em); }
+.setups--c .sx-in { min-height: 44px; }
+
+/* 6. The Totem wordmark, inside a configuration: larger (owner: "too small", phones above all). On phones it was
+   also squeezed: since "Back to the website" stands in the header the row was too full and the wordmark, the only
+   piece free to shrink, was pressed to half its width (63 px for a drawing 133 px wide at that height). It now keeps
+   its proportions; "All models" gives way on phones (the wordmark leads to the same page, as it already did on the
+   narrowest ones) and the emblem of the model may shrink. */
+body[data-view="configurator"] .head-logo img { height: var(--s4); }
+@media (max-width: 759px) { body[data-view="configurator"] .head-logo img { height: 13px; } }
+@media (max-width: 699px) {
+  body:not([data-view="home"]) .head-logo { flex: none; }
+  body:not([data-view="home"]) .head-model > a[data-home] { display: none; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) { body[data-view="configurator"] .head-logo img { height: var(--s3); } }
+
+/* 14. Phones: an option keeps its size when it is chosen. Its description appeared inside it only once chosen, and
+   a line of facts or figures opened under it: both are left out there (owner: "the button changes size"). Lists whose
+   descriptions are always on show keep them. */
+@media (max-width: 699px) {
+  .ox.is-on .ox-desc { display: none; }
+  .ox-lay.is-plain .ox.is-on .ox-desc { display: block; }
+}
+@media (max-width: 999px) {
+  .opt-fact, .ox-item > .ox-more-desc, .opt .opt-data { display: none; }
+  .opt-more:not(:has(> :not(.opt-fact))) { display: none; }
+}
+
+/* 15. Phones: no room kept for a photograph in the groups of the atelier. The photograph of an option opens under
+   the option touched (app.js, listHtml and inPicHtml), whole, and unfolds smoothly; the photograph beside the list
+   and the three of a scene are for wider screens. */
+.ox-inpic { display: none; }
+@keyframes inpic-open { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
+@media (max-width: 999px) {
+  .ox-lay .ox-fig, .sc .sc-pics { display: none; }
+  /* the seats: the photographs of a seat come once its card has been touched (ui.seatOpen, class is-tapped) */
+  .st-open:not(.is-tapped) .st-scene { display: none; }
+  .ox-inpic { display: grid; grid-template-rows: 1fr; }
+  .ox-inpic-in { min-height: 0; overflow: hidden; }
+  .ox-inpic-pic { display: block; width: min(100%, calc(50svh * var(--ar))); aspect-ratio: var(--ar); margin: 0 auto var(--s2); padding: 0; overflow: hidden; background: var(--surface); cursor: zoom-in; }
+  .ox-inpic-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ox-item.is-fresh > .ox-inpic { animation: none; }
+}
+@media (max-width: 999px) and (prefers-reduced-motion: no-preference) {
+  .ox-item.is-fresh > .ox-inpic { animation: inpic-open 520ms var(--ease-out) both; }
+}
+
+/* 7, 9, 10. Stacked screens (phones held upright), for one hand. From the top: what is read (the total and the step,
+   with a line that fills as the steps go by), the car, the choice in hand; then the steps and their choices; at the
+   foot, fixed, what is operated: the arrows with the name of the view and the button that enlarges the car, then
+   Exterior / Cabin, back and Next. dock() in app.js moves the controls there; nothing is written twice. */
+.read { display: none; }
+@media (max-width: 999px) and (orientation: portrait), (max-width: 639px), (max-width: 999px) and (min-height: 541px) {
+  .conf { --read-h: 52px; --dock-h: 116px; }
+  /* the top: read only */
+  .read { position: sticky; top: 0; z-index: 7; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); height: var(--read-h); padding: 0 var(--gutter); background: var(--ink); }
+  .read::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--at, 0) * 100%); background: var(--paper); transition: width var(--slow) var(--ease-out); }
+  .read .total { flex: 1; min-height: 44px; align-content: center; }
+  .read .total strong { font-size: var(--fs-l); }
+  .read .bar-step { display: block; margin: 0; font-size: var(--fs-s); color: var(--paper-soft); white-space: nowrap; }
+  /* the car: under the strip; 7. centred (its track was as wide as the picture, 110% of the screen, and began at the
+     left edge: the car stood 5% of the screen to the right) */
+  .stage { top: var(--read-h); --pich-l: clamp(60vw, 38svh, 76vw); --pich-c: clamp(36vw, 24svh, 46vw); --pich: var(--pich-l); transition: margin-bottom 420ms var(--ease); }
+  .stage-mid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  /* 9. the small picture leaves under it the room the large one took, so the page keeps its height and the scroll
+     position never moves because the picture changed size */
+  /* scroll-margin-bottom only carries that difference, in px, to compact() in app.js */
+  .stage { scroll-margin-bottom: calc(var(--pich-l) - var(--pich-c)); }
+  .conf.is-compact .stage { --pich: var(--pich-c); margin-bottom: calc(var(--pich-l) - var(--pich-c)); }
+  .conf.is-compact[data-mode="render"] .stage-grow, .stage-grow { display: none; }
+  .now { grid-column: 1 / -1; min-height: 48px; padding-right: var(--gutter); }
+  .rail { top: calc(var(--read-h) + var(--stage-h, 0px)); }
+  .conf[data-place="atelier"] .rail { top: var(--read-h); }
+  .panel-scroll { padding-bottom: calc(var(--dock-h) + var(--s7) + env(safe-area-inset-bottom)); }
+  .conf[data-place="atelier"] .atelier { padding-bottom: calc(var(--dock-h) + var(--s7) + env(safe-area-inset-bottom)); }
+  /* the foot: operated with the thumb */
+  .bar {
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px auto; gap: var(--s2); align-items: center;
+    min-height: 0; padding: var(--s2) max(var(--gutter), env(safe-area-inset-left)) calc(var(--s2) + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-right));
+    background: var(--glass-solid); border-top: 1px solid var(--hairline-soft); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .bar .viewbar { display: contents; }
+  .bar .stepper { grid-row: 1; grid-column: 1 / 3; display: flex; align-items: center; height: 44px; padding: 0; border-radius: var(--r-pill); background: var(--tint); }
+  .bar .stepper button { width: 44px; height: 44px; }
+  .bar .view-name, .conf:not([data-mode="photos"]) .bar .view-name { position: static; flex: 1; width: auto; height: auto; min-width: 0; overflow: hidden; clip-path: none; font-size: var(--fs-s); white-space: nowrap; }
+  .conf[data-single] .bar .stepper { display: flex; visibility: hidden; }
+  .bar .immerse { grid-row: 1; grid-column: 3; justify-self: end; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--paper); background: var(--tint); border: 1px solid var(--glass-line); }
+  .bar .immerse svg { width: 20px; height: 20px; }
+  .bar .seg { grid-row: 2; grid-column: 1; justify-self: start; height: 44px; margin: 0; padding: 0; }
+  .bar .seg button { min-height: 44px; padding: 0 var(--s4); }
+  .bar #nav-back { grid-row: 2; grid-column: 2; }
+  .bar #nav-next { grid-row: 2; grid-column: 3; }
+  /* the atelier has no views to turn: only the way back and on */
+  .conf[data-place="atelier"] .bar { row-gap: 0; }
+  .conf[data-place="atelier"] .bar .stepper, .conf[data-place="atelier"] .bar .immerse, .conf[data-place="atelier"] .bar .seg { display: none; }
+}
+@media (max-width: 999px) and (prefers-reduced-motion: reduce) { .stage { transition: none; } .read::after { transition: none; } }
+
+/* 11. Phones held sideways (the side-by-side layout, lower): complete and inside the screen.
+   - The total was cut: its box hides what overflows and a total of seven figures was wider than the room left by
+     the step, back and Next. The figures are a step smaller there and the two round buttons the size of a touch
+     (44 px), so "€ 1,250,000" fits.
+   - The name of the view and the button that shows the car alone were left out: both are back, as on a desk.
+   - The page reaches under the notch and the rounded corners (viewport-fit=cover): the layout keeps clear of them. */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) {
+  .conf { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  body[data-view="configurator"] .head { padding-left: max(var(--s4), env(safe-area-inset-left)); }
+  .panel .total strong, .bar .total strong { font-size: var(--fs-m); }
+  .bar { gap: var(--s2); }
+  .bar .bar-step { margin: 0; font-size: var(--fs-s); }
+  .bar #nav-back, .bar #nav-next { min-height: 44px; height: 44px; }
+  .bar #nav-back { width: 44px; }
+  .immerse { display: grid; width: 38px; height: 38px; }
+  .immerse svg { width: 18px; height: 18px; }
+  .conf:not([data-mode="photos"]) .view-name, .view-name { position: static; flex: 1; width: auto; height: auto; min-width: 0; max-width: 11em; overflow: hidden; clip-path: none; font-size: var(--fs-xs); }
+  .stepper { flex: 0 1 auto; min-width: 0; }
+  .stepper button { width: 38px; }
+}
+
+/* 2, low screens (phones held sideways): there the car fills the height of the scene and no room is left above its
+   roof, so the emblem of the GT Super SP stays in the row of the figures only, as on phones held upright. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .pick-car[data-car="gt-super-sp"] .pick-word, .pick-car[data-car="gt-super-sp"] .pick-frame::before { display: none; }
+}

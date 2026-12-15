@@ -8487,3 +8487,87 @@ main>.pa49{z-index:auto!important}
   .lu29--t12.lu44 .lu29__h>.bg{position:relative;inset:auto;flex:none;aspect-ratio:2600 / 1462;margin-bottom:-7%}
   .lu29--t12.lu44 .lu29__h>.bg img{-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent);mask-image:linear-gradient(to bottom,#000 84%,transparent)}
 }
+
+
+/* ==== 15 Dec 2026, third round (owner's dictation, phones first) ====================================================
+   op55 · home opening: the shade over the top of the photograph goes (the wordmark was greyed by it): the wordmark is
+   plain white on the sky; only the foot keeps its shade, under the title. On phones the wordmark sits lower, clear of
+   the menu, and the title and its button are centred like the wordmark. P1 (one subject, one title, one button). */
+.op44.op45::after{background:linear-gradient(to bottom,transparent 56%,rgba(0,0,0,.34) 74%,rgba(0,0,0,.8))}
+@media (max-width:799px){
+  .op44.op45::after{background:linear-gradient(to bottom,transparent 52%,rgba(0,0,0,.4) 68%,rgba(0,0,0,.84))}
+  .op45 .op44__logo{padding-top:calc(var(--hd) + var(--pad) + 12px)}
+  .op45 .op44__t{justify-items:center;text-align:center}
+  .op45 .op44__b{justify-self:center}
+  .op45 .op44__b .btns{justify-content:center}
+}
+/* h33v · "Models" on phones: larger and nearer the top of its band (owner: "small and too low") */
+@media (max-width:799px){
+  .p-index .h33v{padding:36px var(--pad) 28px}
+  .p-index .h33v .h32v__t .t1:not(#_):not(#__){font-size:clamp(3.4rem,18vw,4.8rem)!important}
+}
+/* mt55 · the motto: room under the line for the descenders (the "g" was cut by the box of the mask), and the writing
+   starts when the motto is really on the screen (site.js adds .mt-go at 55 % in view), not as soon as its top shows */
+.mt45 .mt45__t .mt45__l>span{padding:.08em .06em .3em;margin:-.08em -.06em -.3em}
+@media (prefers-reduced-motion:no-preference){
+  .mo.js-mt .mt45.in:not(.mt-go) .mt45__t .mt45__l>span{-webkit-mask-position:100% 0;mask-position:100% 0;transition:none}
+}
+/* h55 · the house: regular weight for the statement (it was light and thin); on upright screens the words stand on the
+   photograph, a shade over it, the statement at the top and the line with its way in at the foot */
+.h52__s{font-weight:400}
+.h52__p{color:#fff}
+.lu44 .lu29__l,.h32v__p{font-weight:400}
+@media (max-width:799px),(orientation:portrait){
+  .h52.h53{display:flex;flex-direction:column;min-height:max(100svh,600px);padding:calc(var(--hd) + 20px) 0 var(--pad)}
+  .h53 .h52__m{position:absolute;inset:0;aspect-ratio:auto}
+  .h52.h53::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.3) 38%,rgba(0,0,0,.3) 52%,rgba(0,0,0,.78))}
+  .h53 .h52__w{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:0 var(--pad)}
+  .h53 .h52__w .h52__p{margin-top:auto}
+  .h53 .h52__w .btns{margin-top:18px}
+}
+/* lu55b · the scenes of the models: the photograph is developed out of the black (opacity only, 1.2 s, when the scene
+   is well on the screen and its picture decoded), then the emblem, the line and the way in rise. It replaces the
+   48 px rise of lu54, which on phones read as a picture loading late. P6: one arrival per scene. */
+@media (prefers-reduced-motion:no-preference){
+  .mo .lu44.rv:not(.lu29--t12) .lu29__h{background:#000}
+  .mo .lu44.rv .lu29__h>.bg{opacity:0!important;transform:none;transition:opacity .3s ease}
+  .mo .lu44.rv.rv-on.is-dec .lu29__h>.bg{opacity:1!important;transform:none;transition:opacity 1.2s cubic-bezier(.25,.1,.25,1)}
+  .mo .lu44.rv .lu29__h>.bg img{scale:1.04}
+  .mo .lu44.rv.rv-on.is-dec .lu29__h>.bg img{scale:1;transition:scale 2.4s var(--settle)}
+  .mo .lu44.rv .lu29__h::after{opacity:0;transition:opacity .3s}
+  .mo .lu44.rv.rv-on.is-dec .lu29__h::after{opacity:1;transition:opacity 1.2s ease .2s}
+  .mo .lu44.rv .lu29__w>*{opacity:0!important;transform:translateY(22px)}
+  .mo .lu44.rv.rv-on.is-dec .lu29__w>*{opacity:1!important;transform:none;transition:opacity .9s ease .55s,transform 1.1s var(--settle) .55s}
+  .mo .lu44.rv.rv-on.is-dec .lu29__w>*+*{transition-delay:.7s}
+  .mo .lu44.rv.rv-on.is-dec .lu29__w>.lu29__go{transition-delay:.85s}
+}
+/* T12 on upright screens: the render, close on the front of the chassis, fills the scene like the other three; the
+   grey plate under a separate picture is gone (it replaces the rules of the block "T12 on upright screens" above) */
+@media (orientation:portrait){
+  .lu29--t12.lu44 .lu29__h{min-height:min(100svh,180vw);background:#000}
+  .lu29--t12.lu44 .lu29__w{order:0}
+  .lu29--t12.lu44 .lu29__h>.bg{position:absolute;inset:0;flex:initial;aspect-ratio:auto;margin-top:0}
+  .lu29--t12.lu44 .lu29__h>.bg img{-webkit-mask-image:none;mask-image:none}
+}
+/* h38n · the names run by themselves in one row (two copies, the row moves by one copy and starts again); it stops
+   under the pointer, a finger or the keyboard. The photographs below stand still. Reduced motion: one still row
+   that can be scrolled by hand. Wide photographs are shown whole in the upright plates (Artemide, Iperia). */
+.h38n__mq{overflow:hidden;margin:clamp(24px,4svh,40px) calc(-1 * var(--er)) clamp(20px,3.4svh,36px) calc(-1 * var(--edge));
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 90%,transparent)}
+.h38n__mqr{display:flex;width:max-content}
+.h38n__mq .h38n__l{flex:none;overflow:visible;margin:0;padding:0 clamp(18px,2.6vw,40px) 0 0;-webkit-mask-image:none;mask-image:none}
+@media (max-width:799px){.h38n__mq{margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad))}.h38n__mq .h38n__l{margin:0;padding:0 22px 0 0}}
+@keyframes h38mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:no-preference){
+  .h38n__mqr{animation:h38mq 70s linear infinite}
+  .h38n__mq:hover .h38n__mqr,.h38n__mq:focus-within .h38n__mqr,.h38n__mq.is-held .h38n__mqr{animation-play-state:paused}
+}
+@media (prefers-reduced-motion:reduce){.h38n__mq{overflow-x:auto;scrollbar-width:none}.h38n__mq .h38n__l[aria-hidden]{display:none}}
+.h38n__f--w{position:relative;background-size:cover;background-position:50% 50%}
+.h38n__f--w::before{content:"";position:absolute;inset:0;-webkit-backdrop-filter:blur(28px) brightness(.22);backdrop-filter:blur(28px) brightness(.22)}
+.h38n__f--w :is(a,picture){position:relative;display:block;height:100%}
+.h38n__f--w img{object-fit:contain!important}
+/* h32i · One of one: the three pictures in one row at one height (owner's second option, kept after comparing it with
+   the staggered plate: at 390 px the stagger read as misplaced pictures); they still arrive one after the other */
+.h32i__g{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.h32i__f--1,.h32i__f--2{margin-top:0}

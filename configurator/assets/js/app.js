@@ -434,13 +434,23 @@ document.addEventListener('keydown', (e) => {
   pickCar(pick + d, d);
 });
 
+/** The privacy notice of the site: beside the configurator while it lives in a folder of the site, else on the site. */
+const privacyUrl = () => {
+  const here = new URL('./', location.href);
+  const inFolder = here.pathname.replace(/\/$/, '').split('/').filter(Boolean).length > 0;
+  return inFolder ? new URL('../privacy.html', here).href : `${CONFIG.site.replace(/\/$/, '')}/privacy.html`;
+};
+// 15 Dec 2026, third round (owner: "the notes at the foot, such as the configuration kept in this browser, must go:
+// they mean nothing to a client and may raise unfounded doubts; keep only what viewing the site strictly asks, very
+// little text"). Three things stay: what the prices and the pictures are (price indication, pictures that do not
+// bind), the non-affiliation notice (mandatory, brand rules) and the way to the privacy notice of the site, which is
+// where anything about data belongs.
 function legal() {
   return `
     <footer class="legal">
-      <p>Prices in euro, excluding VAT. Renderings and colors on screen are indicative; every configuration is confirmed with the atelier before an order.</p>
-      <p>The configuration in progress is kept in this browser for 30 days, to continue where you left off. A configuration with a code is kept by the atelier under that code, with the choices only: no name, address or contact. The enquiry form sends the atelier only what you write in it.</p>
+      <p>Prices in euro, excluding VAT. Renderings and colors are indicative.</p>
       <p>${DISCLAIMER}</p>
-      <p><a href="${CONFIG.site}">totemautomobili.com</a></p>
+      <p><a href="${privacyUrl()}">Privacy</a></p>
     </footer>`;
 }
 
@@ -483,7 +493,7 @@ function renderSetups(m) {
     <div class="sx-head">
       <img class="sx-emb" src="${m.logo}" alt="${esc(m.name)}">
       <h1 class="sx-title rise-words" aria-label="Choose its character"><span aria-hidden="true">${risingWords('Choose its character')}</span></h1>
-      <p class="sx-lead">Begin from one of these four${kept ? `, <a class="sx-in" href="?model=${m.id}#c=${kept}" data-model="${m.id}">continue where you left off</a>` : ''}, or <button type="button" class="sx-in" data-resume-open aria-expanded="false">open a saved configuration</button></p>
+      <p class="sx-lead">Begin from one of these four${kept ? `, <a class="sx-in" href="?model=${m.id}#c=${kept}" data-model="${m.id}"><span>continue where you left off</span></a>` : ''}, or <button type="button" class="sx-in" data-resume-open aria-expanded="false"><span>open a saved configuration</span></button></p>
       <div class="sx-ways">
         ${resumeHtml('Open a saved configuration')}
       </div>
@@ -516,6 +526,7 @@ function renderConfigurator(quick = false) {
   main.removeAttribute('data-immersive');
   main.innerHTML = `
     <h1 class="sr">${esc(m.name)}, configurator</h1>
+    <div class="read" id="read"></div>
     <section class="stage" id="stage" aria-label="The car">
       <div class="stage-mid" id="mid">
         <div class="stage-pic" id="pic"><div class="plate"><img class="plate-img" alt="" width="1600" height="900" decoding="async"><img class="plate-emb" alt="" aria-hidden="true" width="1600" height="900"><img class="plate-img" alt="" width="1600" height="900" decoding="async"><img class="plate-emb" alt="" aria-hidden="true" width="1600" height="900"></div><canvas class="part-glow" id="part-glow" width="800" height="450" aria-hidden="true"></canvas><p class="part-tip" id="part-tip" hidden></p></div>
@@ -579,6 +590,8 @@ function renderConfigurator(quick = false) {
   // the rail fades only on the side where more steps wait, so the first and the last are never veiled
   const rail = $('#rail-in');
   rail.addEventListener('scroll', () => railEdges(rail), { passive: true });
+  picHand = null;
+  dock();
   renderPanel(0);
   renderBar();
   renderStage(true);
@@ -587,6 +600,47 @@ function renderConfigurator(quick = false) {
 
 // stacked layout: the rail stays just under the picture, whatever the picture's height
 const stageWatch = new ResizeObserver(([entry]) => main.style.setProperty('--stage-h', `${Math.round(entry.contentRect.height)}px`));
+
+/**
+ * Phones held upright, for one hand (owner, 15 Dec 2026): what is only read goes to the top, what is operated to the
+ * foot. The same controls change place, they are not written twice: the total and the step number move from the bar
+ * at the foot to a strip at the top (#read); the controls of the view (Exterior / Cabin, the arrows with the name of
+ * the view, the button that enlarges the car) move from the stage into the bar at the foot, above "Next". On wide
+ * screens and on phones held sideways everything is where renderConfigurator() wrote it.
+ */
+function dock() {
+  const read = $('#read');
+  const bar = $('#bar');
+  const viewbar = $('#viewbar');
+  const stage = $('#stage');
+  if (!read || !bar || !viewbar || !stage) return;
+  const total = $('.total', main);
+  const step = $('#bar-step');
+  if (wide.matches) {
+    if (viewbar.parentElement !== stage) stage.append(viewbar);
+    if (total.parentElement !== bar) bar.prepend(total, step);
+    main.classList.remove('is-compact');
+  } else {
+    if (total.parentElement !== read) read.append(total, step);
+    if (viewbar.parentElement !== bar) bar.prepend(viewbar);
+    main.removeAttribute('data-immersive');
+  }
+  growLabel();
+}
+/** The button that enlarges the car says what it will do: on phones it makes the picture larger or smaller, on wide
+ *  screens it shows the car alone or brings the options back. */
+function growLabel() {
+  const b = $('.immerse');
+  if (!b) return;
+  const phone = !wide.matches;
+  const on = !phone && main.hasAttribute('data-immersive');
+  const small = phone && main.classList.contains('is-compact');
+  const name = phone ? (small ? 'Show the car larger' : 'Show the car smaller') : (on ? 'Show the options' : 'Full view');
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', name);
+  b.title = name;
+  b.innerHTML = (phone ? !small : on) ? ICON_COLLAPSE : ICON_EXPAND;
+}
 
 /** A short loading stands between the page of the cars and the studio; it lifts when the first rendering is ready. */
 function openStudio(quick) {
@@ -699,6 +753,8 @@ function renderRail() {
   // where the configuration stands, always in sight at the foot of the screen
   const where = $('#bar-step');
   if (where) { where.textContent = `${i + 1} / ${list.length}`; where.setAttribute('aria-label', `Step ${i + 1} of ${list.length}`); }
+  // phones: the line under the total fills as the steps go by (app.css, .read)
+  main.style.setProperty('--at', ((i + 1) / list.length).toFixed(4));
   const box = $('#rail-in');
   box.innerHTML = list.map((x) => `<button type="button" data-step="${x.id}"${x.id === cur ? ' aria-current="step"' : ''} title="${esc(x.title)}">${esc(SHORT[x.id] ?? x.title)}</button>`).join('');
   const on = $('[aria-current]', box);
@@ -905,7 +961,22 @@ function carplayHtml(g, on) {
  * one its samples, colors and note.
  */
 const PLAIN = new Set(['carbon-tint', 'exhaust-options', 'seat-shell']);
-function listHtml(g, { tex = false, thumbs = true } = {}) {
+/**
+ * Phones (owner, 15 Dec 2026): a group keeps no room for a photograph. The photograph of an option opens inside the
+ * list, under the option just touched, and closes when another is touched; before any touch the step is only its
+ * choices. ui.tapped says, group by group, which option is open; goStep() empties it. Wider screens keep the
+ * photograph beside the list (figureHtml, sceneHtml).
+ */
+const narrow = matchMedia('(max-width: 999px)');
+function inPicHtml(g, o) {
+  const p = S.photoSizes[o.photo];
+  return `
+        <div class="ox-inpic"><div class="ox-inpic-in">
+          <button type="button" class="ox-inpic-pic" style="--ar:${(p.w / p.h).toFixed(4)}" data-atfig="${o.photo}" data-name="${esc(o.name)}" aria-label="${esc(o.name)}, full screen">${photo(o.photo, { sizes: '100vw', alt: o.name, eager: true })}</button>
+        </div></div>`;
+}
+function listHtml(g, { tex = false, thumbs = true, inpic = false } = {}) {
+  const open = inpic && narrow.matches ? ui.tapped?.[g.id] : null;
   const type = g.multi ? 'checkbox' : 'radio';
   const picked = S.selected(state, g).map((o) => o.id);
   const carplay = g.id === 'infotainment' && picked.includes('carplay');
@@ -930,13 +1001,14 @@ function listHtml(g, { tex = false, thumbs = true } = {}) {
           ${on && o.finishes ? `<span class="ox-chev${ui.cardOpen?.[g.id] !== false ? ' is-open' : ''}" aria-hidden="true"></span>` : ''}
           <span class="ox-mark${g.multi ? ' is-box' : ''}" aria-hidden="true"></span>
         </label>
+        ${open === o.id && o.photo && S.photoSizes[o.photo] ? inPicHtml(g, o) : ''}
         ${on && t && o.desc ? `<p class="ox-more-desc">${esc(o.desc)}</p>` : ''}
         ${on && g.id === 'fabric' && o.kinds ? clothWall(g) : ''}
         ${on && g.id === 'infotainment' && o.id === 'screen' ? carplayHtml(g, carplay) : ''}
         ${on ? optionMore(g, o) : ''}
       </div>`;
   }).join('');
-  return `<div class="ox-list" role="${g.multi ? 'group' : 'radiogroup'}" aria-label="${esc(g.title)}">${rows}</div>`;
+  return `<div class="ox-list"${inpic ? ' data-inpic' : ''} role="${g.multi ? 'group' : 'radiogroup'}" aria-label="${esc(g.title)}">${rows}</div>`;
 }
 
 /** A group of the atelier: its photograph beside its alternatives, listed one under the other. */
@@ -958,7 +1030,7 @@ function atelierBody(g) {
   return `
     <div class="ox-lay${fig ? '' : ' is-bare'}${g.options.length <= 3 ? ' is-few' : ''}">
       ${fig ? figureHtml(g, fig) : ''}
-      <div class="ox-side">${groupHead(g)}${examples}${listHtml(g, { thumbs: !NO_THUMBS.has(g.id) })}${g.gallery ? bandHtml(g.gallery, `${g.id}~gallery`, 'at-examples') : ''}</div>
+      <div class="ox-side">${groupHead(g)}${examples}${listHtml(g, { thumbs: !NO_THUMBS.has(g.id), inpic: Boolean(fig) })}${g.gallery ? bandHtml(g.gallery, `${g.id}~gallery`, 'at-examples') : ''}</div>
     </div>`;
 }
 
@@ -1077,7 +1149,7 @@ function seatsHtml(g) {
         <span class="st3-name">${esc(c.name)}</span>
         <span class="st3-foot"><span class="st3-price">${esc(c.price)}</span><span class="st3-state">${c.id === kind ? 'Chosen' : 'Choose'}</span></span>
       </button>`).join('')}</div>
-    <div class="st-open st-open-${open}" data-open="${open}">${sections[open] ?? ''}</div>`;
+    <div class="st-open st-open-${open}${ui.seatOpen ? ' is-tapped' : ''}" data-open="${open}">${sections[open] ?? ''}</div>`;
 }
 
 /**
@@ -1112,7 +1184,7 @@ function sceneHtml(g) {
   return `
     <div class="sc${g.scene.sharp ? ' is-sharp' : ''}" style="--sbg:url('${photoUrl(g.scene.bg)}')">
       <div class="sc-pics">${pics.map((id, i) => `<button type="button" class="sc-pic sc-pic-${i}${S.photoSizes[id].w / S.photoSizes[id].h > 1.7 ? ' is-wide' : ''}" style="--ar:${(S.photoSizes[id].w / S.photoSizes[id].h).toFixed(4)}" data-atfig="${id}" data-name="${esc(g.title)}" aria-label="Photograph ${i + 1}, full screen">${photo(id, { sizes: '(min-width: 1000px) 24vw, 46vw', alt: '' })}</button>`).join('')}</div>
-      <div class="ox-side">${groupHead(g)}${listHtml(g, { thumbs: false })}</div>
+      <div class="ox-side">${groupHead(g)}${listHtml(g, { thumbs: false, inpic: true })}</div>
     </div>`;
 }
 
@@ -1451,11 +1523,12 @@ function goStep(id, dir) {
     const c = main.lastElementChild;
     setTimeout(() => c.remove(), 1000);
   }
-  Object.assign(ui, { step: id, open: first.id, look: null, shot: null, last: null, seatOpen: null, partOpen: null, partCard: null });
+  Object.assign(ui, { step: id, open: first.id, look: null, shot: null, last: null, seatOpen: null, partOpen: null, partCard: null, tapped: {} });
   aim(first);
   renderPanel(by);
   renderStage();
   if (!veilSeen && was === 'render' && main.dataset.mode === 'photos') { veilSeen = true; veil(); }
+  picHand = null;
   if (!wide.matches) scrollTo({ top: 0, behavior: smooth() });
   $('#step-title').focus({ preventScroll: true });
   say(`${step.title}.`);
@@ -1475,27 +1548,46 @@ let compactFrom = 0;
 // the scrolls made by the page itself (keepPlace holding a choice still) leave the car's size alone: otherwise the
 // car grew or shrank under the finger and took the option just touched 60 px away (7 Dec 2026)
 let quietScroll = 0;
+// 15 Dec 2026 (owner: "I tap to enlarge the view, scroll down, the view shrinks back and the button to enlarge it no
+// longer appears"). Two causes. The button stood on the picture and only while the picture was small and showed a
+// rendering; it is now always in the bar at the foot (dock()) and makes the picture larger or smaller at any moment.
+// And the height of the page changed with the picture, so the browser moved the scroll to hold the list still: near
+// the top that fell back under the 40 px of "back at the top" and the picture grew and shrank by itself. The stage now
+// takes the same room in the page at both sizes (app.css, the margin under the small picture), so the scroll position
+// no longer depends on the size of the picture.
+// picHand: 'large' once the visitor has enlarged the picture with the button; it then stays large while the list
+// scrolls, until the button makes it small, the page is back at the top, or another step opens.
+let picHand = null;
 function compact(on, byHand = false) {
   if (!main.classList.contains('conf')) return;
-  if (byHand) compactFrom = scrollY;
+  if (byHand) { compactFrom = scrollY; picHand = on ? null : 'large'; }
   main.classList.toggle('is-compact', on);
+  growLabel();
+  // made small by hand near the top of the page: the page moves up by what the picture gave back, so the steps and
+  // their choices come to stand right under it (further down they already do: the rail sticks under the picture)
+  if (byHand && on && !wide.matches) {
+    const stage = $('#stage');
+    const need = ($('.head')?.offsetHeight ?? 0) + (parseFloat(getComputedStyle(stage).scrollMarginBottom) || 0);
+    if (scrollY < need) {
+      quietScroll = performance.now() + 700;
+      scrollTo({ top: need, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
 }
 addEventListener('scroll', () => {
   if (!main.classList.contains('conf') || wide.matches) return;
   const y = scrollY;
   if (performance.now() < quietScroll) return;
-  if (y < 40) { compactFrom = 0; return compact(false); }
-  if (!main.classList.contains('is-compact') && y > compactFrom + 140) compact(true);
+  // back at the top the car is large again
+  if (y < 40) { compactFrom = 0; picHand = null; return compact(false); }
+  if (!main.classList.contains('is-compact') && picHand !== 'large' && y > compactFrom + 140) compact(true);
 }, { passive: true });
 
 function immerse() {
-  const on = main.toggleAttribute('data-immersive');
-  const b = $('.immerse');
-  b.setAttribute('aria-pressed', String(on));
-  const name = on ? 'Show the options' : 'Full view';
-  b.setAttribute('aria-label', name);
-  b.title = name;
-  b.innerHTML = on ? ICON_COLLAPSE : ICON_EXPAND;
+  // phones held upright: the same button makes the picture larger or smaller (the options stay under it)
+  if (!wide.matches) return compact(!main.classList.contains('is-compact'), true);
+  main.toggleAttribute('data-immersive');
+  growLabel();
 }
 
 // ------------------------------------------------------------------ events
@@ -1514,6 +1606,16 @@ main.addEventListener('click', (e) => {
         ui.cardOpen = ui.cardOpen ?? {};
         ui.cardOpen[og.id] = open;
         $('.opt-chev, .ox-chev', lab)?.classList.toggle('is-open', open);
+        return;
+      }
+      // phones: the option already chosen, touched again, opens its photograph under it, or closes it
+      if (narrow.matches && oo?.photo && S.photoSizes[oo.photo] && lab.closest('.ox-list[data-inpic]')) {
+        ui.tapped = ui.tapped ?? {};
+        if (ui.tapped[og.id] === oo.id) delete ui.tapped[og.id];
+        else { ui.tapped[og.id] = oo.id; ui.fresh = `${og.id}:${oo.id}`; }
+        const sel = `[data-opt="${og.id}"][value="${CSS.escape(oo.id)}"]`;
+        keepPlace(sel, () => { $(`#opts-${og.id}`).innerHTML = groupBody(og); });
+        $(sel)?.focus({ preventScroll: true });
         return;
       }
     }
@@ -1732,6 +1834,9 @@ function onChange(e) {
     ui.cardOpen = ui.cardOpen ?? {};
     if (now && picked?.finishes) ui.cardOpen[gid] = true;
     if (now && picked?.photo) ui.look = null;
+    // phones: the photograph of the option just touched opens under it (listHtml); taking an option away closes it
+    ui.tapped = ui.tapped ?? {};
+    if (now && picked?.photo && S.photoSizes[picked.photo]) ui.tapped[gid] = el.value; else delete ui.tapped[gid];
     // the view stays where the visitor put it; if the choice shows on the other side, a nudge offers to go there
     nudge(g);
     // a choice can add or remove a neighbouring group (caliper colors, carbon lacquer): redraw the step in place;
@@ -2540,7 +2645,10 @@ function prepareCabin() {
   }, 500);
 }
 
-wide.addEventListener('change', () => { if (state) renderStage(); });
+// the phone is turned, or the window crosses the width of the side-by-side layout: the controls change place
+wide.addEventListener('change', () => { if (state) { dock(); renderStage(); } });
+// the photographs of the atelier's options stand beside the list or open inside it, by the width of the screen
+narrow.addEventListener('change', () => { if (state && curStep().atelier) renderPanel(0); });
 
 
 
@@ -2647,7 +2755,7 @@ function openSummary(toEnquiry) {
             <button type="button" class="sum-act" data-pdf>Save PDF</button>
             <button type="button" class="sum-act" data-copy>Copy link</button>
           </div>
-          <p class="sum-hint" id="sum-hint">The link holds the whole configuration, to return to it on any device or share it. The configuration in progress also stays in this browser for 30 days.</p>
+          <p class="sum-hint" id="sum-hint">The link holds the whole configuration, to return to it on any device or share it.</p>
         </aside>
         <div class="sum-strip">
           <div class="sum-picture sum-cabin"><img id="sum-cabin" alt="${esc(m.name)}, the cabin" width="1600" height="900" decoding="async"></div>
@@ -2848,7 +2956,10 @@ function openContact(modelId) {
       <p class="sheet-legal ct-legal">${DISCLAIMER}</p>
     </div>`;
   showSheet();
-  requestAnimationFrame(() => $('#eq-name', sheet).focus({ preventScroll: true }));
+  // 15 Dec 2026 (owner: "Enquire on the T12: the animation is buggy, above all on phones"): on a touch screen, writing
+  // in the first field at once called the keyboard while the photograph was still rising, and the sheet was pushed
+  // about under it. The field is taken at once only where there is a keyboard already (a mouse or trackpad).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) requestAnimationFrame(() => $('#eq-name', sheet).focus({ preventScroll: true }));
 }
 
 sheet.addEventListener('click', async (e) => {

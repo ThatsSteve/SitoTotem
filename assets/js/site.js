@@ -1641,3 +1641,25 @@
     }
   });
 })();
+
+
+/* 15 Dec 2026, third round · the motto of the home is written when it is really on the screen (55 % of it in view),
+   not when its top edge shows; and the copy of the names in the running row answers like the first */
+(function () {
+  var d = document, m = d.querySelector('.mt45');
+  if (m && 'IntersectionObserver' in window) {
+    d.documentElement.classList.add('js-mt');
+    new IntersectionObserver(function (es, o) { if (es[0].intersectionRatio >= 0.55) { m.classList.add('mt-go'); o.disconnect(); } }, { threshold: [0.55] }).observe(m);
+  }
+  var q = d.querySelector('.h38n__mq');
+  if (q) {
+    var t;
+    q.addEventListener('touchstart', function () { q.classList.add('is-held'); clearTimeout(t); }, { passive: true });
+    q.addEventListener('touchend', function () { clearTimeout(t); t = setTimeout(function () { q.classList.remove('is-held'); }, 2600); }, { passive: true });
+    q.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-sync-dup]'); if (!b) return;
+      var all = [].slice.call(q.querySelectorAll('[data-sync-dup]')), first = q.querySelectorAll('[data-sync-to]')[all.indexOf(b)];
+      if (first) first.click();
+    });
+  }
+})();
