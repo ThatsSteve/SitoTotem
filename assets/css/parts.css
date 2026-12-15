@@ -8462,3 +8462,28 @@ main>.pa49{z-index:auto!important}
 /* :not(#_) only lifts the rule over the general size of the titles (main h2.t1:not(...), !important) */
 .p-index .h33v .h32v__t .t1:not(#_):not(#__){font-size:clamp(3rem,6.4vw,7.2rem)!important;line-height:.95!important}
 @media (max-width:799px){.p-index .h33v .h32v__t .t1:not(#_):not(#__){font-size:clamp(2.8rem,13vw,3.6rem)!important}}
+
+/* lu55 · the T12 scene on wide screens takes the proportion of its render (owner, 15 Dec 2026: "the background
+   stretched in the same colour is not right, size the section to the photograph"). The render is shown whole, as it
+   was made; if its words would sit on the chassis, site.js (fit, data-over) makes the scene a little taller and the
+   render then loses only studio at its sides. Upright screens keep their own render (tz45-04-v). P1, scelta di gusto. */
+@media (min-width:800px) and (orientation:landscape){
+  .lu29--t12.lu44 .lu29__h{min-height:0;height:auto;aspect-ratio:2600 / 1462;background:var(--bgc,#000)}
+}
+/* h38n · the names of the cars in one row that runs sideways, like a carousel (owner, 15 Dec 2026): it follows the
+   photographs (site.js brings the lit name into view) and fades out at its right edge where more names wait */
+.h38n__l{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth;
+  margin-left:0;margin-right:calc(-1 * var(--er));padding-right:var(--er);gap:6px clamp(22px,2.8vw,48px);
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - clamp(56px,9vw,160px)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - clamp(56px,9vw,160px)),transparent)}
+.h38n__l::-webkit-scrollbar{display:none}
+.h38n__l li{flex:none}
+.h38n__b{white-space:nowrap}
+.h38n__b b{font-size:clamp(1.4rem,2.4vw,2.6rem)}
+@media (max-width:799px){.h38n__l{margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad));padding-left:var(--pad);padding-right:var(--pad)}.h38n__b b{font-size:1.25rem}}
+/* lu55, 800–1279 px wide: the words of the scene (two rows below 1200 px, a tight single row up to 1279) would sit on the chassis, so the render stands
+   whole at the top and the words follow under it, on the grey of the studio floor (its foot fades into that grey) */
+@media (min-width:800px) and (max-width:1279px) and (orientation:landscape){
+  .lu29--t12.lu44 .lu29__h{aspect-ratio:auto;justify-content:flex-start;padding-bottom:clamp(24px,4svh,40px)}
+  .lu29--t12.lu44 .lu29__h>.bg{position:relative;inset:auto;flex:none;aspect-ratio:2600 / 1462;margin-bottom:-7%}
+  .lu29--t12.lu44 .lu29__h>.bg img{-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent);mask-image:linear-gradient(to bottom,#000 84%,transparent)}
+}
