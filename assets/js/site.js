@@ -811,8 +811,26 @@
       if (bad) { e.preventDefault(); bad.focus(); return; }
       if (form.elements.website.value) { e.preventDefault(); return; }
       e.preventDefault();
-      var body = ['name', 'email', 'country', 'model', 'topic', 'message'].map(function (k) { return k + ': ' + (form.elements[k].value || '-'); }).join('\n');
-      location.href = 'mailto:info@totemautomobili.com?subject=' + encodeURIComponent('Enquiry: ' + form.elements.topic.value) + '&body=' + encodeURIComponent(body);
+      /* 16 Dec 2026, night: every answer under its own label; the subject tells the atelier at a glance which car, where
+         and when; the same text can be copied where no mail program opens */
+      var L = { name: 'Name', email: 'E-mail', phone: 'Telephone', country: 'Country', model: 'Model', timing: 'Delivery', topic: 'Topic',
+                collection: 'Cars today', source: 'Came to know Totem through', config: 'Configuration', message: 'Message' };
+      var body = Object.keys(L).map(function (k) { return L[k] + ': ' + (form.elements[k].value.trim() || '-'); }).join('\n') +
+        '\nNews and invitations: ' + (form.elements.marketing.checked ? 'yes' : 'no');
+      var subject = 'Enquiry: ' + [form.elements.model.value, form.elements.country.value.trim(), form.elements.timing.value].join(', ');
+      form.dataset.text = 'To: info@totemautomobili.com\nSubject: ' + subject + '\n\n' + body;
+      var cp = d.getElementById('form-copy'); if (cp) cp.hidden = false;
+      location.href = 'mailto:info@totemautomobili.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+  }
+
+  if (form) {
+    var cb = form.querySelector('[data-copy]');
+    cb && cb.addEventListener('click', function () {
+      var t = form.dataset.text || '', st = d.getElementById('form-status');
+      function done() { cb.textContent = 'Enquiry copied'; if (st) st.textContent = 'The enquiry is copied: paste it into a new e-mail to info@totemautomobili.com.'; }
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { prompt('Copy the enquiry', t); });
+      else prompt('Copy the enquiry', t);
     });
   }
 

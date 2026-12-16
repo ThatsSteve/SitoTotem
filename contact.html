@@ -19,11 +19,11 @@
 <link rel="preload" href="assets/fonts/fraunces-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/css/tokens.css?v=9cfe99c1">
 <link rel="stylesheet" href="assets/css/site.css?v=0785f437">
-<link rel="stylesheet" href="assets/css/parts.css?v=f5d7920f">
+<link rel="stylesheet" href="assets/css/parts.css?v=090229e5">
 <script src="assets/js/head.js"></script>
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/js/site.js?v=4e8d6c1d" defer></script>
+<script src="assets/js/site.js?v=118f248f" defer></script>
 </head>
 <body class="p-contact">
 <div class="ld" aria-hidden="true"><span class="ld__w"><svg viewBox="0 0 703 58" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4.5 3.5h106q.44 5.905-1 11.5a1059 1059 0 0 1-46 .5v25h57q-.25-15.009.5-30a17.8 17.8 0 0 1 4.5-5.5A575 575 0 0 1 173 3.5l45.5.5q5.156 1.658 7.5 6.5.75 14.991.5 30h56v-25h-46v-12h106v12h-46v25h57v-37h106v12h-93v7h93v11h-93v7h103v-37q9.181-.615 18 1.5L523 32.5 558.5 5q8.819-2.115 18-1.5v37h122v12h-648v-37h-46zm131 12 76 .5a142 142 0 0 1 1 23.5 991 991 0 0 1-76 .5q-1.941-5.61-2-12 .046-6.372 1-12.5m348 2a912 912 0 0 1 29 22.5q-14.492.75-29 .5zm78 0q1.488 11.222 1 23-15.009.25-30-.5a357 357 0 0 0 29-22.5"/></svg></span></div>
@@ -38,19 +38,27 @@
 <main id="main" tabindex="-1">
 <section class="stk " aria-label="Begin your commission" style="--n:1"><div class="stk__v"><div class="lay lay--tl lay--fin ct16" data-fx="none" data-ch="Contact" data-band="top"><div class="lay__m"><picture class="bg" data-safe="0.29 0.36 0.78 0.81" data-ar="1.7784" data-safem="0.07 0.41 0.98 0.62" data-arm="0.5623" data-up style="--ar:1.7784;--arm:0.5623;--pos:50% 62%;--posm:50% 50%;background-color:#868475"><source media="(orientation: portrait)" srcset="assets/img/gl/side-480.webp 480w, assets/img/gl/side-800.webp 800w, assets/img/gl/side-1100.webp 1100w, assets/img/gl/side-1440.webp 1440w" sizes="122vw" width="5344" height="9504"><img src="assets/img/p/lit-bigsur-1200.webp" srcset="assets/img/p/lit-bigsur-480.webp 480w, assets/img/p/lit-bigsur-800.webp 800w, assets/img/p/lit-bigsur-1200.webp 1200w, assets/img/p/lit-bigsur-1600.webp 1600w, assets/img/p/lit-bigsur-2000.webp 2000w, assets/img/p/lit-bigsur-2600.webp 2600w" sizes="(orientation: portrait) 386vw, 110vw" width="2600" height="1462" alt="A grey-green GT Super on the coast road above the Pacific at Big Sur" loading="eager" fetchpriority="high" decoding="async"></picture></div><div class="lay__t" data-band-t><h1 class="t1" id="pt"><span class="ln"><span>Begin your</span></span> <span class="ln"><span>commission</span></span></h1><div class="w__b"><p class="lead">Tell us about the car you have in mind. The atelier replies personally.</p></div></div></div></div></section><section class="tx ct16__f" aria-label="Enquiry"><div class="two">
   <form class="form" id="enquiry" action="mailto:info@totemautomobili.com" method="post" enctype="text/plain" novalidate>
-    <div class="field"><label for="f-name">Name (required)</label><input id="f-name" name="name" autocomplete="name" required></div>
+    <div class="field"><label for="f-name">First and last name (required)</label><input id="f-name" name="name" autocomplete="name" required minlength="4"></div>
     <div class="field"><label for="f-email">E-mail (required)</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label for="f-country">Country</label><input id="f-country" name="country" autocomplete="country-name"></div>
-    <div class="field"><label for="f-model">Model of interest</label><select id="f-model" name="model"><option value="">Not decided yet</option><option>GT Electric</option><option>GT Super</option><option>GT Super SP</option><option>T12 Series</option></select></div>
+    <div class="field"><label for="f-phone">Telephone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="f-country">Country of residence (required)</label><input id="f-country" name="country" autocomplete="country-name" required></div>
+    <div class="field"><label for="f-model">Model of interest (required)</label><select id="f-model" name="model" required><option value="">Please choose</option><option>GT Electric</option><option>GT Super</option><option>GT Super SP</option><option>T12 Series</option><option>Still choosing between models</option></select></div>
+    <div class="field"><label for="f-timing">When would you like to take delivery (required)</label><select id="f-timing" name="timing" required><option value="">Please choose</option><option>Within 12 months</option><option>In one to two years</option><option>In more than two years</option><option>Simply gathering information for now</option></select></div>
     <div class="field full"><label for="f-topic">Topic</label><select id="f-topic" name="topic"><option>Request information</option><option>Request a private presentation</option><option>Totem Individual Program</option><option>Options and Individual catalogue</option><option>Test drive</option><option>Press</option></select></div>
-    <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message"></textarea></div>
+    <div class="field"><label for="f-collection">Your cars today (required)</label><select id="f-collection" name="collection" required><option value="">Please choose</option><option>I own collectible or classic cars</option><option>I own modern sports or luxury cars</option><option>This would be my first car of this kind</option></select></div>
+    <div class="field"><label for="f-source">How you came to know Totem (required)</label><select id="f-source" name="source" required><option value="">Please choose</option><option>An owner of a Totem</option><option>A concours or an event</option><option>The press</option><option>Social media</option><option>A dealer or broker</option><option>Other</option></select></div>
+    <div class="field full"><label for="f-config">Configuration code or link</label><input id="f-config" name="config" placeholder="From the configurator, if you have one"></div>
+    <div class="field full"><label for="f-msg">Tell us about the car you have in mind (required)</label><textarea id="f-msg" name="message" required minlength="40"></textarea></div>
     <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="full">
+      <label class="check"><input type="checkbox" name="price" required><span>Every Totem is built to commission, with prices from € 590,000 excluding VAT (required).</span></label>
       <p class="small">Totem Automobili Srl, as data controller, uses these details only to answer your enquiry (Art. 6(1)(b) GDPR).</p>
       <label class="check"><input type="checkbox" name="privacy" required><span>I have read the <a href="privacy.html">Privacy Policy</a> (required).</span></label>
       <label class="check"><input type="checkbox" name="marketing" value="yes"><span>Optional: I would like to receive news and invitations from Totem Automobili.</span></label>
     </div>
-    <div class="full"><button class="btn" type="submit">Send enquiry</button><p class="small" id="form-status" role="status" aria-live="polite" style="margin-top:14px">Sending opens your e-mail application with the enquiry ready.</p></div>
+    <div class="full"><button class="btn" type="submit">Prepare the e-mail</button>
+      <p class="small" id="form-status" role="status" aria-live="polite" style="margin-top:14px">Your e-mail application opens with the enquiry written out: send it from your own address and the atelier replies personally.</p>
+      <div class="ct62" id="form-copy" hidden><button class="btn" type="button" data-copy>Copy the enquiry</button><p class="small">If no e-mail application opened, copy the enquiry and send it to <a href="mailto:info@totemautomobili.com">info@totemautomobili.com</a>.</p></div></div>
   </form>
   <ul class="plain"><li><h3>Enquiries</h3><p><a href="mailto:info@totemautomobili.com">info@totemautomobili.com</a></p></li>
     <li><h3>Press</h3><p><a href="mailto:press@totemautomobili.com">press@totemautomobili.com</a></p><p><a href="newsroom.html">Newsroom and media press kit</a></p></li>

@@ -8698,3 +8698,27 @@ main>.pa49{z-index:auto!important}
 .rm62__t>*{margin:0}
 .rm62__t .lead{margin-top:clamp(14px,2.4svh,24px);max-width:28em;color:rgba(255,255,255,.9)}
 @media (max-width:799px){.rm62__t{max-width:none;padding:0 var(--pad) 48px}}
+
+/* ---- 16 Dec 2026, night (owner) · Atelier opening: every screen filled, the carbon wall always whole. Wide screens:
+   the wall at full height on the right, the herringbone console of the same shoot fills the left. Upright screens:
+   the wall across the top, the console fills the rest. Between 1:1 and 1.45:1 the wall alone fills the screen (at most
+   13 % of its height falls outside, the bench). P1. ---- */
+.at62h__m{container-type:size;overflow:hidden}
+.at62h__m img{position:absolute;display:block;max-width:none}
+.at62h__c{top:0;left:0;height:100%;width:calc(100cqw - 125.32cqh);object-fit:cover;object-position:60% 55%}
+.at62h__w{top:0;right:0;height:100%;width:125.32cqh}
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:29/20){
+  .at62h__c{display:none}
+  .at62h__w{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+}
+@media (orientation:portrait){
+  .at62h{height:100svh}
+  .at62h::after{display:block}
+  .at62h__c{inset:0;width:100%;height:100%;object-position:50% 75%}
+  .at62h__w{top:var(--hd,56px);left:0;right:auto;width:100%;height:auto}
+}
+.hd63 .hd62__f{grid-column:6 / -1;justify-self:end;aspect-ratio:1 / 1;width:min(100%,86svh);max-height:none}
+@media (max-width:799px){.hd63 .hd62__f{width:100%}}
+/* 16 Dec 2026, night: the copy of the enquiry, offered once the e-mail has been prepared */
+.ct62{margin-top:18px}
+.ct62 .small{margin-top:10px}
