@@ -8571,3 +8571,86 @@ main>.pa49{z-index:auto!important}
    the staggered plate: at 390 px the stagger read as misplaced pictures); they still arrive one after the other */
 .h32i__g{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 .h32i__f--1,.h32i__f--2{margin-top:0}
+
+
+/* ==== 15 Dec 2026, fourth round (owner: "the models give a jolt, as if buggy: at least keep them always in view";
+   "I find the words below already there and those above still waiting") ============================================
+   lu56 · the photographs of the models are never hidden: they are on the page from the start, a little dimmed, and
+   come to full light in 1.1 s when the scene arrives (opacity .58 → 1 on black, nothing moves, nothing is cut); the
+   emblem, the line and the way in rise right after. It replaces lu54 and lu55b. P6: one arrival per scene. */
+@media (prefers-reduced-motion:no-preference){
+  .mo .lu44.rv .lu29__h{background:#000}
+  .mo .lu44.rv.lu29--t12 .lu29__h{background:var(--bgc,#000)}
+  .mo .lu44.rv .lu29__h>.bg{opacity:.58!important;transform:none!important;transition:opacity .2s linear}
+  .mo .lu44.rv.rv-on .lu29__h>.bg{opacity:1!important;transition:opacity 1.1s cubic-bezier(.3,.1,.25,1)}
+  .mo .lu44.rv .lu29__h>.bg img,.mo .lu44.rv.rv-on .lu29__h>.bg img{scale:1;transition:none}
+  .mo .lu44.rv .lu29__h::after,.mo .lu44.rv.rv-on .lu29__h::after{opacity:1;transition:none}
+  .mo .lu44.rv .lu29__w>*{opacity:0!important;transform:translateY(14px)}
+  .mo .lu44.rv.rv-on .lu29__w>*{opacity:1!important;transform:none;transition:opacity .6s ease .15s,transform .7s var(--settle) .15s}
+  .mo .lu44.rv.rv-on .lu29__w>*+*{transition-delay:.24s}
+  .mo .lu44.rv.rv-on .lu29__w>.lu29__go{transition-delay:.32s}
+}
+/* rv57 · whatever is revealed when it is already above the top of the screen (a fast scroll) takes its place at
+   once, with no transition, so nothing above is ever still waiting while what is below has arrived (site.js) */
+.rv-now,.rv-now *{transition-duration:0s!important;transition-delay:0s!important;animation-delay:0s!important}
+
+
+/* ==== 16 Dec 2026 (owner) =====================================================================================
+   mn61 · the T12 emblem a touch smaller in the menu, level with the other three */
+.mn__cars a[href="t12-series.html"] .mk{scale:.91;transform-origin:0 50%}
+
+/* mch61 · Merchandise: one screen. The page opens inside the fog of its photograph; the fog clears in 2.6 s, the word comes out
+   letter by letter, then a thin sheet keeps drifting along the horizon. P1: one subject, one title, one button; P6: one
+   arrival per page. The word is as wide as the page; under it the text stands on the dark grass, clear of the car. */
+.mch61{position:relative;height:100svh;min-height:540px;overflow:hidden;background:#000;isolation:isolate}
+.mch61__m,.mch61__m img,.mch61__m i{position:absolute;inset:0;width:100%;height:100%}
+.mch61__m img{object-fit:cover;object-position:50% 12%}
+.mch61__m::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0/.62),rgb(0 0 0/.4) 24%,rgb(0 0 0/.3) 42%,transparent 66%,rgb(0 0 0/.5))}
+.mch61__m .mch61__f{inset:6% auto auto 0;width:200vmax;height:56%;background:url(../img/p/mch61-fog-1600.webp) 0 50%/100vmax 100% repeat-x;opacity:.3}
+.mch61__m .mch61__f--2{top:20%;height:44%;background-size:100vmax 100%;background-position-x:37vmax;opacity:.2}
+.mch61__m .mch61__v{background:#b2bbb2;opacity:0}
+.mch61__w{position:relative;z-index:1;height:100%;padding:calc(var(--hd) + clamp(16px,4svh,48px)) var(--pad) clamp(24px,5svh,56px)}
+.mch61__h{margin:0;font-weight:400;text-transform:uppercase;font-variation-settings:"opsz" 144;font-size:min(13.7vw,29svh);line-height:.9;letter-spacing:-.012em;white-space:nowrap}
+.mch61__h span span{display:inline-block}
+.mch61__b{max-width:min(25rem,31vw);margin-top:clamp(14px,3svh,32px)}
+.mch61__l{margin:0;font-style:italic;font-size:clamp(1.5rem,2.3vw,2.4rem);line-height:1.15}
+.mch61__p{margin:.7em 0 1.5em;font-size:clamp(1rem,1.12vw,1.2rem);line-height:1.5;text-wrap:pretty}
+@media (orientation:portrait){
+  .mch61__m img{object-position:50% 100%}
+  .mch61__m::after{background:linear-gradient(180deg,rgb(0 0 0/.62),rgb(0 0 0/.48) 40%,rgb(0 0 0/.1) 64%,transparent 78%,rgb(0 0 0/.4))}
+  .mch61__m .mch61__f{inset:34% auto auto 0;height:34%}.mch61__m .mch61__f--2{top:44%;height:26%}
+  .mch61__h{font-size:13.4vw}
+  .mch61__b{max-width:min(27rem,100%)}
+}
+/* near-square frames: the picture is wider than the screen, so it gives its spare width to the side of the words */
+@media (orientation:landscape) and (max-aspect-ratio:3/2){
+  .mch61__m img{object-position:26% 0}
+  .mch61__b{margin-top:clamp(6px,1svh,12px)}.mch61__p{margin:.5em 0 1em}
+  .mch61 .mch61__b a.btn{min-height:46px!important;padding:0 1rem!important;letter-spacing:.1em!important}
+}
+/* wide and low frames keep the whole car: the picture sits lower, the word stops before the roof */
+@media (min-aspect-ratio:19/10){
+  .mch61__m img{object-position:50% 48%}
+  .mch61__h{font-size:min(13.7vw,16.5svh)}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .mch61{min-height:0}
+  .mch61__w{padding-top:calc(var(--hd) + 4px);padding-bottom:12px}
+  .mch61__b{max-width:37vw;margin-top:6px}.mch61__l{font-size:1.3rem}.mch61__p{font-size:.875rem;line-height:1.36;margin:.35em 0 .8em}
+  .mch61 .mch61__b a.btn{min-height:44px!important;padding:0 .7rem!important;font-size:.72rem!important;letter-spacing:.04em!important}
+  .mch61__h{font-size:min(13.7vw,13.6svh)}.mch61__b{max-width:33vw}
+}
+/* the scrim of the photograph is enough for the header here: its own shade would dim the top of the word */
+.p-merchandise .hd:not(.is-solid)::before,.p-merchandise .hd:not(.is-solid)::after{opacity:0}
+.mo .mch61{--d:0s}.mo.ld-on .mch61{--d:.95s}
+.mo .mch61__v{animation:mchV 2.6s cubic-bezier(.4,0,.3,1) var(--d) both}
+.mo .mch61__f{animation:mchF 80s linear infinite,mchO 4.2s cubic-bezier(.3,0,.3,1) var(--d) backwards}
+.mo .mch61__f--2{animation-duration:52s,4.8s}
+.mo .mch61__h span span{animation:mchL 1.5s cubic-bezier(.25,.6,.25,1) calc(var(--d) + .55s + var(--i)*.07s) both}
+.mo .mch61__b>*{animation:mchB .9s var(--settle) calc(var(--d) + 1.75s) both}
+.mo .mch61__b>*+*{animation-delay:calc(var(--d) + 1.87s)}.mo .mch61__b>*+*+*{animation-delay:calc(var(--d) + 1.99s)}
+@keyframes mchV{from{opacity:1}to{opacity:0}}
+@keyframes mchF{to{transform:translate3d(-100vmax,0,0)}}
+@keyframes mchO{from{opacity:.95}}
+@keyframes mchL{from{opacity:0;filter:blur(16px)}60%{opacity:1}to{opacity:1;filter:blur(0)}}
+@keyframes mchB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

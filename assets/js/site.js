@@ -265,7 +265,7 @@
 
   /* ---- header: clear only at the top of a page that opens on a full-screen picture or film, black once the page moves */
   var hd = d.querySelector('.hd'), firstSec = d.querySelector('main > section');
-  var opensOnPicture = !!(firstSec && (firstSec.classList.contains('stk') || firstSec.classList.contains('op') || firstSec.hasAttribute('data-band')));
+  var opensOnPicture = !!(firstSec && (firstSec.classList.contains('stk') || firstSec.classList.contains('op') || firstSec.classList.contains('mch61') || firstSec.hasAttribute('data-band')));
   var lastY = scrollY, hdHidden = false;
   var hdHide = window.hdHide = function (h) { if (h === hdHidden) return; hdHidden = h; hd.classList.toggle('is-hidden', h); root.classList.toggle('hd-off', h); };
   /* 4 Dec 2026 (owner): the home opens on its wordmark alone; the header comes only when the visitor scrolls back up */
@@ -1662,4 +1662,55 @@
       if (first) first.click();
     });
   }
+})();
+
+
+/* 15 Dec 2026, fourth round · one rule for every reveal of the site (owner: "I scroll fast and find the words below
+   already there and those above still to start"). The reveals had their own thresholds (18 %, 22 %, 55 % of a
+   section in view...), so a tall block above could still be waiting while a short one below had arrived. Now, at every
+   scroll, each block still waiting is revealed as soon as its top passes 86 % of the screen height; a block already
+   above the top of the screen (a fast scroll) takes its final state at once, without its transition. The scenes of
+   the models (.lu44) arrive by the same rule. */
+(function () {
+  var d = document, root = d.documentElement;
+  var jobs = [
+    ['.tv, .op', 'in'], ['[data-in]', 'in'], ['[data-rv]', 'on'], ['.lu44', 'in2'], ['.lu44.rv', 'rv-on'],
+    ['.mt45', 'mt-go'], ['.jr49__i, .ck49__f', 'on'], ['.rv29', 'rv29-in'], ['.ink', 'ink-on']
+  ];
+  var wait = [];
+  function collect() {
+    wait = [];
+    jobs.forEach(function (j) {
+      [].forEach.call(d.querySelectorAll(j[0]), function (el) { if (!el.classList.contains(j[1])) wait.push([el, j[1]]); });
+    });
+  }
+  var busy = false;
+  function sweep() {
+    busy = false;
+    if (!wait.length) return;
+    var lim = innerHeight * 0.86, left = [], now = [];
+    for (var i = 0; i < wait.length; i++) {
+      var el = wait[i][0], c = wait[i][1];
+      if (el.classList.contains(c)) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) { left.push(wait[i]); continue; }
+      if (r.top < lim) {
+        if (r.top < 0 && root.classList.contains('mo')) { el.classList.add('rv-now'); now.push(el); }
+        el.classList.add(c);
+      } else left.push(wait[i]);
+    }
+    wait = left;
+    if (now.length) setTimeout(function () { now.forEach(function (el) { el.classList.remove('rv-now'); }); }, 120);
+  }
+  function ask() { if (!busy) { busy = true; requestAnimationFrame(sweep); } }
+  function start() { collect(); ask(); addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+  /* the scenes of the models are set again when they go back under the screen (site.js, lu44 ScrollTrigger): they
+     return to the waiting list then */
+  setInterval(function () {
+    [].forEach.call(d.querySelectorAll('.lu44.rv:not(.rv-on)'), function (el) {
+      for (var i = 0; i < wait.length; i++) if (wait[i][0] === el && wait[i][1] === 'rv-on') return;
+      wait.push([el, 'rv-on']);
+    });
+  }, 800);
 })();

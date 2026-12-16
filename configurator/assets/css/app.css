@@ -2224,3 +2224,51 @@ body[data-view="configurator"] .head-logo img { height: var(--s4); }
 @media (orientation: landscape) and (max-height: 540px) {
   .pick-car[data-car="gt-super-sp"] .pick-word, .pick-car[data-car="gt-super-sp"] .pick-frame::before { display: none; }
 }
+
+/* ================================================================== 16 Dec 2026 (owner)
+   1. The floor under the GT Super and the GT Electric: the light dies away into the black of the page, wider than
+   before and without a rim. The picture (tools/select_stage.py) goes 15 % beyond its frame at each side and 13.33 %
+   below it, so the pool has the room to fade; it may pass under the figures, which lose their black ground.
+   Criterion: no step over 2 grey levels between neighbouring pixels of the floor, no visible edge at 390 and 1440 px. */
+.pick-stage { overflow: visible; }
+.pick-car.is-full { overflow: hidden; }
+.pick-car:not(.is-full) .pick-photo { position: absolute; left: -15%; top: 0; width: 130%; height: 113.3333%; max-width: none; -webkit-mask-image: none; mask-image: none; }
+body[data-view="home"] .pick-info { background: none; }
+
+/* 2. The emblems of the models at the same weight (owner: "enlarge Sport Prototipo, the others slightly smaller"). Their
+   drawings go from twice as wide as high (T12) to eleven times (Sport Prototipo), so the same height or width never
+   matches them; here the measure is the side of the square of the same area. Desktop stage: from 242 / 227 / 112 / 208 px
+   (GT Super, GT Electric, SP, T12 at 1600 px wide) to about 213 / 201 / 201 / 194. */
+.pick-car:not(.is-full) .pick-word { width: min(40.5%, 55cqw); }
+.pick-car[data-car="gt-electric"] .pick-word { width: min(44%, 58cqw); }
+.pick-car[data-car="t12"] .pick-word { width: min(18.8%, 28cqw); }
+/* the SP: halfway between the top of the stage and the roof (--sky is that room), never over the bodywork */
+.pick-car[data-car="gt-super-sp"] .pick-word {
+  --sky: calc(var(--ftop) + var(--top) * var(--fh) - max(0px, var(--ftop)));
+  --ww: min(45cqw, 680px, (var(--sky) - 20px) * 11.49);
+  width: var(--ww); top: calc(max(0px, var(--ftop)) - var(--ftop) + (var(--sky) - var(--ww) / 11.49) * 0.46);
+}
+.pick-name img { max-height: 46px; }
+.pick-name img[src$=".svg"] { height: 41px; }
+.pick-name img[src*="gt-super-sp"] { max-width: min(350px, 78vw); }
+.setups--c .sx-emb { max-height: 52px; max-width: min(290px, 62vw); }
+.setups--c .sx-emb[src*="gt-super-sp"] { max-width: min(400px, 78vw); }
+@media (max-width: 699px) {
+  .pick-name { padding-inline: 60px; }
+  .pick-name img { max-width: 100%; max-height: 36px; }
+  .pick-name img[src$=".svg"] { height: 33px; }
+  .pick-name img[src*="gt-super-sp"] { max-width: 100%; }
+}
+
+/* 3. The control of the view keeps one width, that of the longest name: the arrows never move */
+.view-name { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: center; align-items: center; }
+.view-name > #view-name, .view-name > .vn-all { grid-area: 1 / 1; text-align: center; }
+.vn-all { display: grid; visibility: hidden; height: 0; }
+.vn-all i { grid-area: 1 / 1; font-style: normal; }
+/* the word chosen is heavier: each button keeps the room of its heavier form, so Exterior / Cabin moves nothing either */
+.seg button::after { content: attr(data-l); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: var(--w-title); }
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 540px) {
+  .conf:not([data-mode="photos"]) .view-name, .view-name { max-width: none; letter-spacing: -0.01em; }
+  .viewbar { gap: var(--s1); }
+  .seg button { padding: 0 var(--s2); }
+}

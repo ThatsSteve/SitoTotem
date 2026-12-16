@@ -32,6 +32,9 @@ const VIEWS = [
   ['C8', 'Cockpit'], // the GT Super SP only: its cabin from the open door (_tools/sp_crop.py)
 ];
 const INSIDE = ['C6', 'C7', 'C8'];
+// 16 Dec 2026 (owner: "in some views the control widens and moves the arrow"): every name of the car's views stands,
+// unseen, in the same cell as the one shown, so the control is always as wide as the longest and the arrows stay still
+const viewNamesHtml = (m) => `<span class="vn-all" aria-hidden="true">${VIEWS.map(([c, n]) => `<i>${m.render?.names?.[c] ?? n}</i>`).join('')}</span>`;
 // the four corners opening out, and closing in
 const ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_COLLAPSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -350,10 +353,11 @@ function renderHome() {
     const s = select[m.id] ?? { w: 1600, h: 900, car: [0.1, 0.2, 0.9, 0.9] };
     const [x0, y0, x1, y1] = s.car;
     const base = `assets/img/select/${m.id}`;
-    // 14 Dec 2026 (owner: "the mask under the cars shows its pixels"): the renders with the studio already turned to
-    // black and a soft edge (tools/select_black.py); the SP and the T12 keep their own pictures
-    const pic = s.full ? base : `${base}-k`;
-    const url = (w) => `url('${new URL(`${base}-mask-${w}.png`, location.href).href}')`;
+    // 16 Dec 2026: the car taken out of the studio wall and the floor carried on beyond the picture
+    // (tools/select_stage.py): the picture is wider and lower than its frame, app.css .pick-photo; the same outline
+    // hides the foot of the emblem behind the roof. The SP and the T12 keep their own pictures
+    const pic = s.full ? base : `${base}-s`;
+    const url = (w) => `url('${new URL(`${base}-${s.full ? 'mask' : 'roof'}-${w}.png`, location.href).href}')`;
     return `
       <div class="pick-car${s.full ? ' is-full' : ''}" data-state="${i === pick ? 'on' : 'off'}" data-car="${m.id}"${i === pick ? '' : ' aria-hidden="true"'}
         style="--ar:${(s.w / s.h).toFixed(4)}; --cx:${((x0 + x1) / 2).toFixed(4)}; --cw:${(x1 - x0).toFixed(4)}; --top:${y0}; --bottom:${y1}; --mask-s:${url(800)}; --mask-l:${url(1600)}">
@@ -549,12 +553,12 @@ function renderConfigurator(quick = false) {
       <div class="viewbar" id="viewbar">
         <img class="bar-car" src="${m.logo}" alt="${esc(m.name)}">
         <div class="seg" role="group" aria-label="What is shown">
-          <button type="button" data-side="out">Exterior</button>
-          <button type="button" data-side="in">Cabin</button>
+          <button type="button" data-side="out" data-l="Exterior">Exterior</button>
+          <button type="button" data-side="in" data-l="Cabin">Cabin</button>
         </div>
         <div class="stepper" role="group" aria-label="Views">
           <button type="button" data-cam-step="-1" aria-label="Previous view"><span aria-hidden="true">‹</span></button>
-          <p class="view-name"><span id="view-name" aria-live="polite"></span><i class="busy" aria-hidden="true"></i></p>
+          <p class="view-name"><span id="view-name" aria-live="polite"></span>${viewNamesHtml(m)}<i class="busy" aria-hidden="true"></i></p>
           <button type="button" data-cam-step="1" aria-label="Next view"><span aria-hidden="true">›</span></button>
         </div>
         <button type="button" class="immerse" data-act="immerse" aria-pressed="false" aria-label="Full view" title="Full view">${ICON_EXPAND}</button>
