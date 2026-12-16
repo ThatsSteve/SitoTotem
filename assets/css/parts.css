@@ -8680,3 +8680,21 @@ main>.pa49{z-index:auto!important}
   .hd62__w{padding:0 var(--pad) 28px}
   .hd62__f{max-height:none}
 }
+
+/* ---- 16 Dec 2026, evening (owner) · Atelier: the carbon wall shown whole on every screen (at62h); the squared photograph
+   of the wooden rim as the ground of its section (rm62). P1. ---- */
+.at62h{min-height:0}
+.at62h .op38__m .bg{background:#000!important}
+.at62h .op38__m .bg img{top:var(--hd,64px);height:calc(100% - var(--hd,64px));object-fit:contain;object-position:50% 50%}
+.at62h::after{background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.2) 18%,transparent 34%)}
+@media (orientation:portrait){
+  .at62h{height:calc(var(--hd,56px) + 79.8vw + clamp(170px,26svh,240px))}
+  .at62h .op38__m .bg img{object-position:50% 0}
+  .at62h::after{display:none}
+}
+.rm62{position:relative;min-height:100svh;overflow:hidden;background:#74655a;color:#fff;display:flex;align-items:flex-end}
+.rm62::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.35) 30%,transparent 56%)}
+.rm62__t{position:relative;z-index:2;max-width:min(40em,56vw);padding:0 var(--er,var(--pad)) clamp(40px,9svh,104px) var(--pad)}
+.rm62__t>*{margin:0}
+.rm62__t .lead{margin-top:clamp(14px,2.4svh,24px);max-width:28em;color:rgba(255,255,255,.9)}
+@media (max-width:799px){.rm62__t{max-width:none;padding:0 var(--pad) 48px}}
