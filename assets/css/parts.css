@@ -8654,3 +8654,29 @@ main>.pa49{z-index:auto!important}
 @keyframes mchO{from{opacity:.95}}
 @keyframes mchL{from{opacity:0;filter:blur(16px)}60%{opacity:1}to{opacity:1;filter:blur(0)}}
 @keyframes mchB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---- 16 Dec 2026, evening (owner) · Atelier: the craft over the carbon triptych (ck62), the steps in one sentence over
+   the carbon caps (cr62, in place of the row carried sideways), the wooden rim fitted by hand (hd62). P1, P3. ---- */
+.ck62{align-items:start}
+.ck62 .ck49__w{grid-column:1 / span 6;align-self:start}
+.ck62__p{grid-column:1 / -1;margin:clamp(48px,9svh,104px) calc(-1 * var(--pad)) 0;aspect-ratio:2600 / 775}
+.cr62{position:relative;min-height:100svh;overflow:hidden;background:#201811;color:#fff}
+.cr62__m{position:absolute;inset:0}
+.cr62__m .bg{position:absolute;inset:0}
+.cr62::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,.18) 38%,transparent 60%)}
+.cr62__t{position:relative;z-index:2;max-width:min(40em,56vw);padding:calc(var(--hd,64px) + clamp(40px,9svh,104px)) var(--pad) 0}
+.cr62__t>*{margin:0}
+.cr62__t .lead{margin-top:clamp(14px,2.4svh,24px);max-width:30em;color:rgba(255,255,255,.88)}
+.hd62{background:#000;color:#fff;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:end;padding:clamp(72px,14svh,160px) var(--er,var(--pad)) clamp(72px,14svh,160px) var(--pad)}
+.hd62__w{grid-column:1 / span 5;padding-bottom:clamp(24px,8svh,96px)}
+.hd62__w>*{margin:0}
+.hd62__w .lead{margin-top:clamp(14px,2.4svh,24px);max-width:24em;color:rgba(255,255,255,.88)}
+.hd62__f{grid-column:7 / -1;aspect-ratio:4 / 5;max-height:88svh}
+@media (max-width:799px){
+  .ck62__p{margin:clamp(32px,6svh,56px) 0 0;aspect-ratio:1200 / 538}
+  .cr62{min-height:100svh}
+  .cr62__t{max-width:none;padding-top:calc(var(--hd,56px) + 32px)}
+  .hd62{display:block;padding:clamp(56px,10svh,96px) 0}
+  .hd62__w{padding:0 var(--pad) 28px}
+  .hd62__f{max-height:none}
+}
