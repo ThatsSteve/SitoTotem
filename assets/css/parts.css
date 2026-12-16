@@ -8722,3 +8722,49 @@ main>.pa49{z-index:auto!important}
 /* 16 Dec 2026, night: the copy of the enquiry, offered once the e-mail has been prepared */
 .ct62{margin-top:18px}
 .ct62 .small{margin-top:10px}
+
+/* ---- 16 Dec 2026, night, later (owner) ---------------------------------------------------------------------------
+   Home: a wide photograph among the names has a frame of its own shape (the car whole, no blurred fill); the light fog
+   of the Merchandise page drifts across the opening; a shade at the top so the wordmark reads pure white.
+   Merchandise: a smaller word on wide screens. Atelier: the wall alone, centred, black around it; on phones the title
+   right under it; the triptych whole on phones; the craft screen shorter on phones, its words above the photograph;
+   the machined section: the film, the words, then the rim photograph whole. P1, scelta di gusto per la nebbia. ---- */
+.h38n__f--w{aspect-ratio:var(--ar)!important;background-image:none!important}
+.h38n__f--w::before{display:none}
+.h38n__f--w img{object-fit:cover!important}
+@media (max-width:799px){.h38n__r{align-items:center}.h38n__f--w{width:90vw;height:auto}}
+.op44__m .h62f{position:absolute;left:0;top:24%;width:200vmax;height:40%;background:url(../img/p/mch61-fog-1600.webp) 0 50%/100vmax 100% repeat-x;opacity:.2;pointer-events:none}
+.op44__m .h62f--2{top:36%;height:30%;background-position-x:37vmax;opacity:.13}
+.mo .op44__m .h62f{animation:mchF 90s linear infinite}
+.mo .op44__m .h62f--2{animation-duration:58s}
+.op45::before{content:"";position:absolute;inset:0 0 auto;height:30%;z-index:1;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.18) 60%,transparent)}
+@media (min-width:800px) and (min-aspect-ratio:1/1){.mch61__h{font-size:min(9.4vw,19svh)}}
+.at62h__m{background:#000}
+.at62h__c{display:none!important}
+.at62h__w{inset:var(--hd,64px) 0 0 0!important;width:100%!important;height:calc(100% - var(--hd,64px))!important;object-fit:contain!important;object-position:50% 50%!important}
+@media (orientation:portrait){
+  .at62h{height:calc(var(--hd,56px) + 76.61vw + 150px)}
+  .at62h::after{display:none}
+  .at62h__w{inset:var(--hd,56px) 0 auto 0!important;height:auto!important;object-position:50% 0!important}
+}
+@media (max-width:799px){.ck62__p{aspect-ratio:2600 / 775}}
+@media (max-width:799px){
+  .cr62{min-height:0;display:flex;flex-direction:column;background:#000}
+  .cr62::after{display:none}
+  .cr62__m{position:relative;inset:auto;order:2;aspect-ratio:1 / 1}
+  .cr62__t{order:1;padding:clamp(56px,10svh,96px) var(--pad) 28px}
+}
+.ms62{display:grid;grid-template-columns:56.25svh 1fr;height:100svh;min-height:560px;background:#000;color:#fff;overflow:hidden}
+.ms62__f{position:relative;overflow:hidden}
+.ms62__c{display:flex;flex-direction:column;min-height:0;padding:calc(var(--hd,64px) + clamp(24px,5svh,64px)) var(--er,var(--pad)) clamp(32px,6svh,72px) clamp(32px,5vw,96px)}
+.ms62__t>*{margin:0}
+.ms62__t .lead{margin-top:clamp(12px,2svh,22px);max-width:34em;color:rgba(255,255,255,.88)}
+.ms62__p{flex:1;min-height:0;margin:clamp(20px,4svh,44px) 0 0;display:flex;align-items:flex-end}
+.ms62__p img{display:block;height:100%;width:auto;max-width:100%;aspect-ratio:1 / 1;object-fit:contain;object-position:0 100%}
+@media (max-width:799px),(orientation:portrait){
+  .ms62{display:flex;flex-direction:column;height:auto;min-height:0}
+  .ms62__c{order:1;padding:clamp(56px,10svh,96px) var(--pad) 0}
+  .ms62__p{display:block;margin:24px calc(-1 * var(--pad)) 0}
+  .ms62__p img{width:100%!important;height:auto!important;max-width:none}
+  .ms62__f{order:2;aspect-ratio:4 / 5;margin-top:8px}
+}
