@@ -9162,13 +9162,16 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 @media (max-width:599px){.prose dl>div{grid-template-columns:minmax(0,1fr);padding:.35em 0}}
 
 /* ---- 17 Dec 2026 (owner) · Commissions on upright screens: a manifesto, like the opening of Totem Individual. The title
-   in two large halves, above on the left and below on the right, the car close up between them. P1, P3. ---- */
+   in two large halves, above on the left and below on the right; night (owner): the car full screen behind them again,
+   as before, the halves on the sky and on the road. P1, P3. ---- */
 .cm67__w{display:none}
 @media (orientation:portrait){
-  .cm47h.cm67{--fs:min(20.5vw,9.4svh);display:flex;flex-direction:column;justify-content:space-between;height:auto;min-height:100svh;padding:calc(var(--hd) + clamp(8px,1.6svh,20px)) 0 clamp(20px,3svh,40px);overflow:clip}
-  .cm67::after{content:none!important}
-  .cm67 .cm47h__m{position:relative;inset:auto;order:2;width:min(100%,57svh);height:auto;aspect-ratio:1.242;margin:clamp(12px,2.2svh,28px) auto;overflow:hidden}
-  .cm67 .cm47h__m .bg,.cm67 .cm47h__m .bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 60%!important}
+  .cm47h.cm67{--fs:min(20.5vw,9.4svh);position:relative;display:flex;flex-direction:column;height:100svh;min-height:560px;padding:calc(var(--hd) + clamp(8px,1.6svh,20px)) 0 clamp(20px,3svh,40px);overflow:clip}
+  .cm67::after{content:""!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.3) 22%,transparent 36%,transparent 56%,rgba(0,0,0,.4) 68%,rgba(0,0,0,.82))!important}
+  .cm67 .cm47h__m{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .cm67 .cm47h__m .bg,.cm67 .cm47h__m .bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 54%!important}
+  .cm47h.cm67 .cm67__w,.cm47h.cm67 .cm47h__w{position:relative;z-index:2}
+  .cm47h.cm67 .cm67__w--b{margin-top:auto}
   .cm67 .cm67__w{display:block;margin:0;padding:0 var(--pad);font-size:var(--fs)!important;line-height:.9!important;letter-spacing:-.01em;font-weight:400;text-transform:uppercase;font-variation-settings:"opsz" 144;color:#fff}
   .cm67__w span{display:block}
   .p-commissions .hd:not(.is-solid)::before,.p-commissions .hd:not(.is-solid)::after{opacity:0}
