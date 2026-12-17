@@ -296,7 +296,7 @@
   hd.addEventListener('focusin', function () { hdHide(false); });
   /* data-fill: on upright phones each line of the title is set as wide as its column, like the lines of a poster */
   var fills = $('[data-fill]'), upright = matchMedia('(max-width: 799px) and (orientation: portrait)');
-  function fill() {
+  function fill(k0) {
     fills.forEach(function (h) {
       var ls = $('.ln', h); ls.forEach(function (l) { l.style.fontSize = ''; });
       if (!upright.matches) return;
@@ -306,17 +306,35 @@
         return w ? parseFloat(getComputedStyle(l).fontSize) * W / w * 0.985 : 0;
       });
       /* on short screens the lines stay within 22 % of the height, so that the cars and the button keep their room */
-      var tall = fs.reduce(function (a, b) { return a + b; }, 0), k = Math.min(1, innerHeight * 0.22 / (tall || 1));
+      var tall = fs.reduce(function (a, b) { return a + b; }, 0), k = Math.min(1, svh() * 0.19 / (tall || 1)) * (k0 || 1);
       ls.forEach(function (l, i) { if (fs[i]) l.style.fontSize = (fs[i] * k).toFixed(2) + 'px'; });
     });
   }
+  /* the height of the screen with the bar of the browser shown (100svh), the one the opening must fit */
+  var probe = d.createElement('i');
+  probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+  d.body.appendChild(probe);
+  function svh() { return probe.offsetHeight || innerHeight; }
+  /* 17 Dec 2026, evening (owner: on his phone the button of the opening fell below the screen): whatever the cause
+     (the type arriving late, a taller car band), if the opening is taller than the screen the title is set smaller
+     and everything is measured again, until title, cars and button are all on the first screen */
   function fitAll() {
-    fill();
-    safes.forEach(function (b) { fit(b); });
+    var k = 1;
+    for (var i = 0; i < 7; i++) {
+      fill(k);
+      safes.forEach(function (b) { fit(b); });
+      var o = fills.length && upright.matches && fills[0].closest('[data-over]');
+      if (!o || o.offsetHeight <= svh() + 1) break;
+      k *= 0.9;
+    }
   }
   fitAll();
   addEventListener('load', fitAll);   /* frames sized by their own picture settle after loading */
-  if (fills.length && d.fonts && d.fonts.ready) d.fonts.ready.then(fitAll);
+  if (fills.length && d.fonts) {
+    if (d.fonts.ready) d.fonts.ready.then(fitAll);
+    if (d.fonts.addEventListener) d.fonts.addEventListener('loadingdone', function () { setTimeout(fitAll, 30); });
+    addEventListener('load', function () { setTimeout(fitAll, 1200); });
+  }
 
   /* on phones the bar of the browser comes and goes while scrolling: the frames are in svh and do not change, so a
      change of height alone is not measured again (it moved the page under the finger) */
