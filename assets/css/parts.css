@@ -8359,8 +8359,6 @@ main>.pa49{z-index:auto!important}
   .mo .lu44.rv.rv-on .lu29__h>.bg{scale:1}
 }
 /* Personalisation, Totem Design GT: three parts, the switches wide with the herringbone above them */
-.cw41--a .cw41__d:first-child{grid-column:1 / -1}
-.cw41--a .cw41__d:first-child img{aspect-ratio:3 / 2}
 /* the gate, the knob: the title alone */
 .gt46__w .w__b:empty{display:none}
 /* Atelier: a quieter title; the finished car goes up with the page */
@@ -8768,3 +8766,396 @@ main>.pa49{z-index:auto!important}
   .ms62__p img{width:100%!important;height:auto!important;max-width:none}
   .ms62__f{order:2;aspect-ratio:4 / 5;margin-top:8px}
 }
+
+/* ==== 16 Dec 2026, last round (owner) ==================================================================================
+   - ch45: half the black above the title. ms63: the heading of a chapter, then two equal pictures.
+   - u62: ONE appearance for every word of the site after the first screen (site.js): it fades in and rises 12 px, once,
+     .7 s, one block 70 ms after the other. Pictures never wait: they are there when the visitor reaches them. ==== */
+.ch45{padding-top:clamp(48px,8svh,80px);padding-bottom:clamp(24px,4svh,40px)}
+@media (max-width:799px){.ch45{padding-top:clamp(44px,6svh,56px);padding-bottom:24px}}
+.ms63{background:#000}
+.ms63__r{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ms63__m{position:relative;margin:0;overflow:hidden;height:clamp(38vw,74svh,50vw)}
+.ms63__m>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+@media (max-width:799px) and (orientation:portrait){.ms63__r{grid-template-columns:1fr}.ms63__m{height:auto;aspect-ratio:1 / 1}}
+.mo .u62{opacity:0!important;translate:0 12px}
+.mo .u62.u62-on{opacity:1!important;translate:none;transition:opacity .6s cubic-bezier(.2,.3,.3,1) var(--ud,0s),translate .7s cubic-bezier(.2,.6,.2,1) var(--ud,0s)!important}
+/* 16 Dec 2026 · Models plates: same arrival as .u62. The older .is-dec rules were more specific and held the words back
+   for half a second after the picture. P6: one arrival, the same on every page. */
+@media (prefers-reduced-motion:no-preference){
+  .mo .lu44.rv .lu29__w>*{transform:translateY(12px)}
+  .mo .lu44.rv.rv-on .lu29__w>*,.mo .lu44.rv.rv-on.is-dec .lu29__w>*{transition:opacity .6s cubic-bezier(.2,.3,.3,1),transform .7s cubic-bezier(.2,.6,.2,1)!important}
+  .mo .lu44.rv.rv-on .lu29__w>*+*,.mo .lu44.rv.rv-on.is-dec .lu29__w>*+*{transition-delay:.06s!important}
+  .mo .lu44.rv.rv-on .lu29__w>.lu29__go,.mo .lu44.rv.rv-on.is-dec .lu29__w>.lu29__go{transition-delay:.12s!important}
+  .mo .lu44.rv.rv-on.is-dec .lu29__h>.bg{transition:opacity .6s cubic-bezier(.2,.3,.3,1)!important}
+}
+/* ch45, 16 Dec 2026: title and text start on the same line, so the black above is the same whatever the length of the text */
+.ch45{align-items:start}
+@media (min-width:800px) and (max-width:1199px),(min-width:800px) and (max-height:500px){.ms63 .ch45__l{grid-column:8 / 13;font-size:1rem}}
+/* ==== 17 Dec 2026 (owner) ====
+   h32y "Yours, from the first line": the line at the size of the text of the page, and the two ways in never narrower
+   than their label. Below 1280 px the buttons go under the line instead of beside it (at 844–1044 px they were 129–151
+   px wide for a 218 px label). P2: every label legible. */
+.h32y__w .hs28__r .lead{font-size:1.0625rem;line-height:1.6;max-width:30em}
+@media (min-width:1280px){.h32y__w .hs28__r .lead{font-size:1.1875rem}}
+.h32y__w .btns{display:flex;flex-wrap:wrap;gap:10px}
+.h32y__w .btns>*{flex:1 0 auto;width:auto;min-width:max-content;white-space:nowrap}
+@media (max-width:1279px){.h32y__w .hs28__r{display:block;max-width:34em}.h32y__w .hs28__r .btns{margin-top:18px}}
+@media (max-width:520px){.h32y__w .btns>*{flex-basis:100%;min-width:0}}
+/* sh63 Atelier "Finished, and shown": the photograph whole, its words under it on black (they were over the car). P1 */
+.sh63{background:var(--ink)}
+.sh63__f{margin:0;overflow:hidden}
+.sh63__f img{display:block;width:100%;height:auto}
+.sh63__w{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);align-items:start;
+  padding:clamp(28px,5svh,56px) var(--er) clamp(48px,9svh,96px) var(--edge)}
+.sh63__w .t1{grid-column:1 / 7;margin:0}
+.sh63__l{grid-column:7 / 13;margin:0;max-width:36em;color:var(--fg-2)}
+@media (max-width:799px){.sh63__w{display:block;padding:24px var(--pad) 56px}.sh63__w .t1{margin-bottom:14px}}
+/* mt45, the motto on upright phones: the picture no longer as tall as the screen (844 px at 390×844, now 624): sky and
+   road give the height back, the car stays whole between the two lines. P1 */
+@media (max-width:799px) and (orientation:portrait){.mt45{height:min(100svh,160vw);min-height:0}}
+/* lu63 · the GT Super SP on the cliff road, upright phones (owner, 17 Dec 2026). The photograph is wider than tall, so in
+   a frame as tall as the other scenes it would lose the car's sides: it stands whole at the top, its road fades into
+   black and the emblem, the line and the way in follow on that ground, under the car. Same as the T12 at 800–1279 px. P1 */
+@media (max-width:799px) and (orientation:portrait){
+}
+/* ==== 17 Dec 2026 (owner: "on phones the buttons and many titles and subtitles are too large") ======================
+   One type scale for phones, from tokens.json (type-m, with its sources). Before: chapter titles 25.7 to 40.6 px for the
+   same role from page to page, page titles 32.8 to 49.6, display words up to 70, buttons 13.3 px with 0.16em tracking.
+   :not(#_):not(#__) lifts these rules over the many sizes set section by section. */
+@media (max-width:799px),(orientation:landscape) and (max-height:500px){
+  main h1:not(#_):not(#__){font-size:var(--m-h1)!important;line-height:1.05!important}
+  main h2.t1:not(#_):not(#__),main h2.t2:not(#_):not(#__),main .sh63__w .t1:not(#_):not(#__),main h2[class*="__h"]:not(#_):not(#__){font-size:var(--m-h2)!important;line-height:1.08!important}
+  main h3.t1:not(#_):not(#__),main h3.t2:not(#_):not(#__),main h3[class*="__n"]:not(.cm47__n):not(.se40__n):not(.wh34__n):not(#_):not(#__),main h3.cw41__t:not(#_):not(#__),main h3.rw18__ah:not(#_):not(#__){font-size:var(--m-h3)!important;line-height:1.2!important}
+  main .cm47__n:not(#_):not(#__),main .se40__n:not(#_):not(#__),main .wh34__n:not(#_):not(#__),main .it31:not(#_):not(#__),main .gl31__k:not(#_):not(#__){font-size:var(--m-quote)!important;line-height:1.15!important}
+  .p-index main .h33v .h32v__t .t1:not(#_):not(#__),main .gl31__a:not(#_):not(#__),main .h32i__a:not(#_):not(#__),main .mch61__h:not(#_):not(#__),main .nw37h__h:not(#_):not(#__),main .mh:not(#_):not(#__),main .fz34__h:not(#_):not(#__),main .an__fig:not(#_):not(#__),main .nw33y__y:not(#_):not(#__){font-size:var(--m-display)!important;line-height:1!important}
+  main .lead:not(#_):not(#__),main .ch45__l:not(#_):not(#__),main .lu29__l:not(#_):not(#__),main .pl21__l:not(#_):not(#__){font-size:var(--m-lead)!important}
+  .btn:not(#_):not(#__),.fin27__o:not(#_):not(#__),.btns .lnk:not(#_):not(#__){font-size:var(--m-label)!important;letter-spacing:.12em!important;min-height:48px}
+  .fin27__o b:not(#_):not(#__){font-size:inherit!important;letter-spacing:inherit!important}
+}
+@media (max-width:799px),(orientation:landscape) and (max-height:500px){main .mt45__t:not(#_):not(#__){font-size:var(--m-h1)!important;line-height:1.1!important}}
+
+/* ==== Home · statement on the house: centred, the line in the sky and the way in on the ground under the car ==== */
+.h64 .h52__w{justify-items:center;text-align:center}
+.h64 .h52__s,.h64 .h52__p{max-width:44em;margin-inline:auto;text-wrap:balance}
+@media (min-width:800px) and (orientation:landscape){
+  .h53.h64 .h52__s{grid-column:3 / 11}
+  .h53.h64 .h52__p{grid-column:3 / 11}
+  .h53.h64 .h52__w .btns{grid-column:1 / -1;grid-row:3;justify-self:center;justify-content:center}
+}
+@media (max-width:799px),(orientation:portrait){.h53.h64 .h52__w .btns{align-self:center;justify-content:center}}
+
+/* ==== Home · opening on upright screens: title and button centred under the wordmark at every width ==== */
+@media (orientation:portrait){
+  .op45 .op44__t{grid-template-columns:minmax(0,1fr);row-gap:clamp(14px,2svh,28px);justify-items:center;text-align:center}
+  .op45 .op44__b{justify-self:center}
+  .op45 .op44__b .btns{justify-content:center}
+  .op44__m .h62f{display:none}
+}
+
+/* ==== Home · Recognised: the parade across the screen, then the two prizes from edge to edge ==== */
+.rec64{background:#000;color:#fff}
+.rec64__s{position:relative;height:min(100svh,62vw);min-height:460px;overflow:hidden}
+.rec64__s .bg{position:absolute;inset:0}
+.rec64__s::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 52%,rgba(0,0,0,.72))}
+.rec64__h{position:absolute;z-index:1;left:var(--edge);right:var(--er);bottom:clamp(28px,6svh,64px);margin:0}
+.rec64__g{display:grid;grid-template-columns:1fr 1fr}
+.rec64__f{position:relative;margin:0;overflow:hidden;height:min(96svh,58vw);min-height:440px}
+.rec64__m,.rec64__m img{display:block;width:100%;height:100%;object-fit:cover}
+.rec64__f::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 46%,rgba(0,0,0,.82))}
+.rec64__t{position:absolute;z-index:1;left:var(--edge);right:clamp(20px,3vw,56px);bottom:clamp(28px,5svh,56px);display:grid;gap:.4rem}
+.rec64__f+.rec64__f .rec64__t{left:clamp(20px,3vw,56px);right:var(--er)}
+.rec64__p{margin:0;font-weight:400;text-transform:uppercase;font-size:clamp(1.5rem,2.2vw,2.5rem);line-height:1.06}
+.rec64__p span{display:block}
+.rec64__e,.rec64__c{margin:0;font-size:1.0625rem}
+.rec64__c{font-style:italic}
+.rec64 .h38r__all{margin-top:0}
+@media (max-width:799px){
+  .rec64__s{height:min(92svh,150vw)}
+  .rec64__h{left:var(--pad);right:var(--pad);bottom:28px}
+  .rec64__g{grid-template-columns:1fr}
+}
+/* below 1200 px the words start where the photograph fades, clear of the medal and of the trophies */
+@media (max-width:1199px){
+  .rec64__f{display:flex;flex-direction:column;height:auto;min-height:0;background:#000}
+  .rec64__f::after{display:none}
+  .rec64__m{height:auto;aspect-ratio:4 / 5;-webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent);mask-image:linear-gradient(to bottom,#000 74%,transparent)}
+  .rec64__t,.rec64__f+.rec64__f .rec64__t{position:relative;left:auto;right:auto;bottom:auto;margin-top:-44px;padding:0 var(--pad) 44px;align-content:start}
+}
+
+/* ==== One arrival for the whole site (site.js): a title rises line by line from behind its own edge; text, figures and
+   buttons follow, one after the other; the pictures settle from slightly closer and are visible throughout ==== */
+.mo .u62:not(#_):not(.u62t){opacity:0!important;translate:0 28px}
+.mo .u62.u62-on:not(#_):not(.u62t){opacity:1!important;translate:none;transition:opacity .9s cubic-bezier(.25,.4,.3,1) var(--ud,0s),translate 1.05s cubic-bezier(.16,.8,.24,1) var(--ud,0s)!important}
+.mo .u62t:not(#_){opacity:1!important;translate:none!important;transform:none!important}
+.mo .u62t:not(#_) .ln>span{transform:translateY(150%)!important;transition:none!important}
+.mo .u62t.u62-on:not(#_) .ln>span{transform:none!important;transition:transform 1.05s cubic-bezier(.16,.8,.24,1) var(--ud,0s)!important}
+.mo .u62t.u62-on:not(#_) .ln:nth-of-type(2)>span{transition-delay:calc(var(--ud,0s) + .12s)!important}
+.mo .p64{scale:1.07}
+.mo .p64.p64-on{scale:1;transition:scale 1.8s cubic-bezier(.16,.8,.24,1)}
+
+/* ==== Home on phones held sideways: the first screen fits the screen, the statement stays clear of the car ==== */
+@media (orientation:landscape) and (max-height:500px){
+  .op44.op45{height:max(100svh,46vw);min-height:0!important}
+  .op45 .op44__logo{padding-top:14px}
+  .op45 .op44__logo img{width:min(34vw,18rem)}
+  .op45 .op44__t{grid-template-columns:auto minmax(0,1fr)!important;align-items:end;justify-items:start;text-align:left}
+  .op45 .op44__b{justify-self:end!important}
+  .h53.h64 .h52__s{grid-column:2 / 12;font-size:1.0625rem!important}
+  .h53.h64 .h52__p{grid-column:1 / -1;max-width:none;font-size:.875rem!important;line-height:1.5}
+}
+
+/* ==== Personalisation · carbon: one large picture and two details for each weave ==== */
+@media (min-width:900px){
+  .cw41--c .cw41__main{grid-row:2 / 4}
+  .cw41--c .cw41__w{align-self:start}
+  .cw41--c .cw41__ds{grid-column:7 / 13;grid-row:3;grid-template-columns:1fr 1fr;align-self:end}
+}
+/* Personalisation · leather: one figure for the whole catalogue, large, with its line in the text of the page */
+.st28 .st28__n{display:block;columns:auto}
+.st28 .st28__n li{display:block;max-width:none}
+.st28 .st28__n b{display:block;font-size:clamp(5.5rem,10vw,10.5rem);line-height:.9;font-weight:400;font-variation-settings:"opsz" 144;letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.st28 .st28__n span{display:block;margin-top:16px;max-width:26em;font-size:1.0625rem;line-height:1.55;letter-spacing:0;text-transform:none;color:var(--fg)}
+
+/* ==== Models, phones: with the figures under the emblem these two scenes need more room below the car ==== */
+@media (max-width:799px) and (orientation:portrait){
+  .p-automobili #lu-gt-electric .lu29__h{min-height:212vw}
+  .p-automobili #lu-t12-series.lu44 .lu29__h{min-height:205vw}
+  .p-automobili #lu-gt-super-sp .lu29__h{min-height:max(100%,181vw)}
+}
+/* Models, tablets and phones held sideways: emblem, figures and button on one row at the foot, the line below,
+   clear of the car */
+@media (orientation:landscape) and (min-width:800px) and (max-width:1279px),(orientation:landscape) and (max-height:500px){
+  .p-automobili .tv.lu44 .lu29__w{display:grid;grid-template:"mk f go" auto "l l l" auto / minmax(0,1fr) auto auto!important;gap:8px clamp(18px,3vw,40px)!important;align-items:end;max-width:none}
+  .p-automobili .lu44 .lu29__w>*{margin:0}
+  .p-automobili .lu44 .lu29__l{max-width:none;font-size:.9375rem!important}
+  .p-automobili .lu44 .lu29__f{flex-wrap:nowrap;gap:clamp(14px,2vw,28px)}
+}
+
+/* ==== Title and its text: at least 14 px between them in every section. The lines of a title overhang their box by .3em ==== */
+main :is(.lu__t,.lu28__t,.dr16__h,.gv15__w,.duo__t,.lay__t,.mb__t,.gi27__h,.fin26__t,.s8-li__t,.h32y__w,.pz29__t,.co34__w,.cr62__t,.gc30__w,.dm29__w,.cw40__h)>:is(.t1,.t2):has(+:is(p,.w__b)){margin-bottom:calc(.3em + 14px)!important}
+/* GT Super, the exhaust: the film keeps to its own column on phones held sideways */
+@media (min-width:800px) and (orientation:landscape){.ex26 .ex26__f{aspect-ratio:auto;width:100%;min-width:0;max-width:100%}}
+/* GT Series: the emblem inside its half-width picture */
+@media (max-width:799px){.lu--3 .lu__c--1 .lu__mk{--mkw:27vw}.lu--3 .lu__c--2 .lu__mk{--mkw:21vw}}
+/* Phones held sideways: words beside or below the car */
+@media (orientation:landscape) and (max-height:500px){
+  .cm47h__w{grid-template-columns:minmax(0,1fr) auto!important;column-gap:24px;align-items:end;padding-bottom:18px!important;top:auto!important;bottom:0}
+  .cm47h__b{padding-top:0}
+  .cm47h__b .lead{display:none}
+  .cm47h__b .btns{margin:0}
+  .cm47h__b .btns .btn{width:auto!important}
+  .ct16 .lay__t .lead{max-width:15rem}
+  .lu--3{height:auto!important;min-height:0!important;grid-template-rows:auto 240px!important}
+  .lu--3 .lu__t{padding-top:32px!important;padding-bottom:24px!important}
+  .lu--3 .lu__t p{font-size:.9375rem!important;line-height:1.45}
+}
+
+/* ==== Contact, the enquiry: the photograph follows the emblem that is chosen; beside it a white sheet to write on ==== */
+.ct65{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:#fff;color:#111}
+.ct65__v{position:relative;background:#000;color:#fff}
+.ct65__s{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden}
+.ct65__p{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.ct65__p img{width:100%;height:100%;object-fit:cover;object-position:var(--pos);transform:scale(1.04);transition:transform 1.6s var(--settle)}
+.ct65:has([value^="Still"]:checked) [data-m^="Still"],.ct65:has([value="GT Electric"]:checked) [data-m="GT Electric"],.ct65:has([value="GT Super"]:checked) [data-m="GT Super"],.ct65:has([value="GT Super SP"]:checked) [data-m="GT Super SP"],.ct65:has([value="T12 Series"]:checked) [data-m="T12 Series"]{opacity:1}
+.ct65:has([value^="Still"]:checked) [data-m^="Still"] img,.ct65:has([value="GT Electric"]:checked) [data-m="GT Electric"] img,.ct65:has([value="GT Super"]:checked) [data-m="GT Super"] img,.ct65:has([value="GT Super SP"]:checked) [data-m="GT Super SP"] img,.ct65:has([value="T12 Series"]:checked) [data-m="T12 Series"] img{transform:none}
+.ct65__s::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.62) 24%,transparent 48%)}
+.ct65__m{position:absolute;z-index:2;left:0;right:0;bottom:0;margin:0;border:0;padding:0 clamp(20px,2.4vw,44px) clamp(24px,4svh,44px) var(--edge)}
+.ct65__m legend{padding:0;margin:0 0 14px;font-size:1.0625rem;font-style:italic}
+.ct65__g{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px}
+.ct65__o{position:relative;display:flex;align-items:center;min-height:52px;cursor:pointer;--mkw:clamp(6.4rem,9vw,9.5rem)}
+.ct65__o input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ct65__o>span{opacity:.6;transition:opacity .3s}
+.ct65__o:hover>span,.ct65__o input:checked+span{opacity:1}
+.ct65__o input:checked+span{box-shadow:none;border-bottom:1px solid #fff;padding-bottom:8px;margin-bottom:-9px}
+.ct65__o input:focus-visible+span{outline:1px solid #fff;outline-offset:6px}
+.ct65__o--t{grid-column:1/-1}
+.ct65__f.form{align-content:start;gap:clamp(24px,3.4svh,36px) clamp(24px,3vw,48px);padding:clamp(56px,10svh,112px) var(--er) clamp(56px,9svh,96px) clamp(32px,5vw,96px)}
+.ct65 .field label{margin:0;color:#4a4a4a}
+.ct65 .field :is(input,select,textarea){min-height:48px;padding:.5rem 0;background:transparent;color:#111;border:0;border-bottom:1px solid #767676;font-size:1.0625rem}
+.ct65 .field select{appearance:none;padding-right:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111'/%3E%3C/svg%3E") no-repeat right 4px center / 12px 8px}
+.ct65 .field select option{background:#fff;color:#111}
+.ct65 .field textarea{min-height:7.5rem;font-size:clamp(1.2rem,1.7vw,1.7rem);line-height:1.4}
+.ct65 .field ::placeholder{color:#6b6b6b;opacity:1}
+.ct65 .field textarea::placeholder{font-style:italic}
+.ct65 .field :is(input,select,textarea):focus-visible{border-color:#000;outline:0;border-bottom-width:2px}
+.ct65 .field [aria-invalid=true]{border-color:#000;border-bottom-width:2px}
+.ct65 .err{color:#111;font-size:.875rem;font-weight:600;margin-top:.3rem}
+.ct65 .check{color:#333}
+.ct65 .check input{flex:none;accent-color:#000}
+.ct65__f{color-scheme:light}
+.ct65__f a{color:#111}
+.ct65 .small{color:#4a4a4a;margin-top:14px}
+.ct65 .btn.ct65__go{background:#000!important;color:#fff!important;border-color:#000!important}
+.ct65 .btn.ct65__go:is(:hover,:focus-visible){background:#333!important}
+.ct65__c{display:flex;flex-wrap:wrap;gap:24px clamp(32px,5vw,80px);margin:clamp(16px,3svh,32px) 0 0;padding:0;list-style:none}
+.ct65__c h3{margin:0 0 .3rem;font-size:1rem;font-weight:400;color:#4a4a4a}
+.ct65__c p{margin:0}
+@media (max-width:899px){
+  .ct65{grid-template-columns:minmax(0,1fr)}
+  .ct65__s{position:relative;height:min(100svh,172vw);min-height:560px}
+  .ct65__p img{object-position:var(--posm)}
+  .ct65__m{padding:0 var(--pad) 22px}
+  .ct65__o{--mkw:clamp(7rem,34vw,10rem)}
+  .ct65__f.form{padding:40px var(--pad) 56px}
+  .ct65 .btn.ct65__go{width:100%}
+}
+@media (min-width:640px) and (max-width:899px) and (orientation:landscape){
+  .ct65{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  .ct65__s{position:sticky;height:100svh;min-height:340px}
+  .ct65__p img{object-position:var(--pos)}
+  .ct65__m legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ct65__p:is([data-m^="GT"]) img{object-position:50% 90%}
+  .ct65__g{gap:0 14px}
+  .ct65__o{min-height:44px;--mkw:6.4rem}
+  .ct65__f.form{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.ct65__p,.ct65__p img{transition:none}}
+
+/* ==== Home, the house: black words in the fog above the car, white ones on the road below it ==== */
+.tv.h66{background:#2a2a2a}
+.tv.h66::after{content:"";display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.4) 24%,transparent 42%)}
+.h66 .h52__s{color:#111}
+.h66 .h52__m .bg{filter:none}
+@media (min-width:800px) and (orientation:landscape){
+  .h53.h64.h66{min-height:max(100svh,560px);padding-top:clamp(84px,12svh,150px);padding-bottom:clamp(28px,5svh,60px)}
+  .h53.h64.h66 .h52__w{row-gap:clamp(12px,2svh,22px)}
+}
+@media (max-width:799px),(orientation:portrait){
+  .h52.h53.h66{min-height:max(100svh,190vw);padding-top:calc(var(--hd) + 34px);padding-bottom:calc(var(--pad) + 12px)}
+}
+@media (orientation:landscape) and (max-height:500px){.h53.h64.h66{min-height:62vw;padding-top:calc(var(--hd) + 8px)}}
+/* Home, the opening on low screens: the title and the button keep clear of the foot */
+@media (min-width:800px) and (orientation:landscape) and (min-height:501px){.op44.op45 .op44__t{padding-bottom:clamp(36px,6.5svh,68px)}}
+/* The second line of the statement on two rows, under the white line of the road */
+@media (min-width:800px) and (orientation:landscape){.h53.h64.h66 .h52__p{grid-column:1 / -1;max-width:60em}.h53.h64.h66 .h52__s{grid-column:2 / 12;max-width:38em}}
+@media (max-width:379px) and (orientation:portrait){.h52.h53.h66{min-height:max(100svh,205vw)}}
+/* Home, the opening on laptops with low windows: a smaller wordmark and title, so that everything is on the first screen */
+@media (min-width:800px) and (orientation:landscape) and (min-height:501px) and (max-height:760px){
+  .op44.op45 .op44__logo{padding-top:14px}
+  .op44.op45 .op44__logo img{width:min(36vw,30rem)}
+  .op44.op45 .op44__t{padding-top:10px;padding-bottom:30px}
+  .op44.op45 .op44__h{font-size:clamp(1.9rem,3vw,3rem)}
+}
+/* Home, the opening: a button in proportion on very wide screens */
+@media (min-width:2000px) and (orientation:landscape){.op45 .op44__b .btn{font-size:1rem;padding:1.25em 2.4em}}
+
+/* ==== Start the engine: the words and the graph of the sound on the left, the start button on the right ==== */
+.en66{--hot:#e0283c;--lv:0;--pl:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(40px,7vw,130px);row-gap:clamp(20px,4svh,44px);align-items:center;overflow:hidden;
+  padding:clamp(56px,10svh,110px) var(--er) clamp(56px,10svh,110px) var(--edge);background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),#0b0b0b url(../img/brand/carbon-totem.svg) 0 0 / 44px 44px;color:#fff}
+.en66__t{grid-column:1;grid-row:1}
+.en66 .en66__t .t1{margin:0 0 calc(.3em + 12px)}
+.en66 .en66__t p{margin:0;max-width:34em;color:#d0d0d0}
+.en66__w{grid-column:1;grid-row:2;position:relative;height:clamp(96px,17svh,170px)}
+.en66__w svg{display:block;width:100%;height:100%;overflow:visible}
+.en66__w path{fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:2;vector-effect:non-scaling-stroke}
+.en66__p{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--pl) * 100%) 0 0)}
+.en66__p path{stroke-opacity:1}
+.en66__b{grid-column:2;grid-row:1 / span 2;position:relative;display:grid;justify-items:center;row-gap:14px;margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.en66__d{position:relative;display:block;width:clamp(170px,17vw,270px);height:auto;transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.en66__b:active .en66__d{transform:scale(.965)}
+.en66 .en66__b:focus-visible{outline:none}
+.en66__b:focus-visible .en66__d{border-radius:50%;outline:2px solid #fff;outline-offset:8px}
+.en66__k path{stroke:#fff;stroke-width:2;stroke-opacity:.5}
+.en66__ring{stroke:#fff;stroke-opacity:.8;stroke-width:1.5}
+.en66__btn{stroke:#fff;stroke-opacity:.55}
+.en66__f0{fill:none;stroke:#fff;stroke-opacity:.8;stroke-width:1.1;stroke-linejoin:round}
+.en66__red{stroke:var(--hot);stroke-width:1.4;opacity:0;transition:opacity .3s}
+.en66__f1{fill:#ffd9d9;stroke:#fff;stroke-width:.8;stroke-linejoin:round;opacity:0;transform:scale(.7);transform-origin:12px 10px;transition:opacity .3s,transform .3s cubic-bezier(.22,1,.36,1)}
+.en66__h{position:absolute;left:50%;top:clamp(85px,8.5vw,135px);width:clamp(255px,25.5vw,405px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;border-radius:50%;opacity:0;scale:.35;
+  background:radial-gradient(closest-side,rgba(224,40,60,.5) 20%,rgba(224,40,60,.14) 55%,transparent);transition:opacity .3s,scale .3s}
+.en66__s{font-size:1.0625rem;line-height:1.3}
+.en66.is-on .en66__red{opacity:1;transition-duration:.6s}
+.en66.is-on .en66__f1{opacity:1;transform:none;transition-duration:.6s}
+.en66.is-on .en66__h{opacity:calc(.45 + .55 * var(--lv));scale:calc(.86 + .3 * var(--lv));transition:opacity .16s linear,scale .16s linear}
+@media (max-width:799px),(orientation:portrait){
+  .en66{grid-template-columns:minmax(0,1fr);padding:56px var(--pad) 52px;row-gap:26px}
+  .en66__b{grid-column:1;grid-row:3;justify-self:center}
+  .en66__w{height:104px}
+}
+@media (prefers-reduced-motion:reduce){.en66.is-on .en66__h{opacity:.6;scale:1}.en66 *{transition:none!important}}
+/* Gloria: a lower first screen, the engine a little smaller and the curves closer to it */
+@media (min-width:900px) and (orientation:landscape){
+  .gl54 .gl54__top{min-height:min(84svh,56vw);padding-bottom:clamp(16px,3svh,32px)}
+  .gl54 .gl28__f.gl29__f.gl54__e{width:min(32vw,calc((86svh - var(--hd) - 13vw - 48px) * var(--arn,1)))}
+  .gl54 .gl54__low{padding-top:clamp(20px,3.5svh,40px);padding-bottom:clamp(32px,6svh,64px)}
+  .gl54 .gl54__low .gl46__p{min-height:min(58svh,540px)}
+}
+/* The tunnel console on phones: a taller frame, so the plate stands whole above its words */
+@media (max-width:799px){.p-gt-super-sp .pl21__c:has(img[src*="e66-plate"]){height:auto!important;min-height:0!important;aspect-ratio:1512 / 2440!important}}
+/* Two-line titles of the engine pages on phones: the name of the gearbox stays on one line */
+.lu29__f b small,.figs17 b small{white-space:nowrap}
+/* Totem Individual, the plaque: its photograph fills its half of the screen, up to the edges */
+.p-individual .duo--carbon .duo__m{padding:0!important}
+.p-individual .duo--carbon .duo__m :is(.bg,picture){position:absolute!important;inset:0!important;width:100%;height:100%!important}
+.p-individual .duo--carbon .duo__m img{width:100%;height:100%;object-fit:cover}
+@media (orientation:landscape) and (max-height:500px){
+  .p-individual .duo--carbon{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;min-height:max(100svh,54vw)}
+  .p-individual .duo--carbon .duo__m{grid-column:1;grid-row:1;height:auto!important;min-height:0!important;aspect-ratio:auto!important}
+  .p-individual .duo--carbon .duo__t{grid-column:2;grid-row:1}
+}
+/* Home, the house: the statement larger and in a sturdier cut (heavier, low optical size: its thin strokes hold on the fog) */
+main .h66 .h52__s:not(#_):not(#__){font-weight:500;font-style:italic;font-variation-settings:"opsz" 30;letter-spacing:-.005em;font-size:clamp(1.375rem,min(2.15vw,3.6svh),2.75rem)!important;line-height:1.3!important;color:#0c0c0c}
+main .h66 .h52__p:not(#_):not(#__){font-size:clamp(1.0625rem,1.25vw,1.6rem)!important;line-height:1.55!important;color:#fff}
+@media (min-width:800px) and (orientation:landscape){.h53.h64.h66 .h52__s{max-width:36em}}
+@media (max-width:799px),(orientation:portrait){
+  .h66 .h52__w{justify-items:start!important;text-align:left!important}
+  .h66 .h52__s,.h66 .h52__p{margin-inline:0!important;max-width:none!important;text-wrap:pretty!important;justify-self:start!important;text-align:left!important}
+  .h53.h64.h66 .h52__w .btns{align-self:start!important;justify-self:start!important;justify-content:flex-start!important}
+  main .h66 .h52__s:not(#_):not(#__){font-size:clamp(1.3125rem,5.7vw,2.75rem)!important}
+  main .h66 .h52__p:not(#_):not(#__){font-size:clamp(1.0625rem,2.7vw,1.6rem)!important}
+}
+@media (max-width:379px) and (orientation:portrait){.h52.h53.h66{padding-top:calc(var(--hd) + 12px)}main .h66 .h52__s:not(#_):not(#__){font-size:1.25rem!important;line-height:1.26!important}}
+@media (orientation:landscape) and (max-height:500px){main .h66 .h52__s:not(#_):not(#__){font-size:1.1875rem!important}main .h66 .h52__p:not(#_):not(#__){font-size:.9375rem!important}}
+
+/* Atelier, the opening: the layout of Totem Individual. Wide screens: the wall as tall as the screen, one half of the title at
+   each side of it. Squarer and upright screens: the wall as wide as it can be, the title under it */
+.oo9h.at66{--side:15vw;--ph:min(calc(100svh - var(--hd)),calc((100vw - 2 * var(--side)) / var(--ar)));--fw:calc(var(--ph) * var(--ar));--g:clamp(12px,1.1vw,28px);
+  padding:var(--hd) clamp(20px,1.9vw,48px) 0!important;box-sizing:border-box;background:#000}
+.at66 .oo9h__f{height:var(--ph)!important;width:var(--fw)!important;margin:0;align-self:center!important}
+.at66 .oo9h__f .m__f{background:#000;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
+.at66 .oo9h__f img{display:block;width:100%;height:100%;object-fit:cover}
+.at66 .oo9h__w{font-size:min(calc((100vw - var(--fw)) / 2 / 5.9),13svh,7.5rem)!important;line-height:.98;letter-spacing:0;text-align:left}
+.at66 .oo9h__w--a{padding-top:clamp(12px,3svh,36px)}.at66 .oo9h__w--b{padding-bottom:clamp(18px,4svh,48px)}
+@media (max-aspect-ratio:3/2){
+  .oo9h.at66{--foot:clamp(76px,12svh,120px);--ph:min(calc(100svh - var(--hd) - var(--foot)),calc(100vw / var(--ar)));display:flex!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;column-gap:.28em;min-height:100svh!important;padding-inline:0!important;font-size:clamp(2rem,5.6vw,3.5rem)}
+  .at66 .oo9h__f{order:-1;flex:none;margin:0 calc((100vw - var(--fw)) / 2)!important}
+  .at66 .oo9h__w{font-size:inherit!important;padding:clamp(16px,2.6svh,28px) 0 0!important;align-self:start!important;line-height:1}
+  .at66 .oo9h__l{display:inline!important}
+}
+@media (orientation:portrait){
+  .oo9h.at66{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:flex-start;min-height:0!important;padding-bottom:clamp(28px,5svh,64px)!important;font-size:clamp(2.2rem,min(11.6vw,8.2svh),6rem)}
+  .at66 .oo9h__f{margin:0!important;align-self:stretch!important;width:100%!important;height:auto!important;aspect-ratio:var(--ar)}
+  .at66 .oo9h__w{padding:0 var(--pad)!important}.at66 .oo9h__w--a{padding-top:clamp(20px,3.4svh,40px)!important}
+}
+
+/* Home, the house: words and button on the left margin on wide screens too; on phones the second text a step smaller */
+@media (orientation:landscape){
+  .h53.h64.h66 .h52__w{justify-items:start!important;text-align:left!important}
+  .h53.h64.h66 :is(.h52__s,.h52__p){grid-column:1 / -1!important;margin-inline:0!important;justify-self:start!important;text-align:left!important}
+  .h53.h64.h66 .h52__w .btns{grid-column:1 / -1!important;margin-inline:0!important;justify-self:start!important;align-self:start!important;justify-content:flex-start!important}
+}
+@media (max-width:599px) and (orientation:portrait){main .h66 .h52__p:not(#_):not(#__){font-size:16px!important;line-height:1.5!important}}
+
+/* Commissions: the registry in rows on wide screens (site.js, rows) */
+.reg.reg--rows{display:grid!important;columns:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1px;grid-auto-flow:row dense;row-gap:0!important;align-items:start}
+
+/* Home, the house: the two names in the text are links without a line under them */
+main .h66 .h52__p .lnk{text-decoration:none!important;border:0!important;background:none!important;box-shadow:none!important}
+main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!important}
+
+/* Atelier, the title: beside the wall it is written letter by letter, in about a second; under the wall it appears as one */
+@media (prefers-reduced-motion:no-preference){
+  .js .oo9h.at66 .ch{transition-duration:.7s;transition-delay:calc(.05s + var(--i) * .018s)}
+}
+@media (max-aspect-ratio:3/2) and (prefers-reduced-motion:no-preference){
+  .js .oo9h.at66 .ch{transform:none;transition:none}
+  .js .oo9h.at66 .oo9h__w{opacity:0;transition:opacity .7s ease-out}
+  .js .oo9h.at66.is-go .oo9h__w{opacity:1}
+}
+
+/* Legal notice: the company details in two columns, the name of each beside its value */
+.prose dl{margin:0}
+.prose dl>div{display:grid;grid-template-columns:minmax(9.5em,13em) minmax(0,1fr);gap:0 1.2em;padding:.22em 0}
+.prose dt{color:var(--fg-2,rgba(255,255,255,.66))}.prose dd{margin:0}
+@media (max-width:599px){.prose dl>div{grid-template-columns:minmax(0,1fr);padding:.35em 0}}
