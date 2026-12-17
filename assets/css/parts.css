@@ -8641,17 +8641,18 @@ main>.pa49{z-index:auto!important}
 /* the scrim of the photograph is enough for the header here: its own shade would dim the top of the word */
 .p-merchandise .hd:not(.is-solid)::before,.p-merchandise .hd:not(.is-solid)::after{opacity:0}
 .mo .mch61{--d:0s}.mo.ld-on .mch61{--d:.95s}
-.mo .mch61__v{animation:mchV 2.6s cubic-bezier(.4,0,.3,1) var(--d) both}
-.mo .mch61__f{animation:mchF 80s linear infinite,mchO 4.2s cubic-bezier(.3,0,.3,1) var(--d) backwards}
-.mo .mch61__f--2{animation-duration:52s,4.8s}
-.mo .mch61__h span span{animation:mchL 1.5s cubic-bezier(.25,.6,.25,1) calc(var(--d) + .55s + var(--i)*.07s) both}
-.mo .mch61__b>*{animation:mchB .9s var(--settle) calc(var(--d) + 1.75s) both}
-.mo .mch61__b>*+*{animation-delay:calc(var(--d) + 1.87s)}.mo .mch61__b>*+*+*{animation-delay:calc(var(--d) + 1.99s)}
+.mo .mch61__v{will-change:opacity;animation:mchV 3s cubic-bezier(.45,0,.2,1) var(--d) both}
+.mo .mch61__f{animation:mchF 80s linear infinite,mchO 5s cubic-bezier(.35,0,.2,1) var(--d) backwards;will-change:transform,opacity}
+.mo .mch61__f--2{animation-duration:56s,5.6s}
+.mo .mch61__h span span{will-change:transform,opacity;animation:mchL 1.7s cubic-bezier(.22,.61,.2,1) calc(var(--d) + .5s + var(--i)*.045s) both}
+.mo .mch61__b>*{animation:mchB 1.5s cubic-bezier(.22,.61,.2,1) calc(var(--d) + 1.25s) both}
+.mo .mch61__b>*+*{animation-delay:calc(var(--d) + 1.37s)}.mo .mch61__b>*+*+*{animation-delay:calc(var(--d) + 1.49s)}
 @keyframes mchV{from{opacity:1}to{opacity:0}}
 @keyframes mchF{to{transform:translate3d(-100vmax,0,0)}}
 @keyframes mchO{from{opacity:.95}}
-@keyframes mchL{from{opacity:0;filter:blur(16px)}60%{opacity:1}to{opacity:1;filter:blur(0)}}
-@keyframes mchB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* 17 Dec 2026 (owner: smoother): no blur on the letters, which a phone has to redraw eleven times a frame; only position and opacity move */
+@keyframes mchL{from{opacity:0;transform:translate3d(0,.14em,0)}to{opacity:1;transform:none}}
+@keyframes mchB{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 
 /* ---- 16 Dec 2026, evening (owner) · Atelier: the craft over the carbon triptych (ck62), the steps in one sentence over
    the carbon caps (cr62, in place of the row carried sideways), the wooden rim fitted by hand (hd62). P1, P3. ---- */
@@ -9159,3 +9160,26 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 .prose dl>div{display:grid;grid-template-columns:minmax(9.5em,13em) minmax(0,1fr);gap:0 1.2em;padding:.22em 0}
 .prose dt{color:var(--fg-2,rgba(255,255,255,.66))}.prose dd{margin:0}
 @media (max-width:599px){.prose dl>div{grid-template-columns:minmax(0,1fr);padding:.35em 0}}
+
+/* ---- 17 Dec 2026 (owner) · Commissions on upright screens: a manifesto, like the opening of Totem Individual. The title
+   in two large halves, above on the left and below on the right, the car close up between them. P1, P3. ---- */
+.cm67__w{display:none}
+@media (orientation:portrait){
+  .cm47h.cm67{--fs:min(20.5vw,9.4svh);display:flex;flex-direction:column;justify-content:space-between;height:auto;min-height:100svh;padding:calc(var(--hd) + clamp(8px,1.6svh,20px)) 0 clamp(20px,3svh,40px);overflow:clip}
+  .cm67::after{content:none!important}
+  .cm67 .cm47h__m{position:relative;inset:auto;order:2;width:min(100%,57svh);height:auto;aspect-ratio:1.242;margin:clamp(12px,2.2svh,28px) auto;overflow:hidden}
+  .cm67 .cm47h__m .bg,.cm67 .cm47h__m .bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 60%!important}
+  .cm67 .cm67__w{display:block;margin:0;padding:0 var(--pad);font-size:var(--fs)!important;line-height:.9!important;letter-spacing:-.01em;font-weight:400;text-transform:uppercase;font-variation-settings:"opsz" 144;color:#fff}
+  .cm67__w span{display:block}
+  .p-commissions .hd:not(.is-solid)::before,.p-commissions .hd:not(.is-solid)::after{opacity:0}
+  .cm67__w--a{order:1}.cm67__w--b{order:3;text-align:right}
+  .cm67 .cm47h__w{position:static;order:4;display:block;padding:clamp(16px,2.6svh,32px) var(--pad) 0}
+  .cm67 .cm47h__w .t1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .cm67 .cm47h__b{padding:0}.cm67 .cm47h__b .lead{max-width:none!important;text-wrap:balance}
+  .mo .cm67__w,.mo .cm67 .cm47h__m{--d:0s;animation:cm67 1.1s cubic-bezier(.22,.7,.2,1) calc(var(--d) + .1s) both}
+  .mo .cm67 .cm47h__m{animation-name:cm67m;animation-delay:var(--d)}
+  .mo .cm67__w--b{animation-delay:calc(var(--d) + .28s)}
+  .mo.ld-on .cm67__w,.mo.ld-on .cm67 .cm47h__m{--d:.95s}
+}
+@keyframes cm67{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+@keyframes cm67m{from{opacity:0}to{opacity:1}}
