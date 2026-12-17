@@ -9194,3 +9194,25 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
   .cm47f .chip--all{justify-self:start}
   .cm47f .chip--mk .mk{--mkw:min(100%,9.5rem)}
 }
+
+/* ---- 17 Dec 2026, night (owner) · Atelier. "From the first sketch": a little lower on wide screens, and on phones the
+   words over the photograph as on wide screens. Before the partners, two photographs of the work side by side, edge to
+   edge with no band between them (sp68); on upright screens the craftsman alone. P1, P3. ---- */
+.cr62{min-height:min(82svh,62vw)}
+@media (max-width:799px){
+  .cr62{display:block;min-height:min(128vw,92svh);background:#201811}
+  .cr62::after{display:block;background:linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,.34) 46%,rgba(0,0,0,.08) 72%,transparent)}
+  .cr62__m{position:absolute;inset:0;aspect-ratio:auto}
+  .cr62__t{padding:clamp(40px,7svh,64px) var(--pad) 0}
+}
+.sp68{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);height:min(86svh,58vw);background:#000}
+.sp68__f{position:relative;margin:0;min-height:0;overflow:hidden}
+.sp68__f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sp68__f--w img{object-position:52% 42%}
+.sp68__f--c img{object-position:50% 40%}
+@media (orientation:portrait),(max-width:799px){
+  .sp68{display:block;height:auto}
+  .sp68__f--w{aspect-ratio:4 / 5;max-height:100svh;width:100%}
+  .sp68__f--w img{object-position:50% 30%}
+  .sp68__f--c{display:none}
+}
