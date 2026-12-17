@@ -8827,7 +8827,7 @@ main>.pa49{z-index:auto!important}
 @media (max-width:799px),(orientation:landscape) and (max-height:500px){
   main h1:not(#_):not(#__){font-size:var(--m-h1)!important;line-height:1.05!important}
   main h2.t1:not(#_):not(#__),main h2.t2:not(#_):not(#__),main .sh63__w .t1:not(#_):not(#__),main h2[class*="__h"]:not(#_):not(#__){font-size:var(--m-h2)!important;line-height:1.08!important}
-  main h3.t1:not(#_):not(#__),main h3.t2:not(#_):not(#__),main h3[class*="__n"]:not(.cm47__n):not(.se40__n):not(.wh34__n):not(#_):not(#__),main h3.cw41__t:not(#_):not(#__),main h3.rw18__ah:not(#_):not(#__){font-size:var(--m-h3)!important;line-height:1.2!important}
+  main h3.t1:not(#_):not(#__),main h3.t2:not(#_):not(#__),main h3[class*="__n"]:not(.cm47__n):not(.se40__n):not(.wh34__n):not(#_):not(#__),main h3.rw18__ah:not(#_):not(#__){font-size:var(--m-h3)!important;line-height:1.2!important}
   main .cm47__n:not(#_):not(#__),main .se40__n:not(#_):not(#__),main .wh34__n:not(#_):not(#__),main .it31:not(#_):not(#__),main .gl31__k:not(#_):not(#__){font-size:var(--m-quote)!important;line-height:1.15!important}
   .p-index main .h33v .h32v__t .t1:not(#_):not(#__),main .gl31__a:not(#_):not(#__),main .h32i__a:not(#_):not(#__),main .mch61__h:not(#_):not(#__),main .nw37h__h:not(#_):not(#__),main .mh:not(#_):not(#__),main .fz34__h:not(#_):not(#__),main .an__fig:not(#_):not(#__),main .nw33y__y:not(#_):not(#__){font-size:var(--m-display)!important;line-height:1!important}
   main .lead:not(#_):not(#__),main .ch45__l:not(#_):not(#__),main .lu29__l:not(#_):not(#__),main .pl21__l:not(#_):not(#__){font-size:var(--m-lead)!important}
@@ -9233,3 +9233,29 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 }
 @media (min-width:800px) and (orientation:landscape){main .h66 .h52__s:not(#_):not(#__){font-weight:380;font-variation-settings:"opsz" 110,"WONK" 0,"SOFT" 0}}
 .mt45__m{transform-origin:50% 55%}
+
+/* ---- 17 Dec 2026, evening (owner: "on phones the titles of the carbons are too small, the gear knobs are stretched,
+   the titles of the sections too small, a lot of black space"). P2, P3.
+   The names of the weaves are the large word of their chapter again (display token) instead of 18 px, with less black
+   above them. The knobs: on upright screens each photograph fills its plate keeping its proportions, centred on the
+   knob (the hanging by the knob of wide screens stretched them up to 34 %). ---- */
+@media (max-width:799px),(orientation:landscape) and (max-height:500px){
+  main h3.cw41__t:not(#_):not(#__){font-size:var(--m-display)!important;line-height:.92!important;margin-bottom:20px}
+  .cw41{padding-top:48px}
+  .gt46{padding-top:48px}
+  .gt46 .gt46__m img{position:static;flex:1 1 0;width:100%;height:100%;min-height:0;max-width:100%;transform:scale(calc(1 + (var(--z,1.4) - 1) * .55));transform-origin:var(--kx,50%) calc(var(--ky,.4) * 100%);object-fit:cover;object-position:var(--kx,50%) calc(var(--ky,.4) * 100%)}
+  .gt46 .gt46__m .gt46__c{position:relative;z-index:1;background-color:inherit}
+}
+
+/* ---- 17 Dec 2026, night (owner: on his phone the title of the home came out tiny and "broken", the H without its bar).
+   The sizes of the poster no longer depend on measures taken in the page while it loads: the opening is one screen
+   tall on upright phones (data-nogrowm) and the three lines are set by the stylesheet, as wide as each other, from
+   their widths measured in Fraunces at optical size 72 (5.0237, 4.7720 and 6.3028 times the size): the block is as
+   wide as the column or 34 % of the screen height, whichever is smaller (the three lines then take 19 % of the
+   height). Optical size 72 in place of 144: the hairlines stay visible at this size. P1. ---- */
+@media (max-width:799px) and (orientation:portrait){
+  .op45 .op44__h{--tw:calc(min(100vw - 2 * var(--pad), 34svh) * .98);font-variation-settings:"opsz" 72}
+  .op45 .op44__h .ln:nth-child(1){font-size:calc(var(--tw) / 5.0237)}
+  .op45 .op44__h .ln:nth-child(2){font-size:calc(var(--tw) / 4.7720)}
+  .op45 .op44__h .ln:nth-child(3){font-size:calc(var(--tw) / 6.3028)}
+}

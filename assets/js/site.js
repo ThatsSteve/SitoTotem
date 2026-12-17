@@ -252,7 +252,7 @@
       }
     }
     /* data-over: the frame grows taller until the car is clear of the words */
-    if (tb && ov && grow < 4) {
+    if (tb && ov && grow < 4 && !(portrait.matches && ov.hasAttribute('data-nogrowm'))) {   /* data-nogrowm: upright, the frame stays one screen */
       var lack = btop ? lo0 - (oy + sf[1] * dh) : (oy + sf[3] * dh) - hi0;
       if (tt) lack = Math.max(lo0 - (oy + sf[1] * dh), (oy + sf[3] * dh) - hi0);
       if (lack > 2) {
