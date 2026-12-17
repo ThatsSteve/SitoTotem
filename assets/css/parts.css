@@ -9183,3 +9183,14 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 }
 @keyframes cm67{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
 @keyframes cm67m{from{opacity:0}to{opacity:1}}
+
+/* ---- 17 Dec 2026, evening (owner: the filter no longer filtered on phones; the marks were small) ----
+   A car left out by the filter stays out at every width (a rule for narrow screens showed it again). On phones the four
+   filters in two rows of two, each mark as wide as its half allows: Sport Prototipo goes from 7 to 13 px tall. P4, P7. */
+.cm47 .cm47__c[hidden],.reg > li[hidden]{display:none!important}
+@media (max-width:799px){
+  .cm47f .cm16__chips{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:var(--pad);row-gap:4px}
+  .cm47f .chip--mk{justify-content:flex-start;padding:0}
+  .cm47f .chip--all{justify-self:start}
+  .cm47f .chip--mk .mk{--mkw:min(100%,9.5rem)}
+}
