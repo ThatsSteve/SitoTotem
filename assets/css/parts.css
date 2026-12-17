@@ -9219,3 +9219,17 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
   .sp68__f--w img{object-position:50% 30%}
   .sp68__f--c{display:none}
 }
+
+/* ---- 17 Dec 2026, evening (owner, from a recording on his phone) · Home on phones.
+   The opening is a poster: "The Gran / Turismo, / reimagined" in three lines, each as wide as the column (data-fill),
+   in place of 28 px; on wide screens the first two stay on one line. The statement of the house is set in the italic of
+   large optical size, light, without the wonky letters of the small size, at the size of the chapter titles.
+   P1; the italic is a scelta di gusto. ---- */
+@media (min-width:800px),(orientation:landscape){.op45 .op44__h .ln:nth-child(-n+2){display:inline-block}}
+@media (max-width:799px) and (orientation:portrait){
+  main .op45 .op44__h:not(#_):not(#__){line-height:.96!important;letter-spacing:0;width:100%}
+  .op45 .op44__h .ln{white-space:nowrap}
+  main .h66 .h52__s:not(#_):not(#__){font-weight:350;font-variation-settings:"opsz" 110,"WONK" 0,"SOFT" 0;font-size:var(--m-h2)!important;line-height:1.24!important;letter-spacing:0}
+}
+@media (min-width:800px) and (orientation:landscape){main .h66 .h52__s:not(#_):not(#__){font-weight:380;font-variation-settings:"opsz" 110,"WONK" 0,"SOFT" 0}}
+.mt45__m{transform-origin:50% 55%}

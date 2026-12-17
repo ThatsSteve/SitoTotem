@@ -181,6 +181,9 @@
   /* Pictures that fill their frame without cutting the car.
      data-safe holds the box of the car inside the picture (left, top, right, bottom, 0 to 1), data-safem the one of the
      upright picture. The picture is moved so that the box stays in the frame, or is centred when the frame is narrower. */
+  /* where a band of words stands without the movement tied to the scroll (17 Dec 2026: measured while moved, the
+     opening of the home grew by 220 px when the bar of the browser came and went, and the page jumped) */
+  function still0(el) { var t = el.style.transform; el.style.transform = 'none'; var r = el.getBoundingClientRect(); el.style.transform = t; return r; }
   function fit(bg, lifting, grow) {
     lifting = lifting === true; grow = grow || 0;
     var img = bg.querySelector('img'), box = bg; if (!img) return;   /* the <picture> is the frame */
@@ -214,13 +217,13 @@
     /* data-bandm: position of the words on upright screens */
     var btop = op && ((portrait.matches && op.dataset.bandm) || op.dataset.band) === 'top';
     if (tb) {
-      var fr = bg.getBoundingClientRect(), tr = tb.getBoundingClientRect();
+      var fr = bg.getBoundingClientRect(), tr = still0(tb);
       if (btop) lo0 = Math.max(vlo, Math.min(H, tr.bottom - fr.top + 12));
       else hi0 = Math.min(vhi, Math.max(0, tr.top - fr.top - 12));
     }
     /* data-band-top: a second band at the top (the wordmark of the home) */
     var tt = op && op.querySelector('[data-band-top]');
-    if (tt) { var fr2 = bg.getBoundingClientRect(), r2 = tt.getBoundingClientRect(); lo0 = Math.max(lo0, Math.min(H, r2.bottom - fr2.top + 12)); }
+    if (tt) { var fr2 = bg.getBoundingClientRect(), r2 = still0(tt); lo0 = Math.max(lo0, Math.min(H, r2.bottom - fr2.top + 12)); }
     /* data-zoomm: share of the width the car should take on upright screens, as long as it stays whole */
     var zt = up && !mv && +bg.dataset.zoomm;
     if (zt) {
@@ -265,18 +268,23 @@
   /* Header: transparent over an opening picture, black once the page moves */
   var hd = d.querySelector('.hd'), firstSec = d.querySelector('main > section');
   var opensOnPicture = !!(firstSec && (firstSec.classList.contains('stk') || firstSec.classList.contains('op') || firstSec.classList.contains('mch61') || firstSec.hasAttribute('data-band')));
-  var lastY = scrollY, hdHidden = false;
+  var lastY = scrollY, hdHidden = false, phoneHd = matchMedia('(max-width: 799px)'), opH = d.querySelector('.op44');
   var hdHide = window.hdHide = function (h) { if (h === hdHidden) return; hdHidden = h; hd.classList.toggle('is-hidden', h); root.classList.toggle('hd-off', h); };
   /* home: hidden while scrolling down, back when scrolling up */
   var homeTop = !!d.querySelector('.op44'), hdUp = false;
   function hdState() {
     var y = scrollY, down = y > lastY + 6, up = y < lastY - 6;
     hd.classList.toggle('is-solid', !opensOnPicture || y > 40);
-    root.classList.toggle('hd-home0', homeTop && y < innerHeight * 0.6);
+    /* 17 Dec 2026: the small wordmark comes in as soon as the large one has left (was: after 60 % of a screen, which
+       left the top of the screen without the name while it faded) */
+    var gone = homeTop && opH ? opH.offsetHeight * 0.14 : 0;
+    root.classList.toggle('hd-home0', homeTop && y < gone);
     if (homeTop && up) hdUp = true;
     if (homeTop && down) hdUp = false;
     if (menuOpen || root.classList.contains('ix-open') || hd.contains(d.activeElement)) hdHide(false);
     /* on the first screen of the home only the menu button shows: the large wordmark is in the picture */
+    /* phones: the header and its wordmark stay, scrolling down as well as up (owner, 17 Dec 2026) */
+    else if (phoneHd.matches) hdHide(false);
     else if (homeTop && y < innerHeight * 0.6) hdHide(false);
     else if (homeTop) hdHide(!hdUp);
     else if (y < 140) hdHide(false);
@@ -286,13 +294,37 @@
   }
   addEventListener('scroll', hdState, { passive: true }); hdState();
   hd.addEventListener('focusin', function () { hdHide(false); });
+  /* data-fill: on upright phones each line of the title is set as wide as its column, like the lines of a poster */
+  var fills = $('[data-fill]'), upright = matchMedia('(max-width: 799px) and (orientation: portrait)');
+  function fill() {
+    fills.forEach(function (h) {
+      var ls = $('.ln', h); ls.forEach(function (l) { l.style.fontSize = ''; });
+      if (!upright.matches) return;
+      var W = h.clientWidth, r = d.createRange(); if (!W) return;
+      var fs = ls.map(function (l) {
+        r.selectNodeContents(l.firstElementChild); var w = r.getBoundingClientRect().width;
+        return w ? parseFloat(getComputedStyle(l).fontSize) * W / w * 0.985 : 0;
+      });
+      /* on short screens the lines stay within 22 % of the height, so that the cars and the button keep their room */
+      var tall = fs.reduce(function (a, b) { return a + b; }, 0), k = Math.min(1, innerHeight * 0.22 / (tall || 1));
+      ls.forEach(function (l, i) { if (fs[i]) l.style.fontSize = (fs[i] * k).toFixed(2) + 'px'; });
+    });
+  }
   function fitAll() {
+    fill();
     safes.forEach(function (b) { fit(b); });
   }
   fitAll();
   addEventListener('load', fitAll);   /* frames sized by their own picture settle after loading */
+  if (fills.length && d.fonts && d.fonts.ready) d.fonts.ready.then(fitAll);
 
-  addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitAll, 120); });
+  /* on phones the bar of the browser comes and goes while scrolling: the frames are in svh and do not change, so a
+     change of height alone is not measured again (it moved the page under the finger) */
+  var lastW = innerWidth, touch = matchMedia('(pointer: coarse)');
+  addEventListener('resize', function () {
+    if (touch.matches && innerWidth === lastW) return;
+    lastW = innerWidth; clearTimeout(fitT); fitT = setTimeout(fitAll, 120);
+  });
   portrait.addEventListener && portrait.addEventListener('change', function () { setTimeout(fitAll, 60); });
 
   /* Stacks: full-screen layers, one for each screen of scroll; each fades in over the one before */
@@ -911,6 +943,20 @@
     gsap.to('.op44__p', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: op, start: 'top top', end: 'bottom top', scrub: true } });
     gsap.fromTo('.op44__logo', { yPercent: 0, opacity: 1 }, { yPercent: -90, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: 'top top', end: '40% top', scrub: true } });
     gsap.fromTo('.op44__t', { y: 0, opacity: 1 }, { y: -80, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: '8% top', end: '55% top', scrub: true } });
+  }
+
+  /* 17 Dec 2026, evening (owner: "less static, above all at the start"): on phones the motto follows the finger, its
+     two lines drawing together from the two sides while the road comes closer; the words of the house rise a little
+     slower than the page. The cars stay whole: the road is drawn 8 % larger at most, the car is in the middle. */
+  if (matchMedia('(max-width: 799px)').matches) {
+    var mt = d.querySelector('.mt45');
+    if (mt) {
+      gsap.fromTo('.mt45__m', { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: mt, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+      gsap.fromTo('.mt45__l--a', { xPercent: -9 }, { xPercent: 4, ease: 'none', scrollTrigger: { trigger: mt, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+      gsap.fromTo('.mt45__l--b', { xPercent: 9 }, { xPercent: -4, ease: 'none', scrollTrigger: { trigger: mt, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+    }
+    var hw = d.querySelector('.h66 .h52__w');
+    if (hw) gsap.fromTo(hw, { y: 26 }, { y: -26, ease: 'none', scrollTrigger: { trigger: '.h66', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
   }
 
   var mb = d.querySelector('.mb .mb__f');
