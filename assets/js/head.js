@@ -6,4 +6,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEl
 try {
   var r = document.referrer;
   if (document.documentElement.classList.contains('mo') && !(r && new URL(r).origin === location.origin)) document.documentElement.classList.add('ld-on');
+  /* 18 Dec 2026: arriving from another page of the site, the page stays under a black veil until its first pictures are
+     ready (site.js lifts it), so it is never seen half drawn */
+  else if (r && new URL(r).origin === location.origin) document.documentElement.classList.add('pv-on');
 } catch (e) {}

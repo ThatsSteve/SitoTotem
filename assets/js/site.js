@@ -18,6 +18,41 @@
   }
   function scrollToY(y) { window.scrollTo({ top: y, behavior: mo ? 'smooth' : 'auto' }); }
 
+  /* 18 Dec 2026 (owner: "the loading between pages is not professional"). One gesture for the whole site: leaving, the
+     page closes in black; arriving, it stays under the black veil until the pictures of its first screen are decoded
+     (2.5 s at most; a page prepared ahead by the browser is ready at once), then opens in one fade. The choreography
+     of the opening waits for it (window.pvReady). */
+  window.pvReady = new Promise(function (done) {
+    if (!root.classList.contains('pv-on')) return done();
+    function firstPics() {
+      return $('img').filter(function (i) { var r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; })
+        .map(function (i) {
+          return new Promise(function (ok) {
+            function dec() { (i.decode ? i.decode() : Promise.resolve()).then(ok, ok); }
+            if (i.complete) dec(); else { i.addEventListener('load', dec, { once: true }); i.addEventListener('error', ok, { once: true }); }
+          });
+        });
+    }
+    function lift() { root.classList.remove('pv-on', 'pv-long'); if (performance.mark) performance.mark('pv-lift'); done(); }
+    function go() {
+      var t = setTimeout(function () { root.classList.add('pv-long'); }, 700);
+      Promise.race([Promise.all(firstPics()), new Promise(function (ok) { setTimeout(ok, 2500); })])
+        .then(function () { clearTimeout(t); requestAnimationFrame(lift); });
+    }
+    if (d.prerendering) { firstPics(); d.addEventListener('prerenderingchange', function () { requestAnimationFrame(lift); }, { once: true }); }
+    else go();
+  });
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+    var u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash) || !/(\/|\.html)$/.test(u.pathname)) return;
+    e.preventDefault();
+    root.classList.add('pv-leave');
+    setTimeout(function () { location.href = u.href; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  });
+  addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pv-leave', 'pv-on', 'pv-long'); });
+
   /* Figures count up to their value when they arrive */
   function count(el) {
     var node = el.firstChild;
@@ -758,7 +793,7 @@
     var cv = h.querySelector('.op45__c');
     if (cv) cv.style.setProperty('--sy', (innerHeight / (innerWidth * 0.92 * 58 / 703) * 1.15).toFixed(2));
     var wait = root.classList.contains('ld-on') && !cv ? 1050 : 60;   /* starts as the wordmark fades */
-    setTimeout(function () {
+    window.pvReady.then(function () { setTimeout(function () {
       h.classList.add('is-go');
       nums.forEach(function (b, i) {
         var to = +b.dataset.to, t0 = 0;
@@ -771,7 +806,7 @@
           });
         }, 700 + i * 100);
       });
-    }, wait);
+    }, wait); });
   });
 
   /* The line under a chapter title is written in from left to right, unless its section has a movement of its own */
@@ -967,12 +1002,7 @@
      two lines drawing together from the two sides while the road comes closer; the words of the house rise a little
      slower than the page. The cars stay whole: the road is drawn 8 % larger at most, the car is in the middle. */
   if (matchMedia('(max-width: 799px)').matches) {
-    var mt = d.querySelector('.mt45');
-    if (mt) {
-      gsap.fromTo('.mt45__m', { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: mt, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
-      gsap.fromTo('.mt45__l--a', { xPercent: -9 }, { xPercent: 4, ease: 'none', scrollTrigger: { trigger: mt, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
-      gsap.fromTo('.mt45__l--b', { xPercent: 9 }, { xPercent: -4, ease: 'none', scrollTrigger: { trigger: mt, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
-    }
+    /* 18 Dec 2026 (owner): the motto moves by itself when it arrives, never with the scroll (parts.css mt45) */
     var hw = d.querySelector('.h66 .h52__w');
     if (hw) gsap.fromTo(hw, { y: 26 }, { y: -26, ease: 'none', scrollTrigger: { trigger: '.h66', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
   }

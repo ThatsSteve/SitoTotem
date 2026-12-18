@@ -590,3 +590,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* the opening film: the words stay in the sky over the sea, clear of the cars */
 .hero .t1{font-size:clamp(2.4rem,5.4vw,5.8rem)}
 .hero .lay__t{padding-top:calc(var(--hd) + clamp(8px,2svh,24px))}
+
+/* ---- 18 Dec 2026 (owner: "the loading between pages is not professional"): the veil. Leaving, the page closes in
+   black (pv-leave, .26 s); arriving from another page of the site it stays under black (pv-on, head.js) until the
+   pictures of its first screen are decoded, then opens in one fade (.6 s, slowing at the end). After .7 s of waiting
+   the wordmark shows faintly. Never longer than 2.5 s (site.js), and 4 s if the script is missing. The animations of
+   the page wait under the veil. ---- */
+html::before,html::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s cubic-bezier(.2,.7,.1,1),visibility 0s .6s}
+html::before{background:#000}
+html::after{background:url(../img/brand/totem-wordmark.svg) 50% 50% / min(42vw,15rem) auto no-repeat}
+html.pv-on::before,html.pv-leave::before{opacity:1;visibility:visible;transition:none}
+html.pv-leave::before{transition:opacity .26s ease-in}
+html.pv-on.pv-long::after{opacity:.35;visibility:visible;transition:opacity .5s ease}
+html.pv-on::before{animation:pvSafe 0s 4s forwards}
+@keyframes pvSafe{to{opacity:0;visibility:hidden}}
+html.pv-on body *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){html::before,html::after{transition:none!important}}
