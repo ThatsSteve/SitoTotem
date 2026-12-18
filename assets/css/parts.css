@@ -9294,3 +9294,23 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 .sdt .op44__t{animation:sdtT linear both;animation-timeline:scroll(root);animation-range:8svh 55svh}
 .sdt .h66{view-timeline-name:--h66}
 .sdt .h66 .h52__w{animation:sdtW linear both;animation-timeline:--h66;animation-range:cover}
+
+/* ---- 18 Dec 2026, evening (owner, phone video: "loading and scrolling bugs ... it is ugly if the visitor has to wait for
+   things to load"). Nothing waits to be reached: words, figures, buttons and the model plates are in place before they
+   come on the screen (site.js, NOWAIT); the first screen is composed under the veil. P1 (what the first screen shows),
+   P5 (the page is usable as soon as it is shown).
+   Home: the curtain stays, the one movement of the opening, shortened from 2.6 s to 1.05 s; the wordmark, the title, its
+   line and the button are already in place under the black and are uncovered with the photograph.
+   First visit: the written wordmark lasts 1.35 s instead of 1.75 s. ---- */
+@media (prefers-reduced-motion:no-preference){
+  @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+    .mo .op45.is-go .op45__c{transition:transform .9s cubic-bezier(.7,0,.2,1) .1s,opacity .4s ease .65s}
+    .mo .op45.is-go .op44__m{transition:transform 2.4s cubic-bezier(.16,.84,.24,1) .1s}
+    .mo .op45 .op44__logo img,.mo .op45.is-go .op44__logo img{clip-path:none;transition:none}
+    .mo .op45 .op44__h .ln>span,.mo .op45.is-go .op44__h .ln>span{transform:none;transition:none}
+    .mo .op45 .op44__b>*,.mo .op45.is-go .op44__b>*{opacity:1;transform:none;transition:none}
+  }
+}
+.ld-on .ld{animation:ldOut .55s .8s var(--settle) forwards}
+.ld__w{animation:ldIn .75s .05s var(--ease) forwards}
+.ld-on .rv-now.hero .lay__t>*,.ld-on .rv-now .hero .lay__t>*{transition-delay:0s!important}

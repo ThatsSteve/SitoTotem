@@ -53,8 +53,35 @@
   });
   addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('pv-leave', 'pv-on', 'pv-long'); });
 
-  /* Figures count up to their value when they arrive */
+  /* 18 Dec 2026, evening (owner, phone video: "it is ugly if the visitor has to wait for things to load"). The first screen
+     is composed at once, under the veil: title, words, buttons and figures are in place when the page opens, and the
+     opening of the veil is its only movement. The home keeps its curtain, shortened (parts.css, same date). */
+  /* ends at once the movements (CSS animations and transitions) that would bring a block in; endless ones and those tied to the scroll keep going */
+  window.tmFinish = function (el) {
+    if (!el.getAnimations) return;
+    el.getAnimations({ subtree: true }).forEach(function (a) {
+      var t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      if (!t || t.iterations === Infinity || a.timeline !== d.timeline) return;
+      try { a.finish(); } catch (e) {}
+    });
+  };
+  var first0 = d.querySelector('main > *');
+  if (mo && first0 && !first0.matches('.op45')) {
+    first0.classList.add('rv-now');
+    [first0].concat($('.tv, .op, .lay, [data-in]', first0)).forEach(function (e) { e.classList.add('in'); });
+    $('[data-rv]', first0).forEach(function (e) { e.classList.add('on'); });
+    if (first0.matches('[data-op39]')) first0.classList.add('is-go');
+    window.tmFinish(first0);
+    window.pvReady.then(function () { window.tmFinish(first0); setTimeout(function () { first0.classList.remove('rv-now'); window.tmFinish(first0); }, 120); });
+  }
+
+  /* Figures count up to their value when they arrive.
+     18 Dec 2026, evening (owner: "it is ugly if the visitor has to wait for things to load"): a figure that starts at zero
+     reads as a page still loading, so every figure is simply there with its value. */
+  var NOWAIT = true;
+  window.tmNoWait = NOWAIT;   /* read by the blocks further down */
   function count(el) {
+    if (NOWAIT) return;
     var node = el.firstChild;
     if (!mo || !node || node.nodeType !== 3 || el.dataset.c) return;
     var txt = node.nodeValue.trim();
@@ -786,7 +813,7 @@
   $('[data-op39]').forEach(function (h) {
     var v = h.querySelector('video');
     if (v) v.addEventListener('playing', function () { h.classList.add('is-film'); }, { once: true });
-    if (!mo) { h.classList.add('is-go'); return; }
+    if (!mo || NOWAIT && !h.matches('.op45')) { h.classList.add('is-go'); return; }
     var nums = $('[data-to]', h);
     nums.forEach(function (b) { b.textContent = '0'; });
     /* how much the letters must grow to cover the screen (wordmark 703 by 58, 92vw wide) */
@@ -810,7 +837,7 @@
   });
 
   /* The line under a chapter title is written in from left to right, unless its section has a movement of its own */
-  if (mo && 'IntersectionObserver' in window) {
+  if (mo && !NOWAIT && 'IntersectionObserver' in window) {
     /* its .lead, or the first paragraph beside the title */
     var cand = $('main .tv .lead');
     $('main .tv h2').forEach(function (h) { var p = h.parentElement.querySelector(':scope > p, :scope > div > p'); if (p && cand.indexOf(p) < 0) cand.push(p); });
@@ -947,7 +974,7 @@
   })();
 
   /* Phones: in long stacked sections each picture arrives on its own */
-  if (matchMedia('(max-width: 799px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  if (!NOWAIT && matchMedia('(max-width: 799px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     var rvs = $('.pl21__c, .g22__i, .gv29 figure, .dm29__film, .co28__m li, .cf28__w li, .g24__i, .v23__two li, .figs17 li');
     var rvio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rv29-in'); rvio.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
     rvs.forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('rv29'); rvio.observe(el); } });
@@ -1023,7 +1050,7 @@
   });
 
   var nf = $('.h38n__f');
-  if (nf.length) gsap.fromTo(nf, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.07,
+  if (nf.length && !window.tmNoWait) gsap.fromTo(nf, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.07,
     scrollTrigger: { trigger: '.h38n__v', start: 'top 82%', once: true }, onComplete: function () { gsap.set(nf, { clearProps: 'clipPath,transform,opacity' }); } });
 
   var yi = d.querySelector('.h32y__f img');
@@ -1032,7 +1059,7 @@
 
 (function () {
   var d = document, root = d.documentElement;
-  if (!d.body.classList.contains('p-gt-super') || !root.classList.contains('mo') || !window.gsap || !window.ScrollTrigger) return;
+  if (window.tmNoWait || !d.body.classList.contains('p-gt-super') || !root.classList.contains('mo') || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   var $ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
   var done = function () { gsap.set(this.targets(), { clearProps: 'clipPath,transform,opacity' }); };
@@ -1059,6 +1086,7 @@
     if (!im || (im.complete && im.naturalWidth)) ld();
     else if (im.decode) im.decode().then(ld, ld); else im.addEventListener('load', ld, { once: true });
     if ('IntersectionObserver' in window && im) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { im.loading = 'eager'; o.disconnect(); } }, { rootMargin: '120% 0px' }).observe(s);
+    if (window.tmNoWait) return;   /* 18 Dec 2026, evening: the plate is simply there, its picture fetched ahead */
     s.classList.add('rv');
     ScrollTrigger.create({ trigger: s, start: 'top 74%', onEnter: function () { s.classList.add('rv-on'); } });
     ScrollTrigger.create({ trigger: s, start: 'top bottom', onLeaveBack: function () { s.classList.remove('rv-on'); } });
@@ -1092,22 +1120,25 @@
 (function () {
   var d = document, root = d.documentElement, all = function (s, c) { return [].slice.call((c || d).querySelectorAll(s)); };
   /* scenes with a movement of their own: only their words are handled here */
-  var KEEP = '.mt45,.lu44,[data-h50],.h52,.gl28,.gl40,.gl46,.gl54';
+  var KEEP = window.tmNoWait ? '.mt45' : '.mt45,.lu44,[data-h50],.h52,.gl28,.gl40,.gl46,.gl54';
   if (root.classList.contains('mo') && 'IntersectionObserver' in window) {
     var first = d.querySelector('main > *'), seen = [];
     var below = function (e) { return e.getBoundingClientRect().top >= innerHeight * 0.9; };
     var word = function (e) {
+      if (window.tmNoWait) return;   /* 18 Dec 2026, evening: words are in place before they are reached */
       if (!below(e) || e.parentElement.closest('.u62')) return;
       e.classList.add('u62'); if (e.querySelector('.ln > span')) e.classList.add('u62t');
       seen.push(e);
     };
     all('.lu29__w > *, .h52__w > *').forEach(word);
-    all('.lu29__h > .bg img, .h52__m img, .rec64__s img, .rec64__m img').forEach(function (e) { if (below(e)) { e.classList.add('p64'); seen.push(e); } });
+    if (!window.tmNoWait) all('.lu29__h > .bg img, .h52__m img, .rec64__s img, .rec64__m img').forEach(function (e) { if (below(e)) { e.classList.add('p64'); seen.push(e); } });
     all('main > *').forEach(function (s) {
       if (s === first || s.matches(KEEP) || s.querySelector(KEEP)) return;
       s.classList.add('rv-now', 'q62');
       [s].concat(all('.tv, .op, .lay, [data-in]', s)).forEach(function (e) { e.classList.add('in'); });
       all('[data-rv], .jr49__i, .ck49__f', s).concat(s.matches('[data-rv]') ? [s] : []).forEach(function (e) { e.classList.add('on'); });
+      all('.lu44', s).concat(s.matches('.lu44') ? [s] : []).forEach(function (e) { e.classList.add('in2'); });
+      if (window.tmNoWait) window.tmFinish(s);
       all('.rv29', s).forEach(function (e) { e.classList.remove('rv29'); });
       all('.ink', s).forEach(function (e) { e.classList.remove('ink'); });
       all('h2, h3, p, .btns, .figs, dl, table, blockquote, .mk, li', s).forEach(function (e) {
@@ -1115,7 +1146,8 @@
         if (e.tagName === 'LI' && e.querySelector('img, video, h2, h3, p')) return;
         word(e);
       });
-      setTimeout(function () { s.classList.remove('rv-now'); }, 200);
+      /* without rv-now the delays come back and a finished movement would start again from its middle: it is ended again */
+      setTimeout(function () { s.classList.remove('rv-now'); if (window.tmNoWait) window.tmFinish(s); }, 200);
     });
     var arrive = function (es, io) {
       var n = 0;
@@ -1140,7 +1172,7 @@
   var phone = matchMedia('(max-width: 799px)').matches, busy = 0, list = [];
   function next() {
     while (busy < 4) {
-      var best = -1, bd = 1e9, ahead = innerHeight * (phone ? 4 : 12);
+      var best = -1, bd = 1e9, ahead = innerHeight * (phone ? 8 : 12);
       for (var i = 0; i < list.length; i++) {
         var r = list[i].getBoundingClientRect();
         if (!r.width || r.left > innerWidth * 2 || r.bottom < -innerHeight) continue;   /* hidden, or far along a strip */
@@ -1155,15 +1187,21 @@
     if (im.complete && im.currentSrc) return;
     busy++;
     var done = false, end = function () { if (done) return; done = true; busy--; next(); };
+    /* decoded ahead too, so a fast fling finds it ready to paint (18 Dec 2026, evening) */
+    im.addEventListener('load', function () { if (im.decode) im.decode().catch(function () {}); }, { once: true });
     im.addEventListener('load', end, { once: true }); im.addEventListener('error', end, { once: true });
     setTimeout(end, 8000);
     im.loading = 'eager';
   }
+  var went = false;
   function go() {
+    if (went) return; went = true;
     list = all('main img[loading="lazy"]'); next();
     var t; addEventListener('scroll', function () { if (!t) t = setTimeout(function () { t = 0; next(); }, 150); }, { passive: true });
   }
-  if (d.readyState === 'complete') go(); else { addEventListener('load', go); setTimeout(function () { if (!list.length) go(); }, 2500); }
+  /* 18 Dec 2026, evening: the fetching starts as soon as the first screen is shown, not at the end of the whole load (on a phone
+     a fast fling reached plates whose pictures had not been asked for yet) */
+  if (d.readyState === 'complete') go(); else { addEventListener('load', go); window.pvReady.then(function () { setTimeout(go, 300); }); setTimeout(go, 2500); }
 })();
 
 /* Safety net for the older reveals: whatever is still waiting is shown as soon as its top passes 86 % of the screen; a block
