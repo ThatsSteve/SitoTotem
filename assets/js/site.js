@@ -991,8 +991,14 @@
   var $ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
   var done = function () { gsap.set(this.targets(), { clearProps: 'clipPath,transform,opacity' }); };
 
+  /* 18 Dec 2026 (owner: "the title and the text of the home sometimes jump"). Moved by script, these three follow the
+     scroll one frame late on a phone, so they shudder under the finger. On upright touch phones that read scroll-driven
+     animations, the same three movements are drawn by the browser with the scroll itself (parts.css, .sdt); the
+     ranges are in svh, which the toolbar never changes. */
+  var sdt = matchMedia('(max-width: 799px) and (orientation: portrait) and (pointer: coarse)').matches && window.CSS && CSS.supports('animation-timeline: scroll()');
+  if (sdt) root.classList.add('sdt');
   var op = d.querySelector('.op44');
-  if (op) {
+  if (op && !sdt) {
     gsap.to('.op44__p', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: op, start: 'top top', end: 'bottom top', scrub: true } });
     gsap.fromTo('.op44__logo', { yPercent: 0, opacity: 1 }, { yPercent: -90, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: 'top top', end: '40% top', scrub: true } });
     gsap.fromTo('.op44__t', { y: 0, opacity: 1 }, { y: -80, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: '8% top', end: '55% top', scrub: true } });
@@ -1004,7 +1010,7 @@
   if (matchMedia('(max-width: 799px)').matches) {
     /* 18 Dec 2026 (owner): the motto moves by itself when it arrives, never with the scroll (parts.css mt45) */
     var hw = d.querySelector('.h66 .h52__w');
-    if (hw) gsap.fromTo(hw, { y: 26 }, { y: -26, ease: 'none', scrollTrigger: { trigger: '.h66', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+    if (hw && !sdt) gsap.fromTo(hw, { y: 26 }, { y: -26, ease: 'none', scrollTrigger: { trigger: '.h66', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
   }
 
   var mb = d.querySelector('.mb .mb__f');

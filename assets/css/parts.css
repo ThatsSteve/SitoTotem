@@ -9276,3 +9276,21 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 }
 .mo .mt45 .mt45__m{transform:scale(1.06);transform-origin:50% 55%}
 .mo .mt45.in .mt45__m{transform:none;transition:transform 3.2s cubic-bezier(.16,.8,.2,1) .1s}
+
+/* ---- 18 Dec 2026 (owner: "some titles do not follow the phone screen", "the title and the text of the home sometimes
+   jump").
+   The Tiziano platform: on phones the title may wrap; at 32 px "THE TIZIANO PLATFORM" is 408 px on one line, wider
+   than a 360 or 390 px screen. Measured by checks/titlefit.mjs on every page at 5 phone formats. P1.
+   Home on upright touch phones (class sdt, site.js): the picture, the wordmark and the title of the opening, and the
+   words of the house, move with the scroll drawn by the browser (scroll-driven animations), the same distances as
+   before, so they no longer trail the finger. ---- */
+@media (max-width:799px){main .tz34__h,main .tz34__h .ln,main .tz34__h .ln>span{white-space:normal!important}main .tz34__h .ln{display:block!important}}
+@keyframes sdtPic{to{transform:translateY(16%)}}
+@keyframes sdtLogo{to{transform:translateY(-90%);opacity:0}}
+@keyframes sdtT{to{transform:translateY(-80px);opacity:0}}
+@keyframes sdtW{from{transform:translateY(26px)}to{transform:translateY(-26px)}}
+.sdt .op44__p{animation:sdtPic linear both;animation-timeline:scroll(root);animation-range:0 100svh}
+.sdt .op44__logo{animation:sdtLogo linear both;animation-timeline:scroll(root);animation-range:0 40svh}
+.sdt .op44__t{animation:sdtT linear both;animation-timeline:scroll(root);animation-range:8svh 55svh}
+.sdt .h66{view-timeline-name:--h66}
+.sdt .h66 .h52__w{animation:sdtW linear both;animation-timeline:--h66;animation-range:cover}
