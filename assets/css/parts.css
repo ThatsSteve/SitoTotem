@@ -9299,18 +9299,25 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
    things to load"). Nothing waits to be reached: words, figures, buttons and the model plates are in place before they
    come on the screen (site.js, NOWAIT); the first screen is composed under the veil. P1 (what the first screen shows),
    P5 (the page is usable as soon as it is shown).
-   Home: the curtain stays, the one movement of the opening, shortened from 2.6 s to 1.05 s; the wordmark, the title, its
-   line and the button are already in place under the black and are uncovered with the photograph.
+   Home: the curtain stays, shortened from 2.6 s to 1.05 s.
    First visit: the written wordmark lasts 1.35 s instead of 1.75 s. ---- */
 @media (prefers-reduced-motion:no-preference){
   @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
     .mo .op45.is-go .op45__c{transition:transform .9s cubic-bezier(.7,0,.2,1) .1s,opacity .4s ease .65s}
     .mo .op45.is-go .op44__m{transition:transform 2.4s cubic-bezier(.16,.84,.24,1) .1s}
-    .mo .op45 .op44__logo img,.mo .op45.is-go .op44__logo img{clip-path:none;transition:none}
-    .mo .op45 .op44__h .ln>span,.mo .op45.is-go .op44__h .ln>span{transform:none;transition:none}
-    .mo .op45 .op44__b>*,.mo .op45.is-go .op44__b>*{opacity:1;transform:none;transition:none}
+    .mo .op45.is-go .op44__logo img{transition:clip-path .85s cubic-bezier(.65,0,.2,1) .2s}
+    .mo .op45.is-go .op44__h .ln>span{transition:transform .8s var(--ease) .3s}
+    .mo .op45.is-go .op44__h .ln:nth-child(2)>span{transition-delay:.38s}
+    .mo .op45.is-go .op44__h .ln:nth-child(3)>span{transition-delay:.46s}
+    .mo .op45.is-go .op44__b>*{transition:opacity .5s ease .65s,transform .6s var(--settle) .65s}
   }
 }
+/* later the same evening (owner: "keep the animations, free them from the bugs"): the home opening keeps its whole
+   choreography, wordmark opening from its centre, title rising line by line and the way in, packed into 1.3 s instead
+   of 2.6 s (the curtain is no longer in the page, so nothing waits for it); every block of the pages arrives again, but as soon as it enters the screen (site.js) */
 .ld-on .ld{animation:ldOut .55s .8s var(--settle) forwards}
 .ld__w{animation:ldIn .75s .05s var(--ease) forwards}
 .ld-on .rv-now.hero .lay__t>*,.ld-on .rv-now .hero .lay__t>*{transition-delay:0s!important}
+/* Merchandise opening, same evening: the line, the text and the button follow the word sooner (were over at 2.99 s, now at 1.84 s) */
+.mo .mch61__b>*{animation-duration:1s;animation-delay:calc(var(--d) + .6s)}
+.mo .mch61__b>*+*{animation-delay:calc(var(--d) + .72s)}.mo .mch61__b>*+*+*{animation-delay:calc(var(--d) + .84s)}

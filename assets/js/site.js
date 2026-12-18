@@ -66,7 +66,7 @@
     });
   };
   var first0 = d.querySelector('main > *');
-  if (mo && first0 && !first0.matches('.op45')) {
+  if (NOWAIT && mo && first0 && !first0.matches('.op45')) {
     first0.classList.add('rv-now');
     [first0].concat($('.tv, .op, .lay, [data-in]', first0)).forEach(function (e) { e.classList.add('in'); });
     $('[data-rv]', first0).forEach(function (e) { e.classList.add('on'); });
@@ -77,8 +77,10 @@
 
   /* Figures count up to their value when they arrive.
      18 Dec 2026, evening (owner: "it is ugly if the visitor has to wait for things to load"): a figure that starts at zero
-     reads as a page still loading, so every figure is simply there with its value. */
-  var NOWAIT = true;
+     reads as a page still loading, so every figure is simply there with its value.
+     Later the same evening (owner: "keep the animations, free them from the bugs"): the movements are back, started as
+     soon as a block comes on the screen and shorter, never waiting for half a screen. NOWAIT true would turn them all off. */
+  var NOWAIT = false;
   window.tmNoWait = NOWAIT;   /* read by the blocks further down */
   function count(el) {
     if (NOWAIT) return;
@@ -93,7 +95,7 @@
     function put() { var s = o.v.toFixed(dec); node.nodeValue = comma ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
     /* starts from zero before it becomes visible, otherwise the final value flashes first */
     put();
-    gsap.to(o, { v: end, duration: 1.5, delay: 0.25, ease: 'power3.out', onUpdate: put, onComplete: function () { node.nodeValue = txt; } });
+    gsap.to(o, { v: end, duration: 1, delay: 0, ease: 'power3.out', onUpdate: put, onComplete: function () { node.nodeValue = txt; } });
   }
   window.tmCount = count;   /* used by the arrivals further down */
   function arrive(el) {
@@ -106,7 +108,7 @@
   if ('IntersectionObserver' in window) {
     var cu = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { $('.fig__v', e.target).forEach(count); cu.unobserve(e.target); } });
-    }, { threshold: 0.5 });
+    }, { threshold: 0.15 });
     $('.cu31').forEach(function (el) { cu.observe(el); });
   }
 
@@ -206,7 +208,7 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { arrive(e.target); io.unobserve(e.target); } });
-    }, { threshold: 0.18 });
+    }, { threshold: 0.04 });
     arriving.forEach(function (p) { io.observe(p); });
   } else arriving.forEach(arrive);
 
@@ -214,12 +216,12 @@
   if ('IntersectionObserver' in window) {
     var io49 = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in2'); io49.unobserve(e.target); } });
-    }, { threshold: 0.55 });
+    }, { threshold: 0.12 });
     $('.lu44').forEach(function (el) { io49.observe(el); });
     /* the steps of the work arrive one by one */
     var io49b = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io49b.unobserve(e.target); } });
-    }, { threshold: 0.25 });
+    }, { threshold: 0.08 });
     $('.jr49__i, .ck49__f').forEach(function (el) { io49b.observe(el); });
   } else $('.lu44').forEach(function (el) { el.classList.add('in2'); });
 
@@ -236,7 +238,7 @@
   if ('IntersectionObserver' in window) {
     var ro = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); ro.unobserve(e.target); } });
-    }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.04 });
     rvs.forEach(function (el) { ro.observe(el); });
   } else rvs.forEach(function (el) { el.classList.add('on'); });
 
@@ -852,7 +854,7 @@
         (e.target.__ink || []).forEach(function (el) { el.classList.add('ink-on'); });
         ink.unobserve(e.target);
       });
-    }, { rootMargin: '0px 0px -18% 0px', threshold: 0 });
+    }, { rootMargin: '0px 0px -3% 0px', threshold: 0 });
     inks.forEach(function (el) {
       var box = el.parentElement; el.classList.add('ink');
       if (!box.__ink) { box.__ink = []; ink.observe(box); }
@@ -976,7 +978,7 @@
   /* Phones: in long stacked sections each picture arrives on its own */
   if (!NOWAIT && matchMedia('(max-width: 799px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     var rvs = $('.pl21__c, .g22__i, .gv29 figure, .dm29__film, .co28__m li, .cf28__w li, .g24__i, .v23__two li, .figs17 li');
-    var rvio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rv29-in'); rvio.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    var rvio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rv29-in'); rvio.unobserve(e.target); } }); }, { rootMargin: '0px 0px 4% 0px', threshold: 0 });
     rvs.forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('rv29'); rvio.observe(el); } });
   }
 
@@ -1051,7 +1053,7 @@
 
   var nf = $('.h38n__f');
   if (nf.length && !window.tmNoWait) gsap.fromTo(nf, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.07,
-    scrollTrigger: { trigger: '.h38n__v', start: 'top 82%', once: true }, onComplete: function () { gsap.set(nf, { clearProps: 'clipPath,transform,opacity' }); } });
+    scrollTrigger: { trigger: '.h38n__v', start: 'top 97%', once: true }, onComplete: function () { gsap.set(nf, { clearProps: 'clipPath,transform,opacity' }); } });
 
   var yi = d.querySelector('.h32y__f img');
   if (yi) gsap.fromTo(yi, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.h32y__f', start: 'top bottom', end: 'top 15%', scrub: 0.3 } });
@@ -1066,11 +1068,11 @@
   /* GT Super: the pictures of the design chapter rise one after the other, once */
     $('.rs32 .g22__i').forEach(function (f, i) {
       gsap.fromTo(f, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: i * 0.12,
-        scrollTrigger: { trigger: f, start: 'top 85%', once: true }, onComplete: done });
+        scrollTrigger: { trigger: f, start: 'top 98%', once: true }, onComplete: done });
     });
     $('.g25 .g22__i').forEach(function (f, i) {
       gsap.fromTo(f, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: i * 0.09,
-        scrollTrigger: { trigger: f.parentElement, start: 'top 88%', once: true }, onComplete: done });
+        scrollTrigger: { trigger: f.parentElement, start: 'top 98%', once: true }, onComplete: done });
     });
 })();
 
@@ -1088,8 +1090,10 @@
     if ('IntersectionObserver' in window && im) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { im.loading = 'eager'; o.disconnect(); } }, { rootMargin: '120% 0px' }).observe(s);
     if (window.tmNoWait) return;   /* 18 Dec 2026, evening: the plate is simply there, its picture fetched ahead */
     s.classList.add('rv');
-    ScrollTrigger.create({ trigger: s, start: 'top 74%', onEnter: function () { s.classList.add('rv-on'); } });
-    ScrollTrigger.create({ trigger: s, start: 'top bottom', onLeaveBack: function () { s.classList.remove('rv-on'); } });
+    /* 18 Dec 2026, evening: opens as it enters (was at 74 % of the screen) and stays open: closing it again under the screen
+       made it black and empty every time the visitor scrolled back */
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { s.classList.add('rv-on'); o.disconnect(); } }, { rootMargin: '0px 0px -4% 0px' }).observe(s);
+    else s.classList.add('rv-on');   /* an observer answers within a frame; ScrollTrigger waited up to 0.9 s after a fast fling */
   });
 })();
 
@@ -1163,7 +1167,7 @@
       });
     };
     /* buttons often stand at the foot of a full screen: they arrive as soon as they are in view */
-    var words = new IntersectionObserver(arrive, { rootMargin: '0px 0px -9% 0px' }), foot = new IntersectionObserver(arrive, { rootMargin: '0px 0px -1% 0px' });
+    var words = new IntersectionObserver(arrive, { rootMargin: '0px 0px -2% 0px' }), foot = new IntersectionObserver(arrive, { rootMargin: '0px 0px 3% 0px' });
     seen.forEach(function (e) { (e.classList.contains('btns') ? foot : words).observe(e); });
   }
 
