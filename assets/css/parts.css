@@ -9321,3 +9321,8 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
 /* Merchandise opening, same evening: the line, the text and the button follow the word sooner (were over at 2.99 s, now at 1.84 s) */
 .mo .mch61__b>*{animation-duration:1s;animation-delay:calc(var(--d) + .6s)}
 .mo .mch61__b>*+*{animation-delay:calc(var(--d) + .72s)}.mo .mch61__b>*+*+*{animation-delay:calc(var(--d) + .84s)}
+/* "Every Totem has a name", 18 Dec 2026, evening (owner: "if I go over the photographs of the carousel I can no longer
+   scroll down"). The strip scrolls sideways only: the photographs rising 18 px as they arrive made it 18 px taller than
+   itself, so it also scrolled up and down and kept the vertical gesture of the finger. Measured on every page at 390,
+   844 and 1440 px: the only strip that did. */
+.h38n__v{overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-y:auto}
