@@ -9517,3 +9517,22 @@ html body main .gl29 .gl28__d .figs17 li b:not(#_):not(#__){font-size:min(clamp(
   #commission .bg--v video{filter:none}
   #commission .bg--v::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4);pointer-events:none}
 }
+
+/* ================= 19 Dec 2026, night · the house on the home: the words never on the car =================
+   Owner, from a phone: the statement covered the roof of the copper GT Super. Measured before (checks/carclear.mjs):
+   6 formats of 20 with the words on the car (−69 px at 360×640) and the car cut at the sides at 412×915. The section
+   now tells site.js where its words are (data-band, data-band-top, data-over): the picture is placed, and the section
+   grows if it must, so that the car stands whole between the statement and the paragraph. P2: the car is never covered.
+   The words stay still (no movement tied to the scroll), so the distance holds at every moment; on upright screens the
+   section is never taller than the picture drawn at the width of the screen, or the car would be cut at the sides. */
+.sdt .h66 .h52__w{animation:none!important;transform:none!important}
+/* Upright phones. The picture is 1.97 times as tall as it is wide and the car takes 90 % of its width: a section taller
+   than 2.12 times the width would cut the car at the sides, so the height stays between 1.9 and 2.12 widths. The sky
+   above the car is 0.86 of the width: the statement fits in it when its size follows the width (6vw, at most the
+   token of the phone quotes). Both numbers come from the picture, not from taste. */
+@media (max-width:799px) and (orientation:portrait){
+  main .h52.h53.h64.h66{min-height:clamp(190vw,100svh,212vw)}
+  main .h66 .h52__s:not(#_):not(#__):not(#___){font-size:min(var(--m-quote),6vw)!important}
+}
+@media (max-width:379px) and (orientation:portrait){main .h52.h53.h64.h66{min-height:clamp(205vw,100svh,212vw)}}
+@media (max-width:339px) and (orientation:portrait){main .h66 .h52__s:not(#_):not(#__):not(#___){font-size:5.6vw!important}}

@@ -345,10 +345,13 @@
     root.classList.toggle('hd-home0', homeTop && y < gone);
     if (homeTop && up) hdUp = true;
     if (homeTop && down) hdUp = false;
-    if (menuOpen || root.classList.contains('ix-open') || hd.contains(d.activeElement)) hdHide(false);
+    /* the header stays for someone moving through it with the keyboard; a tap on the menu button leaves the focus
+       there too, and that must not hold the header on a phone, so only a focus the browser shows counts */
+    var ae = d.activeElement, kb = false; if (ae && ae !== d.body && hd.contains(ae)) { try { kb = ae.matches(':focus-visible'); } catch (e) { kb = true; } }
+    if (menuOpen || root.classList.contains('ix-open') || kb) hdHide(false);
     /* on the first screen of the home only the menu button shows: the large wordmark is in the picture */
-    /* phones: the header and its wordmark stay, scrolling down as well as up (owner, 17 Dec 2026) */
-    else if (phoneHd.matches) hdHide(false);
+    /* 19 Dec 2026 (owner): on phones too the header goes away while scrolling down, to leave the whole screen to the
+       page, and comes back when scrolling up (on 17 Dec it had been asked to stay) */
     else if (homeTop && y < innerHeight * 0.6) hdHide(false);
     else if (homeTop) hdHide(!hdUp);
     else if (y < 140) hdHide(false);
@@ -1046,7 +1049,8 @@
   if (matchMedia('(max-width: 799px)').matches) {
     /* 18 Dec 2026 (owner): the motto moves by itself when it arrives, never with the scroll (parts.css mt45) */
     var hw = d.querySelector('.h66 .h52__w');
-    if (hw && !sdt) gsap.fromTo(hw, { y: 26 }, { y: -26, ease: 'none', scrollTrigger: { trigger: '.h66', start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+    /* 19 Dec 2026 (owner: the words must never cover the copper car): the words of the house no longer move with the
+       scroll, so the distance measured between them and the car (data-band, fit) holds at every moment */
   }
 
   var mb = d.querySelector('.mb .mb__f');
