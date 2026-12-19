@@ -247,7 +247,11 @@
      upright picture. The picture is moved so that the box stays in the frame, or is centred when the frame is narrower. */
   /* where a band of words stands without the movement tied to the scroll (17 Dec 2026: measured while moved, the
      opening of the home grew by 220 px when the bar of the browser came and went, and the page jumped) */
-  function still0(el) { var t = el.style.transform; el.style.transform = 'none'; var r = el.getBoundingClientRect(); el.style.transform = t; return r; }
+  /* 19 Dec 2026: an entrance animation moves the words too (Commissions: the half title arrives 22 px lower while the
+     picture is fitted), and an inline style cannot stop an animation; so the movement in force is read and taken off */
+  function still0(el) { var r = el.getBoundingClientRect(), ty = 0;
+    try { var m = getComputedStyle(el).transform; if (m && m !== 'none') ty = new DOMMatrixReadOnly(m).m42; } catch (e) {}
+    return { top: r.top - ty, bottom: r.bottom - ty, left: r.left, right: r.right, width: r.width, height: r.height }; }
   function fit(bg, lifting, grow) {
     lifting = lifting === true; grow = grow || 0;
     var img = bg.querySelector('img'), box = bg; if (!img) return;   /* the <picture> is the frame */
@@ -276,18 +280,23 @@
     function still() { bg.classList.remove('mv'); bg.classList.add('mv-off'); return fit(bg); }
     if (mv && ((sf[2] - sf[0]) * dw > W - 2 || (sf[3] - sf[1]) * dh > vhi - vlo - 2)) return still();
     /* data-band: the area of the words (data-band-t) is kept clear of the car, at the foot unless data-band="top" */
-    var lo0 = vlo, hi0 = vhi, op = bg.closest('[data-band]'), tb = op && op.querySelector('[data-band-t]');
+    /* 19 Dec 2026: the first band of words that is drawn (Commissions: on upright screens the half title at the foot,
+       on wide screens the paragraph; the other one is not displayed) */
+    var shown = function (s) { return op && [].filter.call(op.querySelectorAll(s), function (e) { return e.getClientRects().length; })[0]; };
+    var lo0 = vlo, hi0 = vhi, op = bg.closest('[data-band]'), tb = shown('[data-band-t]');
     /* measured where it is drawn, because the band may be lifted from the foot */
     /* data-bandm: position of the words on upright screens */
     var btop = op && ((portrait.matches && op.dataset.bandm) || op.dataset.band) === 'top';
+    /* data-band-gap: room between the words and the car, 12 px unless the words are very large (19 Dec 2026) */
+    var gap = op && +op.dataset.bandGap || 12;
     if (tb) {
       var fr = bg.getBoundingClientRect(), tr = still0(tb);
-      if (btop) lo0 = Math.max(vlo, Math.min(H, tr.bottom - fr.top + 12));
-      else hi0 = Math.min(vhi, Math.max(0, tr.top - fr.top - 12));
+      if (btop) lo0 = Math.max(vlo, Math.min(H, tr.bottom - fr.top + gap));
+      else hi0 = Math.min(vhi, Math.max(0, tr.top - fr.top - gap));
     }
     /* data-band-top: a second band at the top (the wordmark of the home) */
-    var tt = op && op.querySelector('[data-band-top]');
-    if (tt) { var fr2 = bg.getBoundingClientRect(), r2 = still0(tt); lo0 = Math.max(lo0, Math.min(H, r2.bottom - fr2.top + 12)); }
+    var tt = shown('[data-band-top]');
+    if (tt) { var fr2 = bg.getBoundingClientRect(), r2 = still0(tt); lo0 = Math.max(lo0, Math.min(H, r2.bottom - fr2.top + gap)); }
     /* data-zoomm: share of the width the car should take on upright screens, as long as it stays whole */
     var zt = up && !mv && +bg.dataset.zoomm;
     if (zt) {
@@ -1018,7 +1027,10 @@
       if (widest > avail + 0.5) h.style.fontSize = (parseFloat(cs.fontSize) * avail / widest * 0.98).toFixed(2) + 'px';
     });
   }
-  var t; function later() { clearTimeout(t); t = setTimeout(fit, 120); }
+  /* 19 Dec 2026 (owner: on the phone the words sometimes re-laid themselves while scrolling): the bar of the browser
+     coming and going changes only the height, which no title depends on; on touch screens only a new width measures again */
+  var t, lw = innerWidth, coarse = matchMedia('(pointer: coarse)');
+  function later() { if (coarse.matches && innerWidth === lw) return; lw = innerWidth; clearTimeout(t); t = setTimeout(fit, 120); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else window.addEventListener('load', fit);
   window.addEventListener('resize', later);
 })();
@@ -1038,9 +1050,10 @@
   if (sdt) root.classList.add('sdt');
   var op = d.querySelector('.op44');
   if (op && !sdt) {
-    gsap.to('.op44__p', { yPercent: 16, ease: 'none', scrollTrigger: { trigger: op, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.fromTo('.op44__logo', { yPercent: 0, opacity: 1 }, { yPercent: -90, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: 'top top', end: '40% top', scrub: true } });
-    gsap.fromTo('.op44__t', { y: 0, opacity: 1 }, { y: -80, opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: '8% top', end: '55% top', scrub: true } });
+    /* 19 Dec 2026 (owner: the opening felt bouncy while scrolling down): the picture no longer drifts slower than the
+       page and the wordmark and title no longer rise faster than it; they go with the page and only fade as they leave */
+    gsap.fromTo('.op44__logo', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: 'top top', end: '40% top', scrub: true } });
+    gsap.fromTo('.op44__t', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: op, start: '8% top', end: '55% top', scrub: true } });
   }
 
   /* 17 Dec 2026, evening (owner: "less static, above all at the start"): on phones the motto follows the finger, its

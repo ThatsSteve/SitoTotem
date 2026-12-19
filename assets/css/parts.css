@@ -9169,7 +9169,7 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
   .cm47h.cm67{--fs:min(20.5vw,9.4svh);position:relative;display:flex;flex-direction:column;height:100svh;min-height:560px;padding:calc(var(--hd) + clamp(8px,1.6svh,20px)) 0 clamp(20px,3svh,40px);overflow:clip}
   .cm67::after{content:""!important;position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.3) 22%,transparent 36%,transparent 56%,rgba(0,0,0,.4) 68%,rgba(0,0,0,.82))!important}
   .cm67 .cm47h__m{position:absolute;inset:0;z-index:0;overflow:hidden}
-  .cm67 .cm47h__m .bg,.cm67 .cm47h__m .bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 54%!important}
+  .cm67 .cm47h__m .bg,.cm67 .cm47h__m .bg img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 54%}   /* 19 Dec 2026: the position no longer forced, so site.js (fit) can keep the car clear of the two halves of the title */
   .cm47h.cm67 .cm67__w,.cm47h.cm67 .cm47h__w{position:relative;z-index:2}
   .cm47h.cm67 .cm67__w--b{margin-top:auto}
   .cm67 .cm67__w{display:block;margin:0;padding:0 var(--pad);font-size:var(--fs)!important;line-height:.9!important;letter-spacing:-.01em;font-weight:400;text-transform:uppercase;font-variation-settings:"opsz" 144;color:#fff}
@@ -9536,3 +9536,48 @@ html body main .gl29 .gl28__d .figs17 li b:not(#_):not(#__){font-size:min(clamp(
 }
 @media (max-width:379px) and (orientation:portrait){main .h52.h53.h64.h66{min-height:clamp(205vw,100svh,212vw)}}
 @media (max-width:339px) and (orientation:portrait){main .h66 .h52__s:not(#_):not(#__):not(#___){font-size:5.6vw!important}}
+
+/* ================= 19 Dec 2026, evening · "Make it yours" of the SP can be read =================
+   Owner, from a phone: the white words sit on the pale sky of the coast road and read badly. Measured
+   (checks/textcontrast.mjs, 95th percentile of the background behind each line): 12 formats of 13 below WCAG 2.2,
+   text down to 1.24:1 at 360 px. The GT Super and the GT Electric pass (lowest 9.85:1), so only the SP changes.
+   A shade of black behind the words, as deep as the words need and fading out below them like a graduated filter on
+   the lens; it belongs to the words, so it follows them on every format, and the box of the words, which keeps the car
+   clear (data-band-t), stays the same. P3: words readable, 4.5:1 for text, 3:1 for titles. */
+.p-gt-super-sp .fin27 .fin26__t::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:calc(-1 * clamp(56px,14svh,160px));pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.66),rgba(0,0,0,.6) calc(100% - clamp(56px,14svh,160px)),rgba(0,0,0,0))}
+
+/* ================= 19 Dec 2026, evening · Personalisation: larger names of the seats =================
+   Owner: the names of the seats (Dolcevita, Corsa, Bespoke) larger. Phones: from the quote token (24 px) to the h1
+   token (36 px); wide screens: from clamp(2rem,3.2vw,3.6rem) to a size already used by the titles of the site,
+   clamp(2.4rem,4.4vw,5rem) (63 px at 1440). Scelta di gusto, sizes from the tokens and the existing scale. */
+main .se40__n.se46__n:not(#_):not(#__):not(#___){font-size:clamp(2.4rem,4.4vw,5rem)!important;line-height:1!important}
+@media (max-width:799px){main .se40__n.se46__n:not(#_):not(#__):not(#___){font-size:var(--m-h1)!important;line-height:1.1!important}}
+
+/* ================= 19 Dec 2026, evening · Personalisation: the carbon seat shell to the edges on phones =================
+   Owner, from a phone: the photograph of the shell stood inside the margins of the page with black around it (94 % of
+   the width, then the foot of the section). It now runs from edge to edge of the screen, as the other single pictures
+   of the phone pages, and the section ends with it. Scelta di gusto (asked by the owner). */
+@media (max-width:799px){
+  .cw40:not(#_){padding-bottom:0}
+  .cw40 .cw40__r .cw40__m:not(#_){width:calc(100% + 2 * var(--pad));max-width:none;margin:0 calc(-1 * var(--pad))}
+}
+
+/* ================= 19 Dec 2026, evening · the opening of the home without bounce =================
+   Owner: scrolling down, the opening (picture, wordmark, "The Gran Turismo, reimagined") felt bouncy, neither
+   professional nor elegant. Cause: three layers moving at three speeds against the page (picture 16 % slower, wordmark
+   90 % faster, title 80 px faster), so under a flick of the finger they seemed to spring apart and settle. Now the
+   picture, the wordmark and the title travel with the page, as printed on it; the wordmark and the title only fade as
+   they leave the screen (opacity, drawn by the browser with the scroll). P6: one movement, tied to the gesture. */
+@keyframes sdtLogo{to{opacity:0}}
+@keyframes sdtT{to{opacity:0}}
+.sdt .op44__p{animation:none!important;transform:none!important}
+
+/* ================= 19 Dec 2026, evening · Commissions: "has a name" clear of the car on short phones =================
+   Owner: the words of the title came over the body of the car. After the fit fixes (site.js: still0, data-band-gap)
+   one format was still tight, 360×640, with 4 px between the words and the roof: the four lines of the title and the
+   car do not fit together in 640 px at 9.4 svh. On phones up to 700 px tall the title is 9 svh (57.6 px instead of
+   60 px at 640). Criterion: carclear.mjs, words at least 8 px from the car on all 20 formats. */
+@media (max-width:799px) and (max-height:700px) and (orientation:portrait){
+  .cm47h.cm67:not(#_){--fs:min(20.5vw,9svh)}
+}
