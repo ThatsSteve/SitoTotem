@@ -665,6 +665,13 @@
       var s = d.getElementById('filter-status'); if (s) s.textContent = n + ' cars shown';
       rows();
       if (mo) ScrollTrigger.refresh();
+      /* phones (19 Dec 2026, owner): the filter stands under the film; after a choice the page brings the filter to the
+         top, so the first cars it leaves are in view at once */
+      var band = c.closest('.cm47f__c');
+      if (band && innerWidth < 800) {
+        var y = band.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(root).getPropertyValue('--hd')) || 64);
+        if (Math.abs(y - scrollY) > 24) scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
     });
   });
   var gl = d.getElementById('gal'), gd = d.getElementById('gal-data');
@@ -703,7 +710,7 @@
         var f = el.closest('.field') || el.closest('.check'), err = f && f.querySelector('.err');
         el.setAttribute('aria-invalid', !ok);
         if (!ok && f && !err) { err = d.createElement('p'); err.className = 'err'; err.setAttribute('role', 'alert'); f.appendChild(err); }
-        if (err) err.textContent = ok ? '' : (el.type === 'email' && el.value ? 'Please enter a valid e-mail address.' : 'This is required.');
+        if (err) err.textContent = ok ? '' : (el.type === 'email' && el.value ? 'Please enter a valid e-mail address.' : el.value && el.validity && el.validity.tooShort ? 'Please write a little more.' : 'This is required.');
         if (!ok && !bad) bad = el;
       });
       if (bad) { e.preventDefault(); bad.focus(); return; }
@@ -1271,6 +1278,8 @@
       b.setAttribute('aria-pressed', v);
       b.setAttribute('aria-label', v ? 'Stop the engine' : 'Start the engine');
       word.textContent = v ? 'Stop' : 'Start';
+      /* 19 Dec 2026 (owner): a physical answer to the press, the dial goes down and comes back, the new word rises */
+      if (!still) { b.classList.remove('is-press'); void b.offsetWidth; b.classList.add('is-press'); }
       cancelAnimationFrame(raf);
       if (v) draw();
     }
@@ -1296,4 +1305,23 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden && on) stop(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { if (!e[0].isIntersecting && on) stop(); }).observe(sec);
   });
+})();
+
+/* 19 Dec 2026 (owner: micro-stutters while scrolling on a phone). The animations that never end (the slow zoom of a
+   photograph, the running band, the cross-fades of a title) kept the phone drawing at every frame even far from the
+   screen. Each section pauses its own endless animations while it is away and starts them again as it comes back. */
+(function () {
+  if (!('IntersectionObserver' in window) || !Element.prototype.getAnimations) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var an; try { an = e.target.getAnimations({ subtree: true }); } catch (x) { return; }
+      an.forEach(function (a) {
+        var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming();
+        if (!t || t.iterations !== Infinity) return;
+        try { if (e.isIntersecting) { if (a.playState === 'paused') a.play(); } else if (a.playState === 'running') a.pause(); } catch (x) {}
+      });
+    });
+  }, { rootMargin: '30% 0px 30% 0px' });
+  function start() { [].forEach.call(document.querySelectorAll('main > section, main > div, main > article, footer'), function (s) { io.observe(s); }); }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
 })();

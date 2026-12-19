@@ -9326,3 +9326,194 @@ main .h66 .h52__p .lnk::after,main .h66 .h52__p .lnk::before{display:none!import
    itself, so it also scrolled up and down and kept the vertical gesture of the finger. Measured on every page at 390,
    844 and 1440 px: the only strip that did. */
 .h38n__v{overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-y:auto}
+/* Newsroom, 18 Dec 2026 (owner: "the articles with the photograph of the car"): every release in the list opens with
+   the photograph of its own page, cut to one 3:2 frame so the list keeps one rhythm. Wide screens: photograph, title,
+   standfirst, date on one line; phones: the photograph on the left, the words beside it. */
+.nw33__p{margin:0;aspect-ratio:3 / 2;overflow:hidden;align-self:center}
+.nw33__p img{display:block;width:100%;height:100%;object-fit:cover}
+@media (min-width:800px){.nw33__i a{grid-template-columns:clamp(150px,13vw,220px) minmax(0,1fr) 8.5em!important;grid-template-rows:auto auto;row-gap:.5rem;align-items:end!important;align-content:center}
+  .nw33__p{grid-row:1 / span 2}.nw33__i .nw33__n{grid-column:2;grid-row:1}.nw33__i .nw33__x{grid-column:2;grid-row:2;align-self:start}.nw33__i .nw37__d{grid-column:3;grid-row:1 / span 2;align-self:center}}
+@media (max-width:799px){
+  .nw33__i a{grid-template-columns:clamp(104px,30vw,150px) minmax(0,1fr)!important;align-items:start!important}
+  .nw33__i a>*:not(.nw33__p){grid-column:2}
+  .nw33__p{grid-column:1;grid-row:1 / span 3;align-self:start}
+}
+@media (min-width:800px) and (max-width:1199px){.nw33__i a{grid-template-columns:clamp(150px,16vw,200px) minmax(0,1fr)!important;grid-template-rows:auto auto auto}
+  .nw33__p{grid-row:1 / span 3}.nw33__i .nw37__d{grid-column:2;grid-row:3;text-align:left!important;align-self:start}}
+/* GT Electric, the details strip (19 Dec 2026, owner): five frames of one size, 4:5, slid sideways by finger, mouse
+   or the two buttons (data-strip, as the cabin). The strip scrolls sideways only, so a finger on a photograph always
+   scrolls the page (P4); the photographs only fade in, they never rise. */
+.gx69{padding:clamp(48px,8svh,96px) 0 clamp(64px,10svh,120px);background:var(--ink)}
+.gx69__v{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);scrollbar-width:none;cursor:grab}
+.gx69__v::-webkit-scrollbar{display:none}
+.gx69__v.is-drag{cursor:grabbing;scroll-snap-type:none}
+.gx69__v:focus-visible{outline:1px solid #fff;outline-offset:-3px}
+.gx69__r{display:flex;gap:var(--gap);width:max-content;padding:0 var(--er) 0 var(--edge)}
+.gx69__f{flex:none;margin:0;height:min(70svh,46vw,680px);aspect-ratio:4 / 5;overflow:hidden;scroll-snap-align:start}
+.gx69__f img{display:block;width:100%;height:100%;object-fit:cover}
+.gx69__b{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:clamp(20px,3svh,32px);padding:0 var(--er) 0 var(--edge)}
+.gx69__b .btns{margin:0}
+.gx69.is-end .st36__b--n,.gx69 .st36__b:disabled{opacity:.35}
+@media (max-width:799px){
+  .gx69__v{scroll-padding-inline:var(--pad)}
+  .gx69__r{padding:0 var(--pad)}
+  .gx69__f{height:auto;width:78vw;max-width:420px}
+  .gx69__b{padding:0 var(--pad)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .mo .gx69 .gx69__f img{opacity:0;transition:opacity .9s ease calc(.05s + var(--i) * .08s)}
+  .mo .gx69.in .gx69__f img{opacity:1}
+}
+/* Home, The house, 19 Dec 2026 (owner: the italic statement looked like another typeface beside the description).
+   It was set at the display optical size (opsz 110 to 144) at 21 to 44 px, where Fraunces turns thin and high in
+   contrast. Now it takes the optical size of its real size, as the description under it does (brand rule: never the
+   display size under 40 px): the same face, in its narrative italic. */
+main .h66 .h52__s:not(#_):not(#__):not(#___){font-optical-sizing:auto;font-variation-settings:"WONK" 0,"SOFT" 0!important;font-weight:400}
+/* Commissions, the registry opening (19 Dec 2026, owner): the filter is its own block after the film (.cm47f__c).
+   Wide screens: the words and the filter share the left column, the film the right, as before. Phones: the filter
+   stands under the film on black, right above the registry, so a choice shows its result at once (P4); the marks a
+   little smaller than before (152 to 120 px wide), two to a row. */
+@media (min-width:800px){
+  .cm47f{grid-template-rows:minmax(0,1fr) auto}
+  .cm47f__w{grid-row:1;padding-bottom:0}
+  .cm47f__f{grid-row:1 / span 2}
+  .cm47f__c{position:relative;z-index:2;grid-column:1;grid-row:2;padding:0 clamp(24px,4vw,72px) clamp(28px,6svh,64px) var(--edge)}
+}
+@media (max-width:799px){
+  .cm47f__c{padding:clamp(20px,5vw,28px) var(--pad) clamp(8px,2vw,12px);background:#000}
+  .cm47f .chip--mk .mk{--mkw:min(100%,7.5rem)!important}
+  .cm47f .cm16__chips{row-gap:2px}
+}
+/* ===== 19 Dec 2026, the type of the Instagram stories (owner: "Titolo: carattere Poster. Corpo: carattere Decò";
+   the large titles that open each page stay as they are). As in the T12 stories (X-Ray Tiziano, storie.py): the titles
+   inside the pages in Fraunces bold, in small letters, at optical size 72; the lines under them and all the text in
+   Urbanist light (SIL OFL, assets/fonts/Urbanist-OFL.txt). Every page title (h1) and the motto keep Fraunces as before.
+   Urbanist has no italic: font-synthesis none keeps it upright instead of a slanted copy. Scelta del titolare. */
+@font-face{font-family:Urbanist;src:url(../fonts/urbanist-var.ttf) format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+:root{--font:Urbanist,"Helvetica Neue",Arial,sans-serif;--serif:Fraunces,Georgia,serif}
+html{font-synthesis:none;font-weight:350}
+/* withdrawn the same day, see below */
+/* Titles in small letters have descenders: the masks of the rising lines keep room for them, and the lines a little
+   more apart than in capitals (owner, 19 Dec 2026) */
+/* withdrawn the same day, see below */
+/* the titles written as paragraphs (.it31, .gl31__k) take the same voice as the other titles inside the pages */
+/* withdrawn the same day, see below */
+/* Shown at (owner, 19 Dec 2026: "a little more space and a slightly larger type, the numbers written better"). The
+   years read as figures of the text, not as a spaced label: same face, tabular figures, no wide tracking; names one
+   step larger and a touch heavier than the years, each event further from the next. P6 (legibility). */
+.rw18__n{margin-bottom:clamp(32px,5svh,56px)}
+.rw18__l li{gap:.3rem;padding:.8rem 0}
+.rw18__l b{font-size:1.125rem;line-height:1.28;font-weight:500}
+.rw18__l span{font-size:.9375rem;letter-spacing:.02em;font-variant-numeric:tabular-nums lining-nums}
+.rw18__l em{font-size:.875rem;line-height:1.4;color:var(--fg-2)}
+@media (max-width:799px){
+  .rw18__l{column-gap:20px}
+  .rw18__l li{padding:.6rem 0}
+  .rw18__l b{font-size:1rem}
+  .rw18__l span{font-size:.875rem}
+  .rw18__l em{font-size:.875rem}
+}
+/* the words that open Atelier, Individual and Commissions are the page title drawn letter by letter (the h1 is for
+   screen readers): they keep Fraunces, as every page title does */
+.oo9h__w,.cm67__w{font-family:var(--serif)}
+/* the names of the cars in the home strip are titles of their photographs, as the names in Commissions (h3) */
+/* withdrawn the same day, see below */
+/* 19 Dec 2026, later (owner: "anche nelle pagine i titoli con il font Fraunces come prima, e lascia i font nuovi per il
+   resto"): every title, its capitals, weights and italics as before the stories round; only the text, the lines under the
+   titles, the lists and the buttons stay in Urbanist. The rules above that set the titles in bold small letters are
+   withdrawn. */
+:is(h1,h2,h3,h4,h5,.t1,.t2,.t3,.it31,.gl31__k,.motto,.oo9h__w,.cm67__w,.h38n__b b){font-family:var(--serif)}
+/* the description of the house on the home page in italic (owner): Urbanist has no italic of its own in the site, so
+   the browser slants the upright, as Urbanist Italic itself is drawn (a slanted roman) */
+main .h66 .h52__s:not(#_):not(#__):not(#___){font-synthesis-style:auto;font-style:italic}
+/* the words in the buttons a little larger (owner): 12 to 13 px on phones, 13.3 to 14.5 px on wide screens; tokens */
+.btn:not(#_):not(#__):not(#___),.fin27__o:not(#_):not(#__):not(#___),.btns .lnk:not(#_):not(#__):not(#___){font-size:var(--m-label-wide)!important}
+@media (max-width:799px){.btn:not(#_):not(#__):not(#___),.fin27__o:not(#_):not(#__):not(#___),.btns .lnk:not(#_):not(#__):not(#___){font-size:var(--m-label)!important}}
+/* the drop-down menu in Fraunces, as before (owner, 19 Dec 2026, "anche per il menu a tendina era meglio il Fraunces") */
+nav.mn,nav.mn *{font-family:var(--serif)}
+/* Atelier, the craft (19 Dec 2026, owner): the steering wheel on the red wall as the ground of the words. One grid
+   cell holds the photograph and the words; on phones the carbon triptych follows in a second row, on wide screens it
+   is left out and the photograph fills the section. A shade on the side of the words keeps them legible (P6). */
+.ck70{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;padding:0!important;align-items:stretch!important;background:#000}
+.ck70__bg{grid-row:1;grid-column:1;position:relative;overflow:hidden;min-height:0}
+.ck70__bg .bg{position:absolute;inset:0}
+.ck70__bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.5) 42%,rgba(0,0,0,.08) 72%)}
+.ck70 .ck49__w{grid-row:1;grid-column:1!important;position:relative;z-index:1;align-self:center!important;max-width:40rem;padding:clamp(72px,14svh,160px) var(--pad) clamp(64px,12svh,140px) var(--edge)}
+@media (min-width:800px){.ck70{min-height:min(100svh,62vw)}.ck70 .ck62__p{display:none}}
+@media (max-width:799px){
+  .ck70 .ck49__w{align-self:end!important;padding:clamp(200px,42svh,360px) var(--pad) clamp(32px,6svh,48px)}
+  .ck70__bg::after{background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.5) 45%,rgba(0,0,0,.08) 80%)}
+  .ck70 .ck62__p{grid-row:2;grid-column:1;margin:0!important}
+}
+/* Shown at without the line under its title (owner): the title keeps its distance from the list */
+.h38r__all .rw18__ah{margin-bottom:clamp(24px,4svh,40px)}
+/* the motto in the footer in Fraunces italic (owner), as the narrative voice, without capitals */
+.ft27__motto,.ft__motto{font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none!important;letter-spacing:0!important;font-size:1.0625rem}
+/* No line that ends a text with one word alone (owner, 19 Dec 2026): the browser chooses the breaks of the last lines
+   (text-wrap-style pretty; the longhand leaves the texts that must not wrap as they are). Measured with
+   checks/orphans.mjs. */
+:is(main,footer) :is(p,li,dd,figcaption,blockquote,label,.lead){text-wrap-style:pretty!important}
+/* short texts (titles, figures of the technical sheets, the lines under the titles, the standfirsts of the newsroom,
+   notes) in lines of even length, so none ends with one word */
+:is(main,footer) :is(h2,h3,h4,dd,figcaption,.lead,.small,.nw33__x,.cm47__d,.sk34p__n){text-wrap-style:balance!important}
+:is(main,footer) :is(p.u62,.lu29__l,.pl21__l,.cb34__n,.mch61__p),footer p{text-wrap-style:balance!important}
+footer :is(p,.ft27__motto){text-wrap-style:balance!important}
+/* GT Super SP, the figures of Olimpia (owner, 19 Dec 2026: "se non serve andare a capo non farlo"): one row that wraps
+   only when there is no room; the figures as large as before, but never larger than the share of the column that
+   keeps the three side by side (12.5 % of the column each, measured: a figure with its unit runs 6.9 times its size). */
+.gl29 .gl28__d{container-type:inline-size}
+html body main .gl29 .gl28__d .figs17:not(#_):not(#__){display:flex!important;flex-wrap:wrap;column-gap:clamp(14px,4cqi,28px)!important;row-gap:14px!important;grid-template-columns:none!important}
+html body main .gl29 .gl28__d .figs17 li:not(#_):not(#__){display:grid!important;grid-template-columns:none!important;gap:.3rem!important;flex:none}
+html body main .gl29 .gl28__d .figs17 li b:not(#_):not(#__){font-size:min(clamp(2.2rem,3vw,3.6rem),max(12.5cqi,1.5rem))!important;white-space:nowrap;line-height:1}
+@media (max-width:799px){html body main .gl29 .gl28__d .figs17 li b:not(#_):not(#__){font-size:min(clamp(3.2rem,17vw,4.4rem),12.5cqi)!important}}
+/* Start the engine (owner, 19 Dec 2026): the word under the button larger and a little further from it; at every
+   change of state the dial is pressed down and comes back with a short spring, the new word rises in its place.
+   Only transform and opacity, about half a second; none of it with reduced motion. */
+.en66__b{row-gap:clamp(20px,2.6svh,28px)!important}
+.en66__s{font-size:clamp(1.25rem,1.5vw,1.5rem)!important;font-weight:500;letter-spacing:.16em;text-transform:uppercase;line-height:1.2;overflow:hidden}
+@keyframes en66-press{0%{transform:scale(1)}28%{transform:scale(.92)}62%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes en66-word{0%{opacity:0;transform:translateY(.7em)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .en66__b.is-press .en66__d{animation:en66-press .56s cubic-bezier(.3,.7,.3,1)}
+  .en66__b.is-press .en66__s{animation:en66-word .46s cubic-bezier(.22,1,.36,1) .06s both}
+}
+/* the new line of Olimpia, "A new chapter / for Italian motoring" (owner), in two lines and clear of the engine: on wide
+   screens 2.4vw, measured left of the engine from 1024 to 2560 px (2.8vw touches it at 1024) */
+@media (min-width:800px){.gl31__k span{white-space:nowrap}}
+@media (min-width:1000px) and (orientation:landscape){html body main p.gl31__k:not(#_):not(#__):not(#___){font-size:2.4vw!important}}
+
+/* ================= 19 Dec 2026, night · smoothness on phones =================
+   Owner, from a screen recording on a 120 Hz Android phone: "microscatti" while scrolling. Measured (checks/smooth.mjs,
+   frames.mjs, gpuaudit.mjs): the script is free (0 frames over 25 ms with the processor slowed 4 times), so the cost is in
+   what the graphics chip has to redraw at every frame. Each rule below takes one of those away; only transform and
+   opacity move with the scroll after this. P5 (METODO.md): the page answers the finger without a visible delay.
+   1 The fixed header and the chapter index blurred what scrolls under them at every frame. Their ground is 92–95 %
+     black, so the blur was almost invisible: on touch screens and small windows the ground is a little more opaque and
+     nothing is blurred. */
+@media (pointer:coarse),(max-width:799px){
+  html body .hd.is-solid{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.96)}
+  html body .ix{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.97)}
+}
+/* 2 The photograph of the home that comes out of the dark while it arrives (mt35-z) changed its brightness with the
+     scroll: a filter redrawn at every frame, and by the page instead of the graphics chip. Same picture, drawn with a
+     black veil whose opacity follows the scroll (brightness .4 is a black veil at 60 %); the photograph only scales. */
+@keyframes mt35-zt{from{transform:scale(1.22)}to{transform:none}}
+@keyframes mt35-d{from{opacity:.6}to{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    html body :is(.h32y__f,.mt35__f,.lc37__f) img{animation-name:mt35-zt}
+    :is(.h32y__f,.mt35__f,.lc37__f){position:relative;overflow:hidden}
+    :is(.h32y__f,.mt35__f,.lc37__f)::after{content:"";position:absolute;inset:0;z-index:1;background:#000;pointer-events:none;animation:mt35-d linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+  }
+}
+/* 3 On touch screens the cards that go back as the next one covers them only shrink (no brightness filter), the
+     letters of the opening titles arrive by opacity and position (no blur on each letter), and the film behind
+     "Commission" is darkened by a veil instead of a filter on every frame of the film. */
+@keyframes sk34-back-t{to{transform:scale(.92)}}
+@keyframes letter-t{from{opacity:0;transform:translateY(.18em)}}
+@media (pointer:coarse){
+  html body .sk34__c:not(:last-child) .sk34__in{animation-name:sk34-back-t}
+  html body.js .oo .ch,html body .oo9h .ch,.js .oo .ch,.js .oo9h .ch{animation-name:letter-t}
+  #commission .bg--v video{filter:none}
+  #commission .bg--v::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4);pointer-events:none}
+}
