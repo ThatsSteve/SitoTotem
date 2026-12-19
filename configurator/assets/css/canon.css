@@ -1,0 +1,42 @@
+/* The canon of the public site, laid over the configurator (19 Dec 2026, owner: "deve rispecchiare i canoni stilistici
+   del sito": the new typefaces, less liquid glass, more compact and intuitive, good on phones).
+   Tokens (tokens.css) already give: Urbanist for text, square corners, opaque panes. This file gives the voices their
+   roles, as WebDesign/ANTI-SLOP.md: titles in Fraunces capitals, everything else in Urbanist light, upright (it has
+   no italic); buttons as on the site; no blur left anywhere. */
+
+/* ---- voices */
+body { font-family: var(--font); font-weight: 300; font-variation-settings: normal; font-synthesis: none; }
+:is(h1, h2, h3, .sx-title, .at-title, .at-gtitle, .st-title, .st3-name, .at-feat-parts dt, .viewer-title strong) {
+  font-family: var(--serif); font-style: normal; font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em;
+}
+:is(p, li, dd, dt, label, span, input, textarea, select, button, a, summary, small, figcaption, .sx-lead) { font-style: normal; }
+:is(button, input, select, textarea) { font-family: var(--font); }
+
+/* ---- buttons, as the buttons of the site: Urbanist capitals, wide tracking, square */
+.btn { font-family: var(--font); font-weight: 400; text-transform: uppercase; letter-spacing: 0.14em; border-radius: 0; }
+.btn:active { transform: none; }
+:is(.round, .pick-arrow, .ct-close, summary) { border-radius: 0 !important; }
+
+/* ---- no glass: nothing blurs what is behind it */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body[data-view="home"] .head { background: var(--ink); }
+.panel, .sx-card, .sum-side, .sheet { background: var(--glass); }
+
+/* ---- every control square (the marks of radios and the paint chips keep their own shape) */
+button, a, summary, input:not([type=radio]), textarea, select { border-radius: 0 !important; }
+
+/* ---- the atelier, more compact: the pages lost the empty bands between a title and its choices
+   (before: 96-176 px between the parts of a page, 127 px measured on a 390 px phone) */
+#atelier .at-page { gap: clamp(var(--s7), 8vh, var(--s9)); }
+#atelier .at-ghead .at-gtitle { font-style: normal; font-size: var(--fs-xl); line-height: 1.1; letter-spacing: 0.01em; }
+#atelier .st3-name, #atelier .st-title { font-style: normal; }
+#atelier .st3-name { font-size: clamp(var(--fs-s), 2.2vw, var(--fs-xl)); overflow-wrap: anywhere; }
+#atelier .at-hero.is-plain { padding: var(--s6) 0 0; }
+@media (max-width: 899px) {
+  #atelier .at-page { gap: var(--s7); }
+  /* the opening photograph is the ground of the title, as on the site: the title on its foot, not under it on grey */
+  #atelier .at-hero:not(.is-plain):not(.is-trio) { display: grid; gap: 0; }
+  #atelier .at-hero:not(.is-plain):not(.is-trio) > .at-hero-pic { grid-area: 1 / 1; }
+  #atelier .at-hero:not(.is-plain):not(.is-trio) > .at-intro { grid-area: 1 / 1; align-self: end; position: relative; z-index: 1; margin-inline: calc(50% - 50vw);
+    padding: var(--s9) var(--gutter) var(--s5); background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0)); }
+}

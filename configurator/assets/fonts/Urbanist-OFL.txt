@@ -1,0 +1,5 @@
+Urbanist, version 1.303
+Copyright 2021 The Urbanist Project Authors (https://github.com/coreyhu/Urbanist)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The license is available with a FAQ at: https://openfontlicense.org (formerly https://scripts.sil.org/OFL)
